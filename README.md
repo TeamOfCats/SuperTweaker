@@ -4,7 +4,7 @@ Native desktop suite for Windows, macOS, and Linux, plus a Rust/Slint edition. N
 
 The tweak catalog is data: `catalog/windows.json`, `catalog/macos.json`, `catalog/linux.json`, `catalog/presets.json`. Apply, revert, status, baseline rollback, presets, and script export live in the shared Rust core (`core/`, binary `supertweaker`). The WPF, SwiftUI, GTK4, and Slint apps are clients of that core.
 
-Honest catalog counts in this tree: **Windows 501**, **Linux 504**, **macOS 304**. Windows and Linux meet the owner's minimum of 500 genuine unique-target tweaks. macOS has no numeric target; duplicates were removed and only documented extras were added.
+Honest catalog counts in this tree: **Windows 501**, **Linux 382**, **macOS 297**. Windows meets the owner target of 500 genuine tweaks. Linux does not: the padded `linux_gs_org_*` dump was removed, and only documented replacements were added. See `docs/catalog-audit.md`.
 
 Build the core:
 

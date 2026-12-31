@@ -439,17 +439,47 @@ struct ContentView: View {
         .padding()
     }
 
+    private var snapshotURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker/baseline.json")
+    }
+
+    private func snapshotPayload() -> [String: Any]? {
+        guard let data = try? Data(contentsOf: snapshotURL) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
+    private func snapshotIds() -> [String] {
+        if let tweaks = snapshotPayload()?["tweaks"] as? [String: Any] {
+            return tweaks.keys.filter { engine?.tweaks[$0]?.reversible == true }.sorted()
+        }
+        return applied.filter { engine?.tweaks[$0]?.reversible == true }
+    }
+
+    private var snapshotContents: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let json = snapshotPayload() {
+                Text((lang == "ru" ? "Дата: " : "Date: ") + String(describing: json["created"] ?? ""))
+                if let tweaks = json["tweaks"] as? [String: Any] {
+                    ForEach(Array(tweaks.keys).sorted(), id: \.self) { key in
+                        Text(key).font(.system(.caption, design: .monospaced))
+                    }
+                }
+            }
+        }
+    }
+
     private var backups: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(lang == "ru" ? "Резервные копии" : "Backups").font(.title2)
             Text("~/Library/Application Support/SuperTweaker")
                 .font(.system(.body, design: .monospaced))
+            snapshotContents
             Button(lang == "ru" ? "Открыть папку данных" : "Open data folder") {
                 let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker")
                 NSWorkspace.shared.open(url)
             }
             Button(lang == "ru" ? "Восстановить" : "Restore") {
-                let ids = applied.filter { engine?.tweaks[$0]?.reversible == true }
+                let ids = snapshotIds()
                 let adminIds = ids.filter { engine?.tweaks[$0]?.requires_admin == true }
                 let userIds = ids.filter { engine?.tweaks[$0]?.requires_admin != true }
                 if !adminIds.isEmpty {
@@ -518,6 +548,10 @@ struct ContentView: View {
                  ? "Спасибо Марку Аддерли (Mark Adderly), автору MakuTweaker. SuperTweaker вдохновлён MakuTweaker. Марк лично разрешил использовать идеи и наработки MakuTweaker."
                  : "Thanks to Mark Adderly, the author of MakuTweaker. SuperTweaker is inspired by MakuTweaker. Mark personally gave permission to use MakuTweaker's ideas and work.")
             Link(lang == "ru" ? "MakuTweaker на GitHub" : "MakuTweaker on GitHub", destination: URL(string: "https://github.com/MarkAdderly/MakuTweaker")!)
+            Text("MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction.")
+                .font(.caption)
+            Link(lang == "ru" ? "Сообщить о проблеме" : "Report an issue", destination: URL(string: "https://github.com/TeamOfCats/SuperTweaker/issues")!)
+            Text(lang == "ru" ? "Нативное издание SwiftUI" : "Native SwiftUI edition")
             Text(lang == "ru" ? "Проект: github.com/TeamOfCats/SuperTweaker · MIT" : "Project: github.com/TeamOfCats/SuperTweaker · MIT")
             Text(lang == "ru" ? "Библиотеки: SwiftUI, AppKit" : "Libraries: SwiftUI, AppKit")
             Text("CLI: SuperTweaker list | apply | revert | preset | export --dry-run").font(.caption).foregroundStyle(.secondary)

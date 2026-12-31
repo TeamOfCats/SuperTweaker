@@ -474,6 +474,7 @@ pub fn values_match(stdout: &str, expected: &str) -> bool {
         return true;
     }
     if numeric_equal(&normalize_value(stdout), &right)
+        || float_equal(&normalize_value(stdout), &right)
         || bool_equal(&normalize_value(stdout), &right)
     {
         return true;
@@ -483,10 +484,9 @@ pub fn values_match(stdout: &str, expected: &str) -> bool {
         token == right
             || numeric_equal(&token, &right)
             || bool_equal(&token, &right)
-            || line
-                .split_whitespace()
-                .map(normalize_value)
-                .any(|part| part == right || numeric_equal(&part, &right))
+            || line.split_whitespace().map(normalize_value).any(|part| {
+                part == right || numeric_equal(&part, &right) || float_equal(&part, &right)
+            })
     })
 }
 
@@ -517,6 +517,13 @@ fn bool_equal(left: &str, right: &str) -> bool {
             | ("0", "no")
             | ("no", "0")
     )
+}
+
+fn float_equal(left: &str, right: &str) -> bool {
+    match (left.parse::<f64>(), right.parse::<f64>()) {
+        (Ok(a), Ok(b)) => (a - b).abs() < 1e-6,
+        _ => false,
+    }
 }
 
 fn parse_whole_num(value: &str) -> Option<u64> {

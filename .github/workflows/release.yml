@@ -147,7 +147,7 @@ jobs:
     name: build-windows
     needs: [prepare]
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -174,6 +174,20 @@ jobs:
 
       - name: Build shared core
         run: cargo build --manifest-path core/Cargo.toml --release --locked
+
+      - name: Apply and revert tweaks below high
+        shell: pwsh
+        env:
+          SUPERTWEAKER_CORE: ${{ github.workspace }}/core/target/release/supertweaker.exe
+          SUPERTWEAKER_CI_ADMIN: "1"
+        run: python tests/ci_apply_revert.py
+
+      - name: Upload Windows coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-windows
+          path: docs/ci-coverage-windows.json
+          if-no-files-found: error
 
       - name: CLI smoke test
         shell: pwsh
@@ -282,7 +296,7 @@ jobs:
     name: build-macos
     needs: [prepare]
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -353,6 +367,18 @@ jobs:
             cargo build --manifest-path core/Cargo.toml --release --locked
           fi
           test -x core/target/release/supertweaker
+
+      - name: Apply and revert tweaks below high
+        env:
+          SUPERTWEAKER_CORE: ${{ github.workspace }}/core/target/release/supertweaker
+        run: python3 tests/ci_apply_revert.py
+
+      - name: Upload macOS coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-macos
+          path: docs/ci-coverage-macos.json
+          if-no-files-found: error
 
       - name: CLI smoke test
         run: |
@@ -516,7 +542,7 @@ jobs:
     name: build-linux
     needs: [prepare]
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -550,6 +576,21 @@ jobs:
           set -euo pipefail
           rustup toolchain install 1.89.0 --profile minimal
           cargo +1.89.0 build --manifest-path apps/rust/Cargo.toml --release --locked
+
+      - name: Apply and revert tweaks below high
+        env:
+          SUPERTWEAKER_CORE: ${{ github.workspace }}/core/target/release/supertweaker
+        run: |
+          set -euo pipefail
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dbus-x11 dconf-cli
+          dbus-run-session -- python3 tests/ci_apply_revert.py
+
+      - name: Upload Linux coverage
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-linux
+          path: docs/ci-coverage-linux.json
+          if-no-files-found: error
 
       - name: Verify Python syntax and GTK4/Libadwaita structure
         run: |
@@ -628,6 +669,20 @@ jobs:
           tar -C dist -czf "dist/${pkg}.tar.gz" "$pkg"
           tar -tzf "dist/${pkg}.tar.gz"
           ls -lh "dist/${pkg}.tar.gz"
+
+      - name: Capture edition screenshots
+        run: |
+          set -euo pipefail
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y xvfb imagemagick
+          mkdir -p artifacts/screenshots
+          xvfb-run -a python3 tools/capture_screenshots.py
+
+      - name: Upload screenshot artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screenshots-linux
+          path: artifacts/screenshots
+          if-no-files-found: error
 
       - name: Upload Linux artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

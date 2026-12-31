@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add genuine unique-target tweaks until Windows and Linux reach 500."""
+"""Add documented unique-target tweaks. Never pad to a numeric quota."""
 from __future__ import annotations
 
 import json
@@ -177,8 +177,6 @@ def main() -> None:
     save("windows", windows)
     save("linux", linux)
     print({"windows": len(windows), "linux": len(linux), "macos": len(load("macos"))})
-    if len(windows) < 500 or len(linux) < 500:
-        raise SystemExit("still below 500 genuine tweaks")
 
 
 if __name__ == "__main__":

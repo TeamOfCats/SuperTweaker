@@ -1059,7 +1059,23 @@ class SuperTweakerApp(Adw.Application):
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("backups"))
         baseline = DATA_DIR / "baseline.json"
-        row = Adw.ActionRow(title="baseline.json", subtitle=str(baseline) if baseline.exists() else str(DATA_DIR))
+        created = ""
+        contents: list[str] = []
+        protected = True
+        if baseline.exists():
+            try:
+                payload = json.loads(baseline.read_text(encoding="utf-8"))
+                created = str(payload.get("created") or "")
+                contents = list((payload.get("tweaks") or {}).keys())
+                protected = bool(payload.get("protected", True))
+            except json.JSONDecodeError:
+                contents = []
+        row = Adw.ActionRow(
+            title="baseline.json",
+            subtitle=(("дата " if LANG == "ru" else "date ") + created + " · " + str(len(contents)) + (" записей" if LANG == "ru" else " entries"))
+            if baseline.exists()
+            else str(DATA_DIR),
+        )
         restore = Gtk.Button(label=t("restore"))
         restore.connect("clicked", self.restore_baseline)
         delete = Gtk.Button(label=t("delete"))
@@ -1067,6 +1083,8 @@ class SuperTweakerApp(Adw.Application):
         row.add_suffix(restore)
         row.add_suffix(delete)
         group.add(row)
+        for tweak_id in contents:
+            group.add(Adw.ActionRow(title=tweak_id, subtitle=("защищён" if protected else "snapshot") if LANG == "ru" else ("protected" if protected else "snapshot")))
         export_btn = Gtk.Button(label="Export .stpreset")
         export_btn.connect("clicked", self.on_export)
         import_btn = Gtk.Button(label="Import .stpreset")
@@ -1079,7 +1097,15 @@ class SuperTweakerApp(Adw.Application):
         return page
 
     def restore_baseline(self, *_args) -> None:
-        ids = [tid for tid, state in self.status.items() if state == "applied"]
+        ids = []
+        path = DATA_DIR / "baseline.json"
+        if path.exists():
+            try:
+                ids = list((json.loads(path.read_text(encoding="utf-8")).get("tweaks") or {}).keys())
+            except json.JSONDecodeError:
+                ids = []
+        if not ids:
+            ids = [tid for tid, state in self.status.items() if state == "applied"]
         admin = [tid for tid in ids if next(t for t in self.catalog if t["id"] == tid).get("requires_admin")]
         user = [tid for tid in ids if tid not in admin]
         for tweak_id in user:

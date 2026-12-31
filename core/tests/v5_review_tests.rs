@@ -3,7 +3,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::thread;
 use supertweaker_core::baseline;
-use supertweaker_core::catalog::Catalog;
 use supertweaker_core::engine::open_fake;
 use supertweaker_core::helper::run_helper;
 use supertweaker_core::native::NativeBackend;
@@ -170,26 +169,45 @@ fn libc_geteuid() -> u32 {
 
 #[test]
 fn registry_read_error_is_not_absent() {
-    // The native parser treats only "unable to find" as missing. Other failures
-    // must stay errors; this unit check locks the missing-token list.
-    let missing = "ERROR: The system was unable to find the specified registry key or value.";
-    assert!(missing.to_lowercase().contains("unable to find"));
-    let denied = "ERROR: Access is denied.";
-    assert!(!denied.to_lowercase().contains("unable to find"));
+    use supertweaker_core::engine::CommandResult;
+    use supertweaker_core::native::registry_missing;
+    let missing = CommandResult {
+        exit_code: 1,
+        stderr: "ERROR: The system was unable to find the specified registry key or value.".into(),
+        ..CommandResult::ok("")
+    };
+    let denied = CommandResult {
+        exit_code: 1,
+        stderr: "ERROR: Access is denied.".into(),
+        ..CommandResult::ok("")
+    };
+    let empty = CommandResult {
+        exit_code: 1,
+        stderr: String::new(),
+        stdout: String::new(),
+        ..CommandResult::ok("")
+    };
+    assert!(registry_missing(&missing));
+    assert!(!registry_missing(&denied));
+    assert!(!registry_missing(&empty));
 }
 
 #[test]
 fn defaults_snapshot_uses_live_type_not_tweak_type() {
-    let catalog = Catalog::load(&catalog_dir(), "macos").unwrap();
-    let tweak = catalog
-        .tweaks
-        .values()
-        .find(|t| t.ops.iter().any(|op| matches!(op, Op::Defaults { .. })))
-        .unwrap();
-    match &tweak.ops[0] {
-        Op::Defaults { value_type, .. } => assert!(!value_type.is_empty()),
-        other => panic!("{other:?}"),
-    }
+    use supertweaker_core::native::defaults_type_token;
+    assert_eq!(defaults_type_token("Type is boolean"), "boolean");
+    assert_eq!(defaults_type_token("Type is array"), "array");
+    assert_ne!(defaults_type_token("Type is integer"), "string");
+}
+
+#[test]
+fn privileged_helper_ignores_supertweaker_home() {
+    std::env::set_var("SUPERTWEAKER_HOME", "/tmp/supertweaker-should-ignore");
+    let ignored = supertweaker_core::paths::invoking_user_data_dir_for(false);
+    let allowed = supertweaker_core::paths::invoking_user_data_dir_for(true);
+    assert_eq!(allowed, PathBuf::from("/tmp/supertweaker-should-ignore"));
+    assert_ne!(ignored, PathBuf::from("/tmp/supertweaker-should-ignore"));
+    std::env::remove_var("SUPERTWEAKER_HOME");
 }
 
 #[test]

@@ -70,9 +70,15 @@ pub fn helper_catalog_dir(os_name: &str) -> Result<PathBuf> {
 }
 
 pub fn user_data_dir() -> PathBuf {
-    if let Ok(override_dir) = env::var("SUPERTWEAKER_HOME") {
-        if !override_dir.is_empty() {
-            return PathBuf::from(override_dir);
+    user_data_dir_for(!is_privileged())
+}
+
+fn user_data_dir_for(allow_home_override: bool) -> PathBuf {
+    if allow_home_override {
+        if let Ok(override_dir) = env::var("SUPERTWEAKER_HOME") {
+            if !override_dir.is_empty() {
+                return PathBuf::from(override_dir);
+            }
         }
     }
     if cfg!(windows) {
@@ -103,9 +109,15 @@ pub fn data_dir(_privileged: bool) -> PathBuf {
 }
 
 pub fn invoking_user_data_dir() -> PathBuf {
-    if let Ok(override_dir) = env::var("SUPERTWEAKER_HOME") {
-        if !override_dir.is_empty() {
-            return PathBuf::from(override_dir);
+    invoking_user_data_dir_for(!is_privileged())
+}
+
+pub fn invoking_user_data_dir_for(allow_home_override: bool) -> PathBuf {
+    if allow_home_override {
+        if let Ok(override_dir) = env::var("SUPERTWEAKER_HOME") {
+            if !override_dir.is_empty() {
+                return PathBuf::from(override_dir);
+            }
         }
     }
     #[cfg(unix)]
@@ -119,7 +131,7 @@ pub fn invoking_user_data_dir() -> PathBuf {
             }
         }
     }
-    user_data_dir()
+    user_data_dir_for(allow_home_override)
 }
 
 pub fn legacy_system_baseline(data_dir: &Path) -> Option<PathBuf> {

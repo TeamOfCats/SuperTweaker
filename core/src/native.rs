@@ -314,14 +314,36 @@ pub fn parse_reg_query(stdout: &str, name: &str) -> Option<(String, String)> {
     None
 }
 
-fn registry_missing(result: &CommandResult) -> bool {
+pub fn registry_missing(result: &CommandResult) -> bool {
     let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
-    result.exit_code == 1
-        && (blob.contains("unable to find")
-            || blob.contains("cannot find")
-            || blob.contains("не удается найти")
-            || blob.contains("не удаётся найти")
-            || blob.trim().is_empty())
+    if result.exit_code != 1 || blob.trim().is_empty() {
+        return false;
+    }
+    const MISSING: &[&str] = &[
+        "unable to find",
+        "cannot find",
+        "can't find",
+        "не удается найти",
+        "не удаётся найти",
+        "nicht gefunden",
+        "wurde nicht gefunden",
+        "introuvable",
+        "impossible de trouver",
+        "nie można odnaleźć",
+        "nie mozna odnalezc",
+        "не вдалося знайти",
+        "неможливо знайти",
+    ];
+    MISSING.iter().any(|token| blob.contains(token))
+}
+
+pub fn defaults_type_token(stdout: &str) -> String {
+    stdout
+        .split_whitespace()
+        .last()
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 fn parse_hex_int(value: &str) -> Option<String> {
@@ -417,12 +439,14 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
             typed.stderr
         )));
     }
-    let actual_type = typed
-        .stdout
-        .split_whitespace()
-        .last()
-        .unwrap_or(value_type)
-        .to_string();
+    let actual_type = {
+        let token = defaults_type_token(&typed.stdout);
+        if token.is_empty() {
+            value_type.to_string()
+        } else {
+            token
+        }
+    };
     let stored_value = if matches!(actual_type.as_str(), "array" | "dictionary" | "dict") {
         export_defaults_plist(domain, key).unwrap_or_else(|_| result.stdout.trim().to_string())
     } else {
@@ -859,11 +883,17 @@ fn strip_block(text: &str, start: &str, end: &str) -> Result<String> {
 fn capture_service(manager: &str, name: &str) -> Result<Snapshot> {
     if manager == "windows" && cfg!(windows) {
         let sc = windows_system32("sc.exe");
-        let result = run_argv(&sc, &["qc", name], TIMEOUT);
+        let config = run_argv(&sc, &["qc", name], TIMEOUT);
+        let query = run_argv(&sc, &["query", name], TIMEOUT);
+        let state = if query.stdout.to_ascii_uppercase().contains("RUNNING") {
+            "running"
+        } else {
+            "stopped"
+        };
         return Ok(Snapshot {
             kind: "service".into(),
-            existed: result.exit_code == 0,
-            value: result.stdout,
+            existed: config.exit_code == 0,
+            value: format!("{}\nSTATE {state}", config.stdout),
             extra: manager.to_string(),
             ..Snapshot::default()
         });
@@ -922,11 +952,31 @@ fn apply_service(manager: &str, name: &str, action: &str) -> CommandResult {
 fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandResult {
     if manager == "windows" {
         let start = windows_start_type(&snapshot.value);
-        return match start {
-            4 => apply_service(manager, name, "disable"),
-            3 => apply_service(manager, name, "demand"),
-            _ => apply_service(manager, name, "enable"),
+        let delayed = snapshot.value.to_ascii_uppercase().contains("DELAYED");
+        let configured = if cfg!(windows) {
+            let sc = windows_system32("sc.exe");
+            match start {
+                4 => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
+                3 => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+                2 if delayed => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
+                _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+            }
+        } else {
+            CommandResult::fail(1, "", "windows service ops require Windows", None)
         };
+        if configured.exit_code != 0 {
+            return configured;
+        }
+        if cfg!(windows) {
+            let upper = snapshot.value.to_ascii_uppercase();
+            if upper.contains("STATE RUNNING") {
+                return run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+            }
+            if upper.contains("STATE STOPPED") {
+                return run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+            }
+        }
+        return configured;
     }
     let mut parts = snapshot.value.split('|');
     let unit = parts.next().unwrap_or("");

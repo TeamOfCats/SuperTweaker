@@ -3,29 +3,11 @@
     "id": "quick",
     "title": {
       "ru": "Быстрая настройка",
-      "en": "Quick Setup",
-      "be": "Quick Setup",
-      "uk": "Quick Setup",
-      "ka": "Quick Setup",
-      "kk": "Quick Setup",
-      "lt": "Quick Setup",
-      "et": "Quick Setup",
-      "pl": "Quick Setup",
-      "mn": "Quick Setup",
-      "zh-Hans": "Quick Setup"
+      "en": "Quick Setup"
     },
     "summary": {
       "ru": "Безопасные настройки для первого запуска после установки системы.",
-      "en": "Safe settings for a fresh system setup.",
-      "be": "Safe settings for a fresh system setup.",
-      "uk": "Safe settings for a fresh system setup.",
-      "ka": "Safe settings for a fresh system setup.",
-      "kk": "Safe settings for a fresh system setup.",
-      "lt": "Safe settings for a fresh system setup.",
-      "et": "Safe settings for a fresh system setup.",
-      "pl": "Safe settings for a fresh system setup.",
-      "mn": "Safe settings for a fresh system setup.",
-      "zh-Hans": "Safe settings for a fresh system setup."
+      "en": "Safe settings for a fresh system setup."
     },
     "hide_applied": true,
     "tweaks": {
@@ -113,29 +95,11 @@
     "id": "video",
     "title": {
       "ru": "Видеомонтаж",
-      "en": "Video Editing",
-      "be": "Video Editing",
-      "uk": "Video Editing",
-      "ka": "Video Editing",
-      "kk": "Video Editing",
-      "lt": "Video Editing",
-      "et": "Video Editing",
-      "pl": "Video Editing",
-      "mn": "Video Editing",
-      "zh-Hans": "Video Editing"
+      "en": "Video Editing"
     },
     "summary": {
       "ru": "Приоритет CPU и GPU, меньше фоновой индексации и уведомлений, питание от сети.",
-      "en": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "be": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "uk": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "ka": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "kk": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "lt": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "et": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "pl": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "mn": "CPU/GPU priority, less background indexing and notifications, AC power.",
-      "zh-Hans": "CPU/GPU priority, less background indexing and notifications, AC power."
+      "en": "CPU/GPU priority, less background indexing and notifications, AC power."
     },
     "tweaks": {
       "windows": [
@@ -185,29 +149,11 @@
     "id": "gaming",
     "title": {
       "ru": "Гейминг",
-      "en": "Gaming",
-      "be": "Gaming",
-      "uk": "Gaming",
-      "ka": "Gaming",
-      "kk": "Gaming",
-      "lt": "Gaming",
-      "et": "Gaming",
-      "pl": "Gaming",
-      "mn": "Gaming",
-      "zh-Hans": "Gaming"
+      "en": "Gaming"
     },
     "summary": {
       "ru": "Игровой режим, меньше задержек ввода, без фоновых оверлеев и записи.",
-      "en": "Game Mode, lower input latency, no background overlays or recording.",
-      "be": "Game Mode, lower input latency, no background overlays or recording.",
-      "uk": "Game Mode, lower input latency, no background overlays or recording.",
-      "ka": "Game Mode, lower input latency, no background overlays or recording.",
-      "kk": "Game Mode, lower input latency, no background overlays or recording.",
-      "lt": "Game Mode, lower input latency, no background overlays or recording.",
-      "et": "Game Mode, lower input latency, no background overlays or recording.",
-      "pl": "Game Mode, lower input latency, no background overlays or recording.",
-      "mn": "Game Mode, lower input latency, no background overlays or recording.",
-      "zh-Hans": "Game Mode, lower input latency, no background overlays or recording."
+      "en": "Game Mode, lower input latency, no background overlays or recording."
     },
     "tweaks": {
       "windows": [
@@ -251,29 +197,11 @@
     "id": "streaming",
     "title": {
       "ru": "Стриминг",
-      "en": "Streaming",
-      "be": "Streaming",
-      "uk": "Streaming",
-      "ka": "Streaming",
-      "kk": "Streaming",
-      "lt": "Streaming",
-      "et": "Streaming",
-      "pl": "Streaming",
-      "mn": "Streaming",
-      "zh-Hans": "Streaming"
+      "en": "Streaming"
     },
     "summary": {
       "ru": "Стабильная сеть, без всплывающих уведомлений и перезагрузок во время эфира.",
-      "en": "Stable network, no pop-up notifications or restarts while live.",
-      "be": "Stable network, no pop-up notifications or restarts while live.",
-      "uk": "Stable network, no pop-up notifications or restarts while live.",
-      "ka": "Stable network, no pop-up notifications or restarts while live.",
-      "kk": "Stable network, no pop-up notifications or restarts while live.",
-      "lt": "Stable network, no pop-up notifications or restarts while live.",
-      "et": "Stable network, no pop-up notifications or restarts while live.",
-      "pl": "Stable network, no pop-up notifications or restarts while live.",
-      "mn": "Stable network, no pop-up notifications or restarts while live.",
-      "zh-Hans": "Stable network, no pop-up notifications or restarts while live."
+      "en": "Stable network, no pop-up notifications or restarts while live."
     },
     "tweaks": {
       "windows": [
@@ -318,29 +246,11 @@
     "id": "dev",
     "title": {
       "ru": "Разработка",
-      "en": "Development",
-      "be": "Development",
-      "uk": "Development",
-      "ka": "Development",
-      "kk": "Development",
-      "lt": "Development",
-      "et": "Development",
-      "pl": "Development",
-      "mn": "Development",
-      "zh-Hans": "Development"
+      "en": "Development"
     },
     "summary": {
       "ru": "Расширения и скрытые файлы, терминал, лимиты для сборки, быстрый файловый менеджер.",
-      "en": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "be": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "uk": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "ka": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "kk": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "lt": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "et": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "pl": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "mn": "File extensions and hidden files, terminal, build limits, faster file manager.",
-      "zh-Hans": "File extensions and hidden files, terminal, build limits, faster file manager."
+      "en": "File extensions and hidden files, terminal, build limits, faster file manager."
     },
     "tweaks": {
       "windows": [
@@ -368,7 +278,6 @@
         "mac_finder_show_hidden_files",
         "mac_dev_show_user_library",
         "mac_dev_show_volumes_folder",
-        "mac_dev_terminal_utf8_only",
         "mac_safari_enable_develop_menu",
         "mac_sysctl_maxfilesperproc_32768",
         "mac_dev_git_credential_osxkeychain",
@@ -381,29 +290,11 @@
     "id": "privacy",
     "title": {
       "ru": "Приватность",
-      "en": "Privacy",
-      "be": "Privacy",
-      "uk": "Privacy",
-      "ka": "Privacy",
-      "kk": "Privacy",
-      "lt": "Privacy",
-      "et": "Privacy",
-      "pl": "Privacy",
-      "mn": "Privacy",
-      "zh-Hans": "Privacy"
+      "en": "Privacy"
     },
     "summary": {
       "ru": "Телеметрия, рекламный идентификатор, история активности, диагностические отчёты.",
-      "en": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "be": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "uk": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "ka": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "kk": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "lt": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "et": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "pl": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "mn": "Telemetry, advertising ID, activity history, diagnostic reports.",
-      "zh-Hans": "Telemetry, advertising ID, activity history, diagnostic reports."
+      "en": "Telemetry, advertising ID, activity history, diagnostic reports."
     },
     "tweaks": {
       "windows": [
@@ -449,35 +340,16 @@
     "id": "battery",
     "title": {
       "ru": "Автономность",
-      "en": "Battery Life",
-      "be": "Battery Life",
-      "uk": "Battery Life",
-      "ka": "Battery Life",
-      "kk": "Battery Life",
-      "lt": "Battery Life",
-      "et": "Battery Life",
-      "pl": "Battery Life",
-      "mn": "Battery Life",
-      "zh-Hans": "Battery Life"
+      "en": "Battery Life"
     },
     "summary": {
       "ru": "Меньше фоновых приложений, индексации и лишних пробуждений.",
-      "en": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "be": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "uk": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "ka": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "kk": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "lt": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "et": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "pl": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "mn": "Fewer background apps, indexing and unnecessary wake-ups.",
-      "zh-Hans": "Fewer background apps, indexing and unnecessary wake-ups."
+      "en": "Fewer background apps, indexing and unnecessary wake-ups."
     },
     "tweaks": {
       "windows": [
         "win_privacy_disable_background_uwp_apps",
         "win_uwp_disable_edge_preload",
-        "win_uwp_disable_edge_startup_boost",
         "win_wu_disable_delivery_optimization_p2p",
         "win_perf_disable_transparency",
         "win_taskbar_hide_widgets",
@@ -507,29 +379,11 @@
     "id": "audio",
     "title": {
       "ru": "Студийный звук",
-      "en": "Studio Audio",
-      "be": "Studio Audio",
-      "uk": "Studio Audio",
-      "ka": "Studio Audio",
-      "kk": "Studio Audio",
-      "lt": "Studio Audio",
-      "et": "Studio Audio",
-      "pl": "Studio Audio",
-      "mn": "Studio Audio",
-      "zh-Hans": "Studio Audio"
+      "en": "Studio Audio"
     },
     "summary": {
       "ru": "Без засыпания аудиоустройств и USB, минимум фоновых прерываний.",
-      "en": "No audio or USB power saving, minimal background interruptions.",
-      "be": "No audio or USB power saving, minimal background interruptions.",
-      "uk": "No audio or USB power saving, minimal background interruptions.",
-      "ka": "No audio or USB power saving, minimal background interruptions.",
-      "kk": "No audio or USB power saving, minimal background interruptions.",
-      "lt": "No audio or USB power saving, minimal background interruptions.",
-      "et": "No audio or USB power saving, minimal background interruptions.",
-      "pl": "No audio or USB power saving, minimal background interruptions.",
-      "mn": "No audio or USB power saving, minimal background interruptions.",
-      "zh-Hans": "No audio or USB power saving, minimal background interruptions."
+      "en": "No audio or USB power saving, minimal background interruptions."
     },
     "tweaks": {
       "windows": [
@@ -573,29 +427,11 @@
     "id": "clean",
     "title": {
       "ru": "Чистая система",
-      "en": "Clean OS",
-      "be": "Clean OS",
-      "uk": "Clean OS",
-      "ka": "Clean OS",
-      "kk": "Clean OS",
-      "lt": "Clean OS",
-      "et": "Clean OS",
-      "pl": "Clean OS",
-      "mn": "Clean OS",
-      "zh-Hans": "Clean OS"
+      "en": "Clean OS"
     },
     "summary": {
       "ru": "Удаление лишних приложений, рекламы и фоновых служб без опасных отключений защиты.",
-      "en": "Remove extra apps, ads, and background services without disabling core protection.",
-      "be": "Remove extra apps, ads, and background services without disabling core protection.",
-      "uk": "Remove extra apps, ads, and background services without disabling core protection.",
-      "ka": "Remove extra apps, ads, and background services without disabling core protection.",
-      "kk": "Remove extra apps, ads, and background services without disabling core protection.",
-      "lt": "Remove extra apps, ads, and background services without disabling core protection.",
-      "et": "Remove extra apps, ads, and background services without disabling core protection.",
-      "pl": "Remove extra apps, ads, and background services without disabling core protection.",
-      "mn": "Remove extra apps, ads, and background services without disabling core protection.",
-      "zh-Hans": "Remove extra apps, ads, and background services without disabling core protection."
+      "en": "Remove extra apps, ads, and background services without disabling core protection."
     },
     "tweaks": {
       "windows": [
@@ -628,29 +464,11 @@
     "id": "oldpc",
     "title": {
       "ru": "Старый ПК",
-      "en": "Old PC",
-      "be": "Old PC",
-      "uk": "Old PC",
-      "ka": "Old PC",
-      "kk": "Old PC",
-      "lt": "Old PC",
-      "et": "Old PC",
-      "pl": "Old PC",
-      "mn": "Old PC",
-      "zh-Hans": "Old PC"
+      "en": "Old PC"
     },
     "summary": {
       "ru": "Снижает визуальные эффекты и фоновую нагрузку на слабых машинах.",
-      "en": "Reduces visual effects and background load on older machines.",
-      "be": "Reduces visual effects and background load on older machines.",
-      "uk": "Reduces visual effects and background load on older machines.",
-      "ka": "Reduces visual effects and background load on older machines.",
-      "kk": "Reduces visual effects and background load on older machines.",
-      "lt": "Reduces visual effects and background load on older machines.",
-      "et": "Reduces visual effects and background load on older machines.",
-      "pl": "Reduces visual effects and background load on older machines.",
-      "mn": "Reduces visual effects and background load on older machines.",
-      "zh-Hans": "Reduces visual effects and background load on older machines."
+      "en": "Reduces visual effects and background load on older machines."
     },
     "hide_applied": true,
     "tweaks": {

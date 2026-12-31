@@ -1,0 +1,91 @@
+{
+  "os": "linux",
+  "below_high": 381,
+  "verified": 105,
+  "failed": 0,
+  "skipped": 276,
+  "coverage_pct": 27.6,
+  "failures": [],
+  "skipped_sample": [
+    {
+      "id": "linux_gnome_center_new_windows",
+      "reason": "gsettings key missing on this runner: org.gnome.mutter center-new-windows"
+    },
+    {
+      "id": "linux_gnome_night_light_enable",
+      "reason": "gsettings key missing on this runner: org.gnome.settings-daemon.plugins.color night-light-enabled"
+    },
+    {
+      "id": "linux_gnome_alt_tab_current_workspace",
+      "reason": "gsettings key missing on this runner: org.gnome.shell.app-switcher current-workspace-only"
+    },
+    {
+      "id": "linux_kde_double_click_open",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_disable_baloo",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_animation_speed_instant",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_dolphin_show_hidden",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_dolphin_full_path",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_dolphin_editable_url",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_kwin_disable_shake_cursor",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_kwin_disable_blur",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_kwin_focus_follows_mouse",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_klipper_max_history_50",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_disable_splash",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_kde_numlock_on_startup",
+      "reason": "KDE tools are not installed on this runner"
+    },
+    {
+      "id": "linux_systemd_fast_stop_timeout",
+      "reason": "requires admin; runner is not elevated"
+    },
+    {
+      "id": "linux_systemd_journal_max_use_200m",
+      "reason": "requires admin; runner is not elevated"
+    },
+    {
+      "id": "linux_systemd_journal_max_age_14d",
+      "reason": "requires admin; runner is not elevated"
+    },
+    {
+      "id": "linux_systemd_enable_fstrim_timer",
+      "reason": "requires admin; runner is not elevated"
+    },
+    {
+      "id": "linux_systemd_disable_networkd_wait_online",
+      "reason": "requires admin; runner is not elevated"
+    }
+  ]
+}

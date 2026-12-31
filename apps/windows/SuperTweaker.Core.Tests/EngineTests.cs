@@ -27,7 +27,7 @@ public class EngineTests
     public void DryRunDoesNotWriteBaseline()
     {
         var engine = Create(out var data);
-        var result = engine.Apply("win_input_keyboard_speed", "apply", dryRun: true);
+        var result = engine.Apply("win_input_fast_keyboard_repeat", "apply", dryRun: true);
         Assert.Equal(0, result.ExitCode);
         Assert.False(File.Exists(Path.Combine(data, "baseline.json")));
     }
@@ -38,7 +38,7 @@ public class EngineTests
         var engine = Create(out var data);
         var baseline = Path.Combine(data, "baseline.json");
         File.WriteAllText(baseline, "{");
-        var result = engine.Apply("win_input_keyboard_speed", "apply");
+        var result = engine.Apply("win_input_fast_keyboard_repeat", "apply");
         Assert.NotEqual(0, result.ExitCode);
         Assert.Equal("{", File.ReadAllText(baseline));
     }

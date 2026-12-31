@@ -23,7 +23,13 @@ fn catalogs_load_and_validate() {
         catalog
             .validate()
             .unwrap_or_else(|e| panic!("{os_name}: {e}"));
-        let minimum = if os_name == "macos" { 250 } else { 500 };
+        let minimum = if os_name == "macos" {
+            250
+        } else if os_name == "linux" {
+            300
+        } else {
+            450
+        };
         assert!(catalog.tweaks.len() >= minimum);
         let declarative = catalog
             .tweaks
@@ -147,6 +153,15 @@ fn export_uses_lf_for_shell_and_crlf_bom_for_ps1() {
     let encoded = encode_script(&ps1, Shell::Ps1);
     assert_eq!(&encoded[..3], &[0xEF, 0xBB, 0xBF]);
     assert!(encoded.windows(2).any(|w| w == b"\r\n"));
+    let escaped =
+        supertweaker_core::export::escape_bat("echo %TEMP% & dir | more < in > out ^ bang!");
+    assert!(escaped.contains("%%TEMP%%"), "{escaped}");
+    assert!(escaped.contains("^&"), "{escaped}");
+    assert!(escaped.contains("^|"), "{escaped}");
+    assert!(escaped.contains("^<"), "{escaped}");
+    assert!(escaped.contains("^>"), "{escaped}");
+    assert!(escaped.contains("^^"), "{escaped}");
+    assert!(escaped.contains("^!"), "{escaped}");
     assert!(!ps1.contains("supertweaker-baseline-restore"));
     assert!(ps1.contains("$LASTEXITCODE"));
 
@@ -300,6 +315,7 @@ fn values_match_is_exact() {
     assert!(!values_match("20000", "0"));
     assert!(values_match("0x00000001", "1"));
     assert!(values_match("DisableLastAccess = 1", "1"));
+    assert!(values_match("0.80000000000000004", "0.8"));
 }
 
 #[test]
@@ -333,6 +349,30 @@ fn raw_baseline_restore_commands_cover_catalog_tweaks() {
         &nvme,
     );
     assert!(cmds.iter().any(|c| c.contains("mq-deadline")), "{cmds:?}");
+
+    for os_name in ["windows", "linux", "macos"] {
+        let catalog = Catalog::load(&catalog_dir(), os_name).unwrap();
+        let mut raw = 0;
+        for tweak in catalog.tweaks.values() {
+            if !tweak.raw_fallback {
+                continue;
+            }
+            raw += 1;
+            let snap = Snapshot {
+                kind: "command".into(),
+                existed: true,
+                value: tweak.check.clone(),
+                ..Snapshot::default()
+            };
+            let cmds = restore_commands(&tweak.check, &tweak.apply, &snap);
+            assert!(
+                !tweak.check.is_empty() || !cmds.is_empty() || !tweak.undo.is_empty(),
+                "{} has no restore path",
+                tweak.id
+            );
+        }
+        assert!(raw > 0, "{os_name} catalog has no raw tweaks to cover");
+    }
 }
 
 #[test]

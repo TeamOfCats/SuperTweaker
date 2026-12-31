@@ -48,11 +48,8 @@ def translate_beta(en: str, lang: str) -> str:
 
 
 def fill_text(ru: str, en: str) -> dict[str, str]:
-    out = {"ru": ru, "en": en}
-    for lang in LANGS:
-        if lang not in out:
-            out[lang] = translate_beta(en, lang)
-    return out
+    # Other locales stay empty until a real translation exists. Runtime falls back to English.
+    return {"ru": ru, "en": en}
 
 
 def risk_v5(risk: str, manual_only: bool) -> str:
