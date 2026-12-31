@@ -274,7 +274,9 @@ class SuperTweakerApp(Adw.Application):
         self.baseline_ready = False
         self.css_provider: Gtk.CssProvider | None = None
         self.theme_name = SETTINGS.get("theme") or "native"
-        self.scheme = SETTINGS.get("scheme") or "system"
+        self.scheme = os.environ.get("SUPERTWEAKER_SCHEME") or SETTINGS.get("scheme") or "system"
+        if os.environ.get("SUPERTWEAKER_MODE"):
+            SETTINGS["mode"] = os.environ["SUPERTWEAKER_MODE"]
 
     def do_activate(self) -> None:  # noqa: N802
         if os.geteuid() == 0:
@@ -746,7 +748,32 @@ class SuperTweakerApp(Adw.Application):
         elif item.get("reversible"):
             self.undo_id(item["id"])
 
+    def change_preview(self, items: list[dict]) -> str:
+        lines = ["Что изменится" if LANG == "ru" else "What will change", "Было → Станет" if LANG == "ru" else "Was → Will become"]
+        for item in items:
+            risk = item.get("risk", "")
+            restart = item.get("requires_restart", "none")
+            irreversible = "" if item.get("reversible") else (" · необратимо" if LANG == "ru" else " · irreversible")
+            lines.append(f"{loc(item.get('title'))}: {self.status.get(item['id'], 'idle')} → applied · {risk} · {restart}{irreversible}")
+            lines.append(item.get("apply", ""))
+        return "\n".join(lines)
+
     def apply_ids(self, ids: list[str]) -> None:
+        catalog = {item["id"]: item for item in self.catalog}
+        selected = [catalog[i] for i in ids if i in catalog]
+        if selected and os.environ.get("SUPERTWEAKER_SCREENSHOT") != "1":
+            dialog = Adw.AlertDialog(
+                heading="Что изменится" if LANG == "ru" else "What will change",
+                body=self.change_preview(selected),
+            )
+            dialog.add_response("cancel", t("cancel"))
+            dialog.add_response("apply", t("apply"))
+            dialog.connect("response", lambda _d, resp, chosen=ids: self.apply_ids_confirmed(chosen) if resp == "apply" else None)
+            dialog.present(self.win)
+            return
+        self.apply_ids_confirmed(ids)
+
+    def apply_ids_confirmed(self, ids: list[str]) -> None:
         catalog = {item["id"]: item for item in self.catalog}
         selected = [catalog[i] for i in ids if i in catalog]
         admin = [item for item in selected if item.get("requires_admin")]

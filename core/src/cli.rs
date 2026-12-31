@@ -277,7 +277,13 @@ fn mutate_ids(
         return Ok(ids.iter().map(|id| engine.apply_one(id, op, dry)).collect());
     }
     let privileged = paths::is_privileged();
-    let mut engine = open_native(privileged)?;
+    // An elevated Windows session is still the user CLI, not the helper.
+    // Checkout catalogs and SUPERTWEAKER_CATALOG stay readable there.
+    let mut engine = if catalog_override_set() {
+        crate::engine::open_native_with_trust(privileged, paths::Trust::User)?
+    } else {
+        open_native(privileged)?
+    };
     if engine.catalog.os_name != os_name {
         // open_native uses the host OS catalog.
     }

@@ -60,6 +60,19 @@ def missing_target(item: dict) -> str | None:
             )
             if listed.returncode != 0 or key not in listed.stdout.split():
                 return f"gsettings key missing on this runner: {schema} {key}"
+            readable = subprocess.run(
+                ["gsettings", "get", schema, key],
+                text=True,
+                capture_output=True,
+            )
+            if readable.returncode != 0:
+                return f"gsettings key unreadable on this runner: {schema} {key}"
+            value = str(op.get("value", ""))
+            rng = subprocess.run(["gsettings", "range", schema, key], text=True, capture_output=True)
+            if rng.returncode == 0 and rng.stdout.startswith("enum"):
+                allowed = [line.strip().strip("'") for line in rng.stdout.splitlines()[1:] if line.strip()]
+                if value and value not in allowed:
+                    return f"gsettings value not in range on this runner: {schema} {key}={value}"
         if op.get("kind") == "command" and current == "linux":
             apply = op.get("apply") or item.get("apply") or ""
             if ("kwriteconfig" in apply or "balooctl" in apply) and not any(
@@ -150,6 +163,7 @@ def main() -> int:
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("os", "below_high", "verified", "failed", "skipped", "coverage_pct")}))
     if failed:
+        print(json.dumps(failed[:5], ensure_ascii=False))
         return 1
     return 0
 

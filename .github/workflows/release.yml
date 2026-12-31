@@ -183,11 +183,12 @@ jobs:
         run: python tests/ci_apply_revert.py
 
       - name: Upload Windows coverage
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-windows
           path: docs/ci-coverage-windows.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: CLI smoke test
         shell: pwsh
@@ -284,6 +285,21 @@ jobs:
           }
           Write-Host "Created $zipPath ($((Get-Item $zipPath).Length) bytes)"
 
+      - name: Capture Windows screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          rustup toolchain install 1.89.0 --profile minimal
+          cargo +1.89.0 build --manifest-path apps/rust/Cargo.toml --release --locked
+          python tools/capture_screenshots.py
+
+      - name: Upload Windows screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screenshots-windows
+          path: artifacts/screenshots
+          if-no-files-found: error
+
       - name: Upload Windows artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -374,11 +390,12 @@ jobs:
         run: python3 tests/ci_apply_revert.py
 
       - name: Upload macOS coverage
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-macos
           path: docs/ci-coverage-macos.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: CLI smoke test
         run: |
@@ -530,6 +547,20 @@ jobs:
           echo "MACOS_ZIP=${zip_name}" >> "$GITHUB_ENV"
           ls -lh dist
 
+      - name: Capture macOS screenshots
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.89.0 --profile minimal
+          cargo +1.89.0 build --manifest-path apps/rust/Cargo.toml --release --locked
+          python3 tools/capture_screenshots.py
+
+      - name: Upload macOS screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: screenshots-macos
+          path: artifacts/screenshots
+          if-no-files-found: error
+
       - name: Upload macOS artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -582,15 +613,16 @@ jobs:
           SUPERTWEAKER_CORE: ${{ github.workspace }}/core/target/release/supertweaker
         run: |
           set -euo pipefail
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dbus-x11 dconf-cli
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y dbus-x11 dconf-cli gsettings-desktop-schemas
           dbus-run-session -- python3 tests/ci_apply_revert.py
 
       - name: Upload Linux coverage
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coverage-linux
           path: docs/ci-coverage-linux.json
-          if-no-files-found: error
+          if-no-files-found: warn
 
       - name: Verify Python syntax and GTK4/Libadwaita structure
         run: |

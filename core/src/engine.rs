@@ -546,12 +546,19 @@ fn iso_now() -> String {
 }
 
 pub fn open_native(privileged: bool) -> Result<Engine<crate::native::NativeBackend>> {
-    let os_name = crate::osinfo::current_os_name().to_string();
     let trust = if privileged {
         Trust::Privileged
     } else {
         Trust::User
     };
+    open_native_with_trust(privileged, trust)
+}
+
+pub fn open_native_with_trust(
+    privileged: bool,
+    trust: Trust,
+) -> Result<Engine<crate::native::NativeBackend>> {
+    let os_name = crate::osinfo::current_os_name().to_string();
     crate::exec::set_privileged_exec(privileged);
     let catalog_dir = paths::find_catalog_dir(&os_name, trust)?;
     let data_dir = paths::data_dir(privileged);

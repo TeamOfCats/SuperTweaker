@@ -582,9 +582,23 @@ struct ContentView: View {
         return items.sorted { $0.id < $1.id }
     }
 
+    private func confirmChanges(_ tweaks: [Tweak]) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = lang == "ru" ? "Что изменится" : "What will change"
+        alert.informativeText = tweaks.map { tweak in
+            let restart = tweak.requires_restart
+            let irreversible = tweak.reversible ? "" : (lang == "ru" ? " · необратимо" : " · irreversible")
+            return "\(tweak.title.text(lang))\nБыло → Станет\n\(tweak.apply)\n\(tweak.risk) · \(restart)\(irreversible)"
+        }.joined(separator: "\n\n")
+        alert.addButton(withTitle: lang == "ru" ? "Применить" : "Apply")
+        alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     private func applyMany(_ ids: [String]) {
         guard let engine else { return }
         let chosen = ids.compactMap { engine.tweaks[$0] }
+        if !confirmChanges(chosen) { return }
         let admin = chosen.filter { $0.requires_admin == true }
         if !admin.isEmpty {
             let alert = NSAlert()
@@ -635,6 +649,7 @@ struct ContentView: View {
             applyMany([tweak.id])
             return
         }
+        if op == "apply" && !confirmChanges([tweak]) { return }
         let result: CommandResult
         if tweak.requires_admin == true {
             result = CoreClient.elevate(ids: [tweak.id], op: op)
