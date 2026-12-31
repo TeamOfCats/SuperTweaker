@@ -167,7 +167,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     {
         var border = new Border
         {
-            Padding = new Thickness(10, 8),
+            Padding = new Thickness(10, 8, 10, 8),
             Margin = new Thickness(0, 0, 0, 4),
             BorderBrush = (Brush)FindResource("StLine"),
             BorderThickness = new Thickness(0, 0, 0, 1),

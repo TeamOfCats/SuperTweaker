@@ -111,9 +111,9 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: .showAbout)) { _ in
             selection = "about"
         }
-        .onChange(of: lang) { _, value in UserDefaults.standard.set(value, forKey: "st.lang") }
-        .onChange(of: theme) { _, value in UserDefaults.standard.set(value.rawValue, forKey: "st.theme") }
-        .onChange(of: selection) { _, _ in refreshVisibleStatus() }
+        .onChange(of: lang) { value in UserDefaults.standard.set(value, forKey: "st.lang") }
+        .onChange(of: theme) { value in UserDefaults.standard.set(value.rawValue, forKey: "st.theme") }
+        .onChange(of: selection) { _ in refreshVisibleStatus() }
     }
 
     private var accent: Color {
