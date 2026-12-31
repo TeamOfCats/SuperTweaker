@@ -38,7 +38,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "color-scheme",
+        "value": "prefer-dark"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_show_battery_pct",
@@ -79,7 +88,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "show-battery-percentage",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_clock_show_seconds",
@@ -120,7 +138,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "clock-show-seconds",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_clock_show_weekday",
@@ -161,7 +188,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "clock-show-weekday",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_clock_show_date",
@@ -202,7 +238,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "clock-show-date",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_clock_24h",
@@ -243,7 +288,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "clock-format",
+        "value": "24h"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_disable_animations",
@@ -286,7 +340,16 @@
       "quick",
       "gaming",
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "enable-animations",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_disable_hot_corners",
@@ -327,7 +390,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "enable-hot-corners",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_window_buttons_all",
@@ -368,7 +440,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "button-layout",
+        "value": "appmenu:minimize,maximize,close"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_center_new_windows",
@@ -409,7 +490,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "center-new-windows",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_tap_to_click",
@@ -450,7 +540,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "tap-to-click",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_natural_scroll",
@@ -491,7 +590,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "natural-scroll",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mouse_flat_accel",
@@ -532,7 +640,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.mouse",
+        "key": "accel-profile",
+        "value": "flat"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_folders_first",
@@ -573,7 +690,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gtk.Settings.FileChooser",
+        "key": "sort-directories-first",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_show_hidden",
@@ -615,7 +741,16 @@
     "presets": [
       "quick",
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gtk.Settings.FileChooser",
+        "key": "show-hidden",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_night_light_enable",
@@ -656,7 +791,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.color",
+        "key": "night-light-enabled",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_disable_event_sounds",
@@ -698,7 +842,16 @@
     "presets": [
       "quick",
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.sound",
+        "key": "event-sounds",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_alt_tab_current_workspace",
@@ -739,7 +892,16 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.shell.app-switcher",
+        "key": "current-workspace-only",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_kde_double_click_open",
@@ -780,7 +942,17 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kdeglobals --group KDE --key SingleClick \"false\"; else kwriteconfig5 --file kdeglobals --group KDE --key SingleClick \"false\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kdeglobals --group KDE --key SingleClick --delete; else kwriteconfig5 --file kdeglobals --group KDE --key SingleClick --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kdeglobals --group KDE --key SingleClick; else kreadconfig5 --file kdeglobals --group KDE --key SingleClick; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_disable_baloo",
@@ -823,7 +995,17 @@
       "quick",
       "video",
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v balooctl6 >/dev/null 2>&1; then balooctl6 disable; else balooctl disable; fi",
+        "undo": "if command -v balooctl6 >/dev/null 2>&1; then balooctl6 enable; else balooctl enable; fi",
+        "check": "if command -v balooctl6 >/dev/null 2>&1; then balooctl6 status; else balooctl status; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_animation_speed_instant",
@@ -865,7 +1047,17 @@
     "presets": [
       "quick",
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor \"0\"; else kwriteconfig5 --file kdeglobals --group KDE --key AnimationDurationFactor \"0\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor --delete; else kwriteconfig5 --file kdeglobals --group KDE --key AnimationDurationFactor --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor; else kreadconfig5 --file kdeglobals --group KDE --key AnimationDurationFactor; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_dolphin_show_hidden",
@@ -906,7 +1098,17 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key ShowHiddenFiles \"true\"; else kwriteconfig5 --file dolphinrc --group General --key ShowHiddenFiles \"true\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key ShowHiddenFiles --delete; else kwriteconfig5 --file dolphinrc --group General --key ShowHiddenFiles --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file dolphinrc --group General --key ShowHiddenFiles; else kreadconfig5 --file dolphinrc --group General --key ShowHiddenFiles; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_dolphin_full_path",
@@ -947,7 +1149,17 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key ShowFullPath \"true\"; else kwriteconfig5 --file dolphinrc --group General --key ShowFullPath \"true\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key ShowFullPath --delete; else kwriteconfig5 --file dolphinrc --group General --key ShowFullPath --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file dolphinrc --group General --key ShowFullPath; else kreadconfig5 --file dolphinrc --group General --key ShowFullPath; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_dolphin_editable_url",
@@ -988,7 +1200,17 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key EditableUrl \"true\"; else kwriteconfig5 --file dolphinrc --group General --key EditableUrl \"true\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file dolphinrc --group General --key EditableUrl --delete; else kwriteconfig5 --file dolphinrc --group General --key EditableUrl --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file dolphinrc --group General --key EditableUrl; else kreadconfig5 --file dolphinrc --group General --key EditableUrl; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_kwin_disable_shake_cursor",
@@ -1027,7 +1249,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Plugins --key shakecursorEnabled; else kreadconfig5 --file kwinrc --group Plugins --key shakecursorEnabled; fi",
     "status_expected": "false",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Plugins --key shakecursorEnabled \"false\"; else kwriteconfig5 --file kwinrc --group Plugins --key shakecursorEnabled \"false\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Plugins --key shakecursorEnabled --delete; else kwriteconfig5 --file kwinrc --group Plugins --key shakecursorEnabled --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Plugins --key shakecursorEnabled; else kreadconfig5 --file kwinrc --group Plugins --key shakecursorEnabled; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_kwin_disable_blur",
@@ -1066,7 +1298,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Plugins --key blurEnabled; else kreadconfig5 --file kwinrc --group Plugins --key blurEnabled; fi",
     "status_expected": "false",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled \"false\"; else kwriteconfig5 --file kwinrc --group Plugins --key blurEnabled \"false\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Plugins --key blurEnabled --delete; else kwriteconfig5 --file kwinrc --group Plugins --key blurEnabled --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Plugins --key blurEnabled; else kreadconfig5 --file kwinrc --group Plugins --key blurEnabled; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_kwin_focus_follows_mouse",
@@ -1105,7 +1347,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Windows --key FocusPolicy; else kreadconfig5 --file kwinrc --group Windows --key FocusPolicy; fi",
     "status_expected": "FocusFollowsMouse",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Windows --key FocusPolicy \"FocusFollowsMouse\"; else kwriteconfig5 --file kwinrc --group Windows --key FocusPolicy \"FocusFollowsMouse\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kwinrc --group Windows --key FocusPolicy --delete; else kwriteconfig5 --file kwinrc --group Windows --key FocusPolicy --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kwinrc --group Windows --key FocusPolicy; else kreadconfig5 --file kwinrc --group Windows --key FocusPolicy; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_klipper_max_history_50",
@@ -1144,7 +1396,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file klipperrc --group General --key MaxClipItems; else kreadconfig5 --file klipperrc --group General --key MaxClipItems; fi",
     "status_expected": "50",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file klipperrc --group General --key MaxClipItems \"50\"; else kwriteconfig5 --file klipperrc --group General --key MaxClipItems \"50\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file klipperrc --group General --key MaxClipItems --delete; else kwriteconfig5 --file klipperrc --group General --key MaxClipItems --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file klipperrc --group General --key MaxClipItems; else kreadconfig5 --file klipperrc --group General --key MaxClipItems; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_disable_splash",
@@ -1183,7 +1445,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file ksplashrc --group KSplash --key Engine; else kreadconfig5 --file ksplashrc --group KSplash --key Engine; fi",
     "status_expected": "none",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file ksplashrc --group KSplash --key Engine \"none\"; else kwriteconfig5 --file ksplashrc --group KSplash --key Engine \"none\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file ksplashrc --group KSplash --key Engine --delete; else kwriteconfig5 --file ksplashrc --group KSplash --key Engine --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file ksplashrc --group KSplash --key Engine; else kreadconfig5 --file ksplashrc --group KSplash --key Engine; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_kde_numlock_on_startup",
@@ -1222,7 +1494,17 @@
     "status": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kcminputrc --group Keyboard --key NumLock; else kreadconfig5 --file kcminputrc --group Keyboard --key NumLock; fi",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kcminputrc --group Keyboard --key NumLock \"0\"; else kwriteconfig5 --file kcminputrc --group Keyboard --key NumLock \"0\"; fi",
+        "undo": "if command -v kwriteconfig6 >/dev/null 2>&1; then kwriteconfig6 --file kcminputrc --group Keyboard --key NumLock --delete; else kwriteconfig5 --file kcminputrc --group Keyboard --key NumLock --delete; fi",
+        "check": "if command -v kreadconfig6 >/dev/null 2>&1; then kreadconfig6 --file kcminputrc --group Keyboard --key NumLock; else kreadconfig5 --file kcminputrc --group Keyboard --key NumLock; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_fast_stop_timeout",
@@ -1265,7 +1547,17 @@
     "status": "systemctl show --property=DefaultTimeoutStopUSec",
     "status_expected": "15s",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/system.conf.d && printf '%b' '[Manager]\\nDefaultTimeoutStopSec=15s\\n' > /etc/systemd/system.conf.d/99-supertweaker-stop-timeout.conf && systemctl daemon-reexec",
+        "undo": "rm -f /etc/systemd/system.conf.d/99-supertweaker-stop-timeout.conf && systemctl daemon-reexec",
+        "check": "systemctl show --property=DefaultTimeoutStopUSec",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_journal_max_use_200m",
@@ -1308,7 +1600,17 @@
     "status": "grep -h '^SystemMaxUse=' /etc/systemd/journald.conf.d/99-supertweaker-journal-size.conf",
     "status_expected": "SystemMaxUse=200M",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%b' '[Journal]\\nSystemMaxUse=200M\\n' > /etc/systemd/journald.conf.d/99-supertweaker-journal-size.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/99-supertweaker-journal-size.conf && systemctl restart systemd-journald",
+        "check": "grep -h '^SystemMaxUse=' /etc/systemd/journald.conf.d/99-supertweaker-journal-size.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_journal_max_age_14d",
@@ -1351,7 +1653,17 @@
     "status": "grep -h '^MaxRetentionSec=' /etc/systemd/journald.conf.d/99-supertweaker-journal-age.conf",
     "status_expected": "MaxRetentionSec=14day",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%b' '[Journal]\\nMaxRetentionSec=14day\\n' > /etc/systemd/journald.conf.d/99-supertweaker-journal-age.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/99-supertweaker-journal-age.conf && systemctl restart systemd-journald",
+        "check": "grep -h '^MaxRetentionSec=' /etc/systemd/journald.conf.d/99-supertweaker-journal-age.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_enable_fstrim_timer",
@@ -1394,7 +1706,16 @@
     "status": "systemctl is-enabled fstrim.timer",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "fstrim.timer",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_systemd_disable_networkd_wait_online",
@@ -1437,7 +1758,17 @@
     "status": "systemctl is-enabled systemd-networkd-wait-online.service",
     "status_expected": "disabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemctl disable systemd-networkd-wait-online.service",
+        "undo": "systemctl enable systemd-networkd-wait-online.service",
+        "check": "systemctl is-enabled systemd-networkd-wait-online.service",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_disable_nm_wait_online",
@@ -1480,7 +1811,17 @@
     "status": "systemctl is-enabled NetworkManager-wait-online.service",
     "status_expected": "disabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemctl disable NetworkManager-wait-online.service",
+        "undo": "systemctl enable NetworkManager-wait-online.service",
+        "check": "systemctl is-enabled NetworkManager-wait-online.service",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_disable_cups_browsed",
@@ -1525,7 +1866,16 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "cups-browsed.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_systemd_disable_bluetooth",
@@ -1570,7 +1920,16 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "bluetooth.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_systemd_disable_avahi",
@@ -1613,7 +1972,17 @@
     "status": "systemctl is-enabled avahi-daemon.service",
     "status_expected": "disabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemctl disable --now avahi-daemon.service avahi-daemon.socket",
+        "undo": "systemctl enable --now avahi-daemon.socket avahi-daemon.service",
+        "check": "systemctl is-enabled avahi-daemon.service",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_systemd_disable_apport",
@@ -1657,7 +2026,16 @@
     "presets": [
       "privacy",
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "apport.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_systemd_disable_whoopsie",
@@ -1700,7 +2078,16 @@
     "presets": [
       "privacy",
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "whoopsie.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_swappiness_10",
@@ -1745,7 +2132,16 @@
     "control_type": "toggle",
     "presets": [
       "video"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.swappiness",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-swappiness.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_vfs_cache_pressure_50",
@@ -1790,7 +2186,16 @@
     "control_type": "toggle",
     "presets": [
       "video"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.vfs_cache_pressure",
+        "value": "50",
+        "persist": "/etc/sysctl.d/99-supertweaker-vfs-cache-pressure.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_ratio_10",
@@ -1835,7 +2240,16 @@
     "control_type": "toggle",
     "presets": [
       "video"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_ratio",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-dirty-ratio.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_bg_ratio_5",
@@ -1878,7 +2292,16 @@
     "status": "sysctl -n vm.dirty_background_ratio",
     "status_expected": "5",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_background_ratio",
+        "value": "5",
+        "persist": "/etc/sysctl.d/99-supertweaker-dirty-bg-ratio.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_inotify_max_watches",
@@ -1923,7 +2346,16 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_user_watches",
+        "value": "524288",
+        "persist": "/etc/sysctl.d/99-supertweaker-inotify-watches.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_inotify_max_instances",
@@ -1966,7 +2398,16 @@
     "status": "sysctl -n fs.inotify.max_user_instances",
     "status_expected": "1024",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_user_instances",
+        "value": "1024",
+        "persist": "/etc/sysctl.d/99-supertweaker-inotify-instances.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_max_map_count_gaming",
@@ -2011,7 +2452,16 @@
     "control_type": "toggle",
     "presets": [
       "gaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.max_map_count",
+        "value": "2147483642",
+        "persist": "/etc/sysctl.d/99-supertweaker-max-map-count.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_nmi_watchdog_off",
@@ -2054,7 +2504,16 @@
     "status": "sysctl -n kernel.nmi_watchdog",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.nmi_watchdog",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-nmi-watchdog.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sysrq_enable_safe",
@@ -2097,7 +2556,16 @@
     "status": "sysctl -n kernel.sysrq",
     "status_expected": "176",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sysrq",
+        "value": "176",
+        "persist": "/etc/sysctl.d/99-supertweaker-sysrq-safe.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dmesg_restrict",
@@ -2140,7 +2608,16 @@
     "status": "sysctl -n kernel.dmesg_restrict",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.dmesg_restrict",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-dmesg-restrict.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_kptr_restrict",
@@ -2183,7 +2660,16 @@
     "status": "sysctl -n kernel.kptr_restrict",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.kptr_restrict",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-kptr-restrict.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_yama_ptrace_scope",
@@ -2226,7 +2712,16 @@
     "status": "sysctl -n kernel.yama.ptrace_scope",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.yama.ptrace_scope",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-yama-ptrace.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_unpriv_bpf_disabled",
@@ -2269,7 +2764,16 @@
     "status": "sysctl -n kernel.unprivileged_bpf_disabled",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.unprivileged_bpf_disabled",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-unpriv-bpf.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_core_uses_pid",
@@ -2312,7 +2816,16 @@
     "status": "sysctl -n kernel.core_uses_pid",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.core_uses_pid",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-core-uses-pid.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_tcp_bbr",
@@ -2358,7 +2871,17 @@
     "presets": [
       "gaming",
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/sysctl.d && printf '%b' 'net.core.default_qdisc = fq\\nnet.ipv4.tcp_congestion_control = bbr\\n' > /etc/sysctl.d/99-supertweaker-tcp-bbr.conf && sysctl --system",
+        "undo": "rm -f /etc/sysctl.d/99-supertweaker-tcp-bbr.conf && sysctl --system",
+        "check": "sysctl -n net.ipv4.tcp_congestion_control",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_net_tcp_fastopen",
@@ -2401,7 +2924,16 @@
     "status": "sysctl -n net.ipv4.tcp_fastopen",
     "status_expected": "3",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_fastopen",
+        "value": "3",
+        "persist": "/etc/sysctl.d/99-supertweaker-tcp-fastopen.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_tcp_syncookies",
@@ -2444,7 +2976,16 @@
     "status": "sysctl -n net.ipv4.tcp_syncookies",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_syncookies",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-tcp-syncookies.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_tcp_mtu_probing",
@@ -2487,7 +3028,16 @@
     "status": "sysctl -n net.ipv4.tcp_mtu_probing",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_mtu_probing",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-tcp-mtu-probing.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_rp_filter_strict",
@@ -2530,7 +3080,16 @@
     "status": "sysctl -n net.ipv4.conf.all.rp_filter",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.rp_filter",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-rp-filter.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_disable_icmp_redirects",
@@ -2573,7 +3132,16 @@
     "status": "sysctl -n net.ipv4.conf.all.accept_redirects",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.accept_redirects",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-no-icmp-redirects.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_disable_source_route",
@@ -2616,7 +3184,16 @@
     "status": "sysctl -n net.ipv4.conf.all.accept_source_route",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.accept_source_route",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-no-source-route.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_rmem_max_16m",
@@ -2659,7 +3236,16 @@
     "status": "sysctl -n net.core.rmem_max",
     "status_expected": "16777216",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.rmem_max",
+        "value": "16777216",
+        "persist": "/etc/sysctl.d/99-supertweaker-rmem-max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_wmem_max_16m",
@@ -2704,7 +3290,16 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.wmem_max",
+        "value": "16777216",
+        "persist": "/etc/sysctl.d/99-supertweaker-wmem-max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_somaxconn_4096",
@@ -2747,7 +3342,16 @@
     "status": "sysctl -n net.core.somaxconn",
     "status_expected": "4096",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.somaxconn",
+        "value": "4096",
+        "persist": "/etc/sysctl.d/99-supertweaker-somaxconn.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_net_nm_wifi_powersave_off",
@@ -2792,7 +3396,17 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/NetworkManager/conf.d && printf '%b' '[connection]\\nwifi.powersave = 2\\n' > /etc/NetworkManager/conf.d/99-supertweaker-wifi-powersave.conf && systemctl reload NetworkManager || true",
+        "undo": "rm -f /etc/NetworkManager/conf.d/99-supertweaker-wifi-powersave.conf && systemctl reload NetworkManager || true",
+        "check": "grep -h 'wifi.powersave' /etc/NetworkManager/conf.d/99-supertweaker-wifi-powersave.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_power_cpu_governor_performance",
@@ -2843,7 +3457,17 @@
       "gaming",
       "streaming",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > \"$g\"; done",
+        "undo": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo schedutil > \"$g\" 2>/dev/null || echo powersave > \"$g\"; done",
+        "check": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_power_cpu_governor_powersave",
@@ -2891,7 +3515,17 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo powersave > \"$g\"; done",
+        "undo": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo schedutil > \"$g\" 2>/dev/null || echo performance > \"$g\"; done",
+        "check": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_power_gnome_power_button_suspend",
@@ -2930,7 +3564,16 @@
     "status": "gsettings get org.gnome.settings-daemon.plugins.power power-button-action",
     "status_expected": "'suspend'",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.power",
+        "key": "power-button-action",
+        "value": "suspend"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_power_gnome_sleep_ac_off",
@@ -2971,7 +3614,16 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.power",
+        "key": "sleep-inactive-ac-type",
+        "value": "nothing"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_power_gnome_dim_idle_off",
@@ -3012,7 +3664,16 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.power",
+        "key": "idle-dim",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_power_logind_lid_ignore_docked",
@@ -3055,7 +3716,17 @@
     "status": "grep -h '^HandleLidSwitchDocked=' /etc/systemd/logind.conf.d/99-supertweaker-lid-docked.conf",
     "status_expected": "HandleLidSwitchDocked=ignore",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/logind.conf.d && printf '%b' '[Login]\\nHandleLidSwitchDocked=ignore\\n' > /etc/systemd/logind.conf.d/99-supertweaker-lid-docked.conf && systemctl kill -s HUP systemd-logind",
+        "undo": "rm -f /etc/systemd/logind.conf.d/99-supertweaker-lid-docked.conf && systemctl kill -s HUP systemd-logind",
+        "check": "grep -h '^HandleLidSwitchDocked=' /etc/systemd/logind.conf.d/99-supertweaker-lid-docked.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_power_usb_autosuspend_disable",
@@ -3101,7 +3772,17 @@
     "presets": [
       "video",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/udev/rules.d && printf '%b' 'ACTION==\"add\", SUBSYSTEM==\"usb\", TEST==\"power/control\", ATTR{power/control}=\"on\"\\n' > /etc/udev/rules.d/99-supertweaker-usb-no-autosuspend.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=usb",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-usb-no-autosuspend.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=usb",
+        "check": "test -f /etc/udev/rules.d/99-supertweaker-usb-no-autosuspend.rules && echo enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_power_enable_zswap",
@@ -3144,7 +3825,17 @@
     "status": "cat /sys/module/zswap/parameters/enabled",
     "status_expected": "Y",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "echo 1 > /sys/module/zswap/parameters/enabled",
+        "undo": "echo 0 > /sys/module/zswap/parameters/enabled",
+        "check": "cat /sys/module/zswap/parameters/enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_fs_io_scheduler_none_nvme",
@@ -3189,7 +3880,17 @@
     "control_type": "toggle",
     "presets": [
       "video"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'ACTION==\"add|change\", KERNEL==\"nvme[0-9]*n[0-9]*\", ATTR{queue/scheduler}=\"none\"' > /etc/udev/rules.d/99-supertweaker-iosched.rules && udevadm control --reload && udevadm trigger",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-iosched.rules && udevadm control --reload",
+        "check": "test -f /etc/udev/rules.d/99-supertweaker-nvme-scheduler.rules && echo enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_fs_io_scheduler_mq_deadline_ssd",
@@ -3232,7 +3933,17 @@
     "status": "test -f /etc/udev/rules.d/99-supertweaker-ssd-scheduler.rules && echo enabled",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/udev/rules.d && printf '%b' 'ACTION==\"add|change\", KERNEL==\"sd[a-z]\", ATTR{queue/rotational}==\"0\", ATTR{queue/scheduler}=\"mq-deadline\"\\n' > /etc/udev/rules.d/99-supertweaker-ssd-scheduler.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=block",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-ssd-scheduler.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=block",
+        "check": "test -f /etc/udev/rules.d/99-supertweaker-ssd-scheduler.rules && echo enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_fs_io_scheduler_bfq_hdd",
@@ -3275,7 +3986,17 @@
     "status": "test -f /etc/udev/rules.d/99-supertweaker-hdd-scheduler.rules && echo enabled",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/udev/rules.d && printf '%b' 'ACTION==\"add|change\", KERNEL==\"sd[a-z]\", ATTR{queue/rotational}==\"1\", ATTR{queue/scheduler}=\"bfq\"\\n' > /etc/udev/rules.d/99-supertweaker-hdd-scheduler.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=block",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-hdd-scheduler.rules && udevadm control --reload-rules && udevadm trigger --subsystem-match=block",
+        "check": "test -f /etc/udev/rules.d/99-supertweaker-hdd-scheduler.rules && echo enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_fs_protected_hardlinks",
@@ -3318,7 +4039,16 @@
     "status": "sysctl -n fs.protected_hardlinks",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.protected_hardlinks",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-protected-hardlinks.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_fs_protected_symlinks",
@@ -3361,7 +4091,16 @@
     "status": "sysctl -n fs.protected_symlinks",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.protected_symlinks",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-protected-symlinks.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_fs_file_max_2m",
@@ -3404,7 +4143,16 @@
     "status": "sysctl -n fs.file-max",
     "status_expected": "2097152",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.file-max",
+        "value": "2097152",
+        "persist": "/etc/sysctl.d/99-supertweaker-file-max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_fs_aio_max_nr",
@@ -3447,7 +4195,16 @@
     "status": "sysctl -n fs.aio-max-nr",
     "status_expected": "1048576",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.aio-max-nr",
+        "value": "1048576",
+        "persist": "/etc/sysctl.d/99-supertweaker-aio-max-nr.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_fs_tmpfs_clean_tmp_policy",
@@ -3490,7 +4247,17 @@
     "status": "grep -h '^d /tmp ' /etc/tmpfiles.d/99-supertweaker-tmp-age.conf",
     "status_expected": "d /tmp 1777 root root 7d",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/tmpfiles.d && printf '%b' 'd /tmp 1777 root root 7d\\n' > /etc/tmpfiles.d/99-supertweaker-tmp-age.conf && systemd-tmpfiles --clean /etc/tmpfiles.d/99-supertweaker-tmp-age.conf",
+        "undo": "rm -f /etc/tmpfiles.d/99-supertweaker-tmp-age.conf && true",
+        "check": "grep -h '^d /tmp ' /etc/tmpfiles.d/99-supertweaker-tmp-age.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_priv_gnome_disable_recent_files",
@@ -3531,7 +4298,16 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "remember-recent-files",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_gnome_disable_app_usage",
@@ -3572,7 +4348,16 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "remember-app-usage",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_gnome_disable_problem_reports",
@@ -3613,7 +4398,16 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "report-technical-problems",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_gnome_disable_location",
@@ -3652,7 +4446,16 @@
     "status": "gsettings get org.gnome.system.location enabled",
     "status_expected": "false",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.system.location",
+        "key": "enabled",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_gnome_auto_remove_trash",
@@ -3691,7 +4494,16 @@
     "status": "gsettings get org.gnome.desktop.privacy remove-old-trash-files",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "remove-old-trash-files",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_gnome_auto_remove_temp",
@@ -3730,7 +4542,16 @@
     "status": "gsettings get org.gnome.desktop.privacy remove-old-temp-files",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "remove-old-temp-files",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_priv_nm_randomize_mac_scan",
@@ -3773,7 +4594,17 @@
     "status": "grep -h 'wifi.scan-rand-mac-address' /etc/NetworkManager/conf.d/99-supertweaker-mac-rand.conf",
     "status_expected": "wifi.scan-rand-mac-address=yes",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/NetworkManager/conf.d && printf '%b' '[device]\\nwifi.scan-rand-mac-address=yes\\n' > /etc/NetworkManager/conf.d/99-supertweaker-mac-rand.conf && systemctl reload NetworkManager || true",
+        "undo": "rm -f /etc/NetworkManager/conf.d/99-supertweaker-mac-rand.conf && systemctl reload NetworkManager || true",
+        "check": "grep -h 'wifi.scan-rand-mac-address' /etc/NetworkManager/conf.d/99-supertweaker-mac-rand.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_priv_disable_core_dumps_limits",
@@ -3816,7 +4647,17 @@
     "status": "grep -h 'hard core 0' /etc/security/limits.d/99-supertweaker-nocore.conf",
     "status_expected": "* hard core 0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/security/limits.d && printf '%b' '* hard core 0\\n' > /etc/security/limits.d/99-supertweaker-nocore.conf",
+        "undo": "rm -f /etc/security/limits.d/99-supertweaker-nocore.conf",
+        "check": "grep -h 'hard core 0' /etc/security/limits.d/99-supertweaker-nocore.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_priv_ufw_enable",
@@ -3859,7 +4700,17 @@
     "status": "ufw status",
     "status_expected": "Status: active",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "ufw default deny incoming && ufw default allow outgoing && ufw --force enable",
+        "undo": "ufw disable",
+        "check": "ufw status",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_priv_ssh_disable_root_login",
@@ -3902,7 +4753,17 @@
     "status": "grep -h '^PermitRootLogin no' /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf",
     "status_expected": "PermitRootLogin no",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/ssh/sshd_config.d && printf '%b' 'PermitRootLogin no\\n' > /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && (systemctl reload sshd || systemctl reload ssh)",
+        "undo": "rm -f /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && (systemctl reload sshd || systemctl reload ssh)",
+        "check": "grep -h '^PermitRootLogin no' /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_default_branch_main",
@@ -3947,7 +4808,17 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global init.defaultBranch main",
+        "undo": "git config --global --unset init.defaultBranch",
+        "check": "git config --global --get init.defaultBranch",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_pull_rebase",
@@ -3990,7 +4861,17 @@
     "status": "git config --global --get pull.rebase",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global pull.rebase true",
+        "undo": "git config --global --unset pull.rebase",
+        "check": "git config --global --get pull.rebase",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_rerere_enable",
@@ -4033,7 +4914,17 @@
     "status": "git config --global --get rerere.enabled",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global rerere.enabled true",
+        "undo": "git config --global --unset rerere.enabled",
+        "check": "git config --global --get rerere.enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_fetch_prune",
@@ -4076,7 +4967,17 @@
     "status": "git config --global --get fetch.prune",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global fetch.prune true",
+        "undo": "git config --global --unset fetch.prune",
+        "check": "git config --global --get fetch.prune",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_diff_histogram",
@@ -4119,7 +5020,17 @@
     "status": "git config --global --get diff.algorithm",
     "status_expected": "histogram",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global diff.algorithm histogram",
+        "undo": "git config --global --unset diff.algorithm",
+        "check": "git config --global --get diff.algorithm",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_merge_zdiff3",
@@ -4162,7 +5073,17 @@
     "status": "git config --global --get merge.conflictStyle",
     "status_expected": "zdiff3",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global merge.conflictStyle zdiff3",
+        "undo": "git config --global --unset merge.conflictStyle",
+        "check": "git config --global --get merge.conflictStyle",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_git_autocrlf_input",
@@ -4205,7 +5126,17 @@
     "status": "git config --global --get core.autocrlf",
     "status_expected": "input",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global core.autocrlf input",
+        "undo": "git config --global --unset core.autocrlf",
+        "check": "git config --global --get core.autocrlf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_limits_nofile_65536",
@@ -4250,7 +5181,17 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/security/limits.d && printf '%b' '* soft nofile 65536\\n* hard nofile 524288\\n' > /etc/security/limits.d/99-supertweaker-nofile.conf",
+        "undo": "rm -f /etc/security/limits.d/99-supertweaker-nofile.conf",
+        "check": "grep -h 'soft nofile 65536' /etc/security/limits.d/99-supertweaker-nofile.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_disable_audible_bell",
@@ -4291,7 +5232,16 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "audible-bell",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_audio_gnome_overamplification",
@@ -4330,7 +5280,16 @@
     "status": "gsettings get org.gnome.desktop.sound allow-volume-above-100-percent",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.sound",
+        "key": "allow-volume-above-100-percent",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_audio_alsa_disable_powersave",
@@ -4375,7 +5334,17 @@
     "control_type": "toggle",
     "presets": [
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/modprobe.d && printf '%b' 'options snd_hda_intel power_save=0 power_save_controller=N\\n' > /etc/modprobe.d/99-supertweaker-snd-hda-nopowersave.conf",
+        "undo": "rm -f /etc/modprobe.d/99-supertweaker-snd-hda-nopowersave.conf",
+        "check": "grep -h 'power_save=0' /etc/modprobe.d/99-supertweaker-snd-hda-nopowersave.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_audio_pipewire_disable_suspend",
@@ -4421,7 +5390,17 @@
     "presets": [
       "streaming",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p $HOME/.config/wireplumber/wireplumber.conf.d && printf '%b' 'monitor.alsa.rules = [\\n  { matches = [ { node.name = \"~alsa_output.*\" } ], actions = { update-props = { session.suspend-timeout-seconds = 0 } } }\\n]\\n' > $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber",
+        "undo": "rm -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber",
+        "check": "test -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && echo enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_audio_pipewire_quantum_512",
@@ -4466,7 +5445,17 @@
     "control_type": "toggle",
     "presets": [
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pw-metadata -n settings 0 clock.force-quantum 512",
+        "undo": "pw-metadata -n settings 0 clock.force-quantum 0",
+        "check": "pw-metadata -n settings 0 clock.force-quantum",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_audio_pipewire_rate_48000",
@@ -4511,7 +5500,17 @@
     "control_type": "toggle",
     "presets": [
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pw-metadata -n settings 0 clock.force-rate 48000",
+        "undo": "pw-metadata -n settings 0 clock.force-rate 0",
+        "check": "pw-metadata -n settings 0 clock.force-rate",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_audio_realtime_limits",
@@ -4556,7 +5555,17 @@
     "control_type": "toggle",
     "presets": [
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/security/limits.d && printf '%b' '@audio - rtprio 95\\n@audio - memlock unlimited\\n' > /etc/security/limits.d/99-supertweaker-audio.conf",
+        "undo": "rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
+        "check": "grep -h '@audio - rtprio 95' /etc/security/limits.d/99-supertweaker-audio.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_clean_coredump_storage_none",
@@ -4601,7 +5610,17 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/coredump.conf.d && printf '%b' '[Coredump]\\nStorage=none\\n' > /etc/systemd/coredump.conf.d/99-supertweaker-nocoredump.conf && systemctl daemon-reload",
+        "undo": "rm -f /etc/systemd/coredump.conf.d/99-supertweaker-nocoredump.conf && systemctl daemon-reload",
+        "check": "grep -h '^Storage=none' /etc/systemd/coredump.conf.d/99-supertweaker-nocoredump.conf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_clean_apt_no_recommends",
@@ -4642,7 +5661,17 @@
     "status": "grep -h 'Install-Recommends' /etc/apt/apt.conf.d/99-supertweaker-no-recommends",
     "status_expected": "APT::Install-Recommends \"false\";",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/apt/apt.conf.d && printf '%b' 'APT::Install-Recommends \"false\";\\nAPT::Install-Suggests \"false\";\\n' > /etc/apt/apt.conf.d/99-supertweaker-no-recommends",
+        "undo": "rm -f /etc/apt/apt.conf.d/99-supertweaker-no-recommends",
+        "check": "grep -h 'Install-Recommends' /etc/apt/apt.conf.d/99-supertweaker-no-recommends",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_clean_pacman_paccache_timer",
@@ -4681,7 +5710,16 @@
     "status": "systemctl is-enabled paccache.timer",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "paccache.timer",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_clean_journal_vacuum_size",
@@ -4723,7 +5761,17 @@
     "status": "journalctl --disk-usage",
     "status_expected": null,
     "control_type": "action",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "journalctl --vacuum-size=100M",
+        "undo": "",
+        "check": "journalctl --disk-usage",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_clean_apt_cache",
@@ -4763,7 +5811,17 @@
     "status": "du -sh /var/cache/apt/archives",
     "status_expected": null,
     "control_type": "action",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "apt-get clean && apt-get autoremove -y",
+        "undo": "",
+        "check": "du -sh /var/cache/apt/archives",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_clean_user_thumbnails",
@@ -4807,7 +5865,17 @@
     "control_type": "action",
     "presets": [
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "rm -rf \"$HOME/.cache/thumbnails/\"*",
+        "undo": "",
+        "check": "du -sh \"$HOME/.cache/thumbnails\"",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_sysctl_swappiness_1",
@@ -4845,7 +5913,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.swappiness",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_swappiness_1.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_swappiness_60",
@@ -4883,7 +5960,16 @@
     "status_expected": "60",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.swappiness",
+        "value": "60",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_swappiness_60.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_swappiness_180_zram",
@@ -4921,7 +6007,16 @@
     "status_expected": "180",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.swappiness",
+        "value": "180",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_swappiness_180_zram.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_vfs_cache_pressure_50b",
@@ -4959,7 +6054,16 @@
     "status_expected": "50",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.vfs_cache_pressure",
+        "value": "50",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_vfs_cache_pressure_50b.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_vfs_cache_pressure_200",
@@ -4997,7 +6101,16 @@
     "status_expected": "200",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.vfs_cache_pressure",
+        "value": "200",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_vfs_cache_pressure_200.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_ratio_20",
@@ -5035,7 +6148,16 @@
     "status_expected": "20",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_ratio",
+        "value": "20",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_dirty_ratio_20.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_bg_ratio_10",
@@ -5073,7 +6195,16 @@
     "status_expected": "10",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_background_ratio",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_dirty_bg_ratio_10.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_expire",
@@ -5111,7 +6242,16 @@
     "status_expected": "1500",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_expire_centisecs",
+        "value": "1500",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_dirty_expire.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dirty_writeback",
@@ -5149,7 +6289,16 @@
     "status_expected": "500",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_writeback_centisecs",
+        "value": "500",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_dirty_writeback.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_min_free_kbytes",
@@ -5187,7 +6336,16 @@
     "status_expected": "65536",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.min_free_kbytes",
+        "value": "65536",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_min_free_kbytes.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_overcommit_memory",
@@ -5225,7 +6383,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.overcommit_memory",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_overcommit_memory.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_overcommit_ratio",
@@ -5263,7 +6430,16 @@
     "status_expected": "80",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.overcommit_ratio",
+        "value": "80",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_overcommit_ratio.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_max_map_count_gaming2",
@@ -5303,7 +6479,16 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.max_map_count",
+        "value": "2147483642",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_max_map_count_gaming2.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_zone_reclaim",
@@ -5341,7 +6526,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.zone_reclaim_mode",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_zone_reclaim.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_watermark_scale",
@@ -5379,7 +6573,16 @@
     "status_expected": "125",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.watermark_scale_factor",
+        "value": "125",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_watermark_scale.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_compact_unevictable",
@@ -5417,7 +6620,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.compact_unevictable_allowed",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_compact_unevictable.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_extfrag_threshold",
@@ -5455,7 +6667,16 @@
     "status_expected": "500",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.extfrag_threshold",
+        "value": "500",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_extfrag_threshold.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_panic_on_oom",
@@ -5493,7 +6714,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.panic_on_oom",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_panic_on_oom.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_oom_kill_allocating",
@@ -5531,7 +6761,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.oom_kill_allocating_task",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_oom_kill_allocating.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_laptop_mode",
@@ -5569,7 +6808,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.laptop_mode",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_laptop_mode.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_stat_interval",
@@ -5607,7 +6855,16 @@
     "status_expected": "10",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.stat_interval",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_stat_interval.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_hugetlb_shm_group",
@@ -5645,7 +6902,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.hugetlb_shm_group",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_hugetlb_shm_group.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_nr_hugepages_128",
@@ -5683,7 +6949,16 @@
     "status_expected": "128",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.nr_hugepages",
+        "value": "128",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_nr_hugepages_128.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_thp_madvise",
@@ -5721,7 +6996,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.unprivileged_userns_clone",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_thp_madvise.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_pid_max",
@@ -5761,7 +7045,16 @@
     "presets": [
       "dev"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.pid_max",
+        "value": "4194304",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_pid_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_threads_max",
@@ -5799,7 +7092,16 @@
     "status_expected": "256000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.threads-max",
+        "value": "256000",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_threads_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sched_autogroup",
@@ -5837,7 +7139,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sched_autogroup_enabled",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sched_autogroup.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sched_latency",
@@ -5875,7 +7186,16 @@
     "status_expected": "6000000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sched_latency_ns",
+        "value": "6000000",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sched_latency.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sched_min_gran",
@@ -5913,7 +7233,16 @@
     "status_expected": "750000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sched_min_granularity_ns",
+        "value": "750000",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sched_min_gran.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sched_wakeup",
@@ -5951,7 +7280,16 @@
     "status_expected": "1000000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sched_wakeup_granularity_ns",
+        "value": "1000000",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sched_wakeup.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sched_migration",
@@ -5989,7 +7327,16 @@
     "status_expected": "500000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sched_migration_cost_ns",
+        "value": "500000",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sched_migration.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_numa_balancing",
@@ -6027,7 +7374,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.numa_balancing",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_numa_balancing.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_printk_ratelimit",
@@ -6065,7 +7421,16 @@
     "status_expected": "5",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.printk_ratelimit",
+        "value": "5",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_printk_ratelimit.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_kexec_load_disabled",
@@ -6103,7 +7468,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.kexec_load_disabled",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_kexec_load_disabled.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_sysrq_off",
@@ -6141,7 +7515,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sysrq",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_sysrq_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_perf_event_paranoid",
@@ -6179,7 +7562,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.perf_event_paranoid",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_perf_event_paranoid.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_perf_event_open",
@@ -6217,7 +7609,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.perf_event_paranoid",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_perf_event_open.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_yama_ptrace_strict",
@@ -6255,7 +7656,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.yama.ptrace_scope",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_yama_ptrace_strict.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_yama_ptrace_off",
@@ -6293,7 +7703,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.yama.ptrace_scope",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_yama_ptrace_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_dmesg_restrict_off",
@@ -6331,7 +7750,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.dmesg_restrict",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_dmesg_restrict_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_kptr_restrict_hide",
@@ -6369,7 +7797,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.kptr_restrict",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_kptr_restrict_hide.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_unpriv_bpf_on",
@@ -6407,7 +7844,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.unprivileged_bpf_disabled",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_unpriv_bpf_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_core_pattern_off",
@@ -6445,7 +7891,16 @@
     "status_expected": "|/bin/false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.core_pattern",
+        "value": "|/bin/false",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_core_pattern_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_panic_oops",
@@ -6483,7 +7938,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.panic_on_oops",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_panic_oops.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_panic_timeout",
@@ -6521,7 +7985,16 @@
     "status_expected": "10",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.panic",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_panic_timeout.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_hung_task",
@@ -6559,7 +8032,16 @@
     "status_expected": "120",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.hung_task_timeout_secs",
+        "value": "120",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_hung_task.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_nmi_watchdog_on",
@@ -6597,7 +8079,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.nmi_watchdog",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_nmi_watchdog_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_watchdog_thresh",
@@ -6635,7 +8126,16 @@
     "status_expected": "10",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.watchdog_thresh",
+        "value": "10",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_watchdog_thresh.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_randomize_va",
@@ -6673,7 +8173,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.randomize_va_space",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_randomize_va.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_modules_disabled",
@@ -6711,7 +8220,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.modules_disabled",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_modules_disabled.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_kptr_restrict_1",
@@ -6749,7 +8267,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.kptr_restrict",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_kptr_restrict_1.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_file_max_1m",
@@ -6787,7 +8314,16 @@
     "status_expected": "1048576",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.file-max",
+        "value": "1048576",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_file_max_1m.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_nr_open",
@@ -6825,7 +8361,16 @@
     "status_expected": "1048576",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.nr_open",
+        "value": "1048576",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_nr_open.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_inotify_watches_1m",
@@ -6863,7 +8408,16 @@
     "status_expected": "1048576",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_user_watches",
+        "value": "1048576",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_inotify_watches_1m.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_inotify_instances_1024",
@@ -6901,7 +8455,16 @@
     "status_expected": "1024",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_user_instances",
+        "value": "1024",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_inotify_instances_1024.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_inotify_queue",
@@ -6939,7 +8502,16 @@
     "status_expected": "32768",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_queued_events",
+        "value": "32768",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_inotify_queue.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_pipe_max",
@@ -6977,7 +8549,16 @@
     "status_expected": "4194304",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.pipe-max-size",
+        "value": "4194304",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_pipe_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_aio_max",
@@ -7015,7 +8596,16 @@
     "status_expected": "1048576",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.aio-max-nr",
+        "value": "1048576",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_aio_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_fs_lease_break",
@@ -7053,7 +8643,16 @@
     "status_expected": "45",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.lease-break-time",
+        "value": "45",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_fs_lease_break.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_suid_dumpable",
@@ -7091,7 +8690,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.suid_dumpable",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_suid_dumpable.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_protected_fifos",
@@ -7129,7 +8737,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.protected_fifos",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_protected_fifos.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_protected_regular",
@@ -7167,7 +8784,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.protected_regular",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_protected_regular.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_netdev_backlog",
@@ -7205,7 +8831,16 @@
     "status_expected": "16384",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.netdev_max_backlog",
+        "value": "16384",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_netdev_backlog.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_netdev_budget",
@@ -7243,7 +8878,16 @@
     "status_expected": "600",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.netdev_budget",
+        "value": "600",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_netdev_budget.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_optmem_max",
@@ -7281,7 +8925,16 @@
     "status_expected": "65536",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.optmem_max",
+        "value": "65536",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_optmem_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_rmem_default",
@@ -7319,7 +8972,16 @@
     "status_expected": "262144",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.rmem_default",
+        "value": "262144",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_rmem_default.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_wmem_default",
@@ -7357,7 +9019,16 @@
     "status_expected": "262144",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.wmem_default",
+        "value": "262144",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_wmem_default.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_rmem_max_32m",
@@ -7395,7 +9066,16 @@
     "status_expected": "33554432",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.rmem_max",
+        "value": "33554432",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_rmem_max_32m.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_wmem_max_32m",
@@ -7433,7 +9113,16 @@
     "status_expected": "33554432",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.wmem_max",
+        "value": "33554432",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_wmem_max_32m.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_somaxconn_8192",
@@ -7471,7 +9160,16 @@
     "status_expected": "8192",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.core.somaxconn",
+        "value": "8192",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_somaxconn_8192.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_rmem",
@@ -7509,7 +9207,16 @@
     "status_expected": "4096 87380 33554432",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_rmem",
+        "value": "4096 87380 33554432",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_rmem.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_wmem",
@@ -7547,7 +9254,16 @@
     "status_expected": "4096 65536 33554432",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_wmem",
+        "value": "4096 65536 33554432",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_wmem.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_congestion_cubic",
@@ -7585,7 +9301,16 @@
     "status_expected": "cubic",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_congestion_control",
+        "value": "cubic",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_congestion_cubic.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_slow_start_idle",
@@ -7623,7 +9348,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_slow_start_after_idle",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_slow_start_idle.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_tw_reuse",
@@ -7661,7 +9395,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_tw_reuse",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_tw_reuse.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_fin_timeout",
@@ -7699,7 +9442,16 @@
     "status_expected": "15",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_fin_timeout",
+        "value": "15",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_fin_timeout.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_keepalive_time",
@@ -7737,7 +9489,16 @@
     "status_expected": "300",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_keepalive_time",
+        "value": "300",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_keepalive_time.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_keepalive_intvl",
@@ -7775,7 +9536,16 @@
     "status_expected": "30",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_keepalive_intvl",
+        "value": "30",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_keepalive_intvl.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_keepalive_probes",
@@ -7813,7 +9583,16 @@
     "status_expected": "5",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_keepalive_probes",
+        "value": "5",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_keepalive_probes.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_max_syn_backlog",
@@ -7851,7 +9630,16 @@
     "status_expected": "8192",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_max_syn_backlog",
+        "value": "8192",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_max_syn_backlog.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_syncookies_on",
@@ -7889,7 +9677,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_syncookies",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_syncookies_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_rfc1337",
@@ -7927,7 +9724,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_rfc1337",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_rfc1337.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_sack_on",
@@ -7965,7 +9771,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_sack",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_sack_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_window_scaling",
@@ -8003,7 +9818,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_window_scaling",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_window_scaling.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_tcp_timestamps",
@@ -8041,7 +9865,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_timestamps",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_timestamps.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_ip_forward_off",
@@ -8079,7 +9912,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.ip_forward",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_ip_forward_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_ip_forward_on",
@@ -8117,7 +9959,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.ip_forward",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_ip_forward_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_rp_filter_loose",
@@ -8155,7 +10006,16 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.rp_filter",
+        "value": "2",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_rp_filter_loose.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_accept_redirects_off",
@@ -8193,7 +10053,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.accept_redirects",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_accept_redirects_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_send_redirects_off",
@@ -8231,7 +10100,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.send_redirects",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_send_redirects_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_accept_source_route_off",
@@ -8269,7 +10147,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.accept_source_route",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_accept_source_route_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_log_martians",
@@ -8307,7 +10194,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.conf.all.log_martians",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_log_martians.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_icmp_echo_ignore_all",
@@ -8345,7 +10241,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.icmp_echo_ignore_all",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_icmp_echo_ignore_all.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_icmp_echo_ignore_on",
@@ -8383,7 +10288,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.icmp_echo_ignore_all",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_icmp_echo_ignore_on.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_icmp_ratelimit",
@@ -8421,7 +10335,16 @@
     "status_expected": "100",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.icmp_ratelimit",
+        "value": "100",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_icmp_ratelimit.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_ipv6_disable_all",
@@ -8459,7 +10382,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv6.conf.all.disable_ipv6",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_ipv6_disable_all.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_ipv6_accept_ra",
@@ -8497,7 +10429,16 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv6.conf.all.accept_ra",
+        "value": "1",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_ipv6_accept_ra.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_ipv6_forward_off",
@@ -8535,7 +10476,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv6.conf.all.forwarding",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_ipv6_forward_off.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_unix_max_dgram",
@@ -8573,7 +10523,16 @@
     "status_expected": "512",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.unix.max_dgram_qlen",
+        "value": "512",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_unix_max_dgram.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_sysctl_nf_conntrack_max",
@@ -8611,7 +10570,16 @@
     "status_expected": "262144",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.netfilter.nf_conntrack_max",
+        "value": "262144",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_nf_conntrack_max.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_cups",
@@ -8648,7 +10616,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "cups.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_avahi",
@@ -8685,7 +10662,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "avahi-daemon.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_modemmanager",
@@ -8722,7 +10708,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "ModemManager.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_kerneloops",
@@ -8759,7 +10754,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "kerneloops.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_snapd",
@@ -8796,7 +10800,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "snapd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_packagekit",
@@ -8833,7 +10846,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "packagekit.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_unattended",
@@ -8870,7 +10892,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "unattended-upgrades.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_fwupd",
@@ -8907,7 +10938,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "fwupd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_colord",
@@ -8944,7 +10984,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "colord.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_accounts",
@@ -8981,7 +11030,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "accounts-daemon.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_rtkit",
@@ -9018,7 +11076,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "rtkit-daemon.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_NetworkManager_wait",
@@ -9055,7 +11122,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "NetworkManager-wait-online.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_systemd_wait",
@@ -9092,7 +11168,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "systemd-networkd-wait-online.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_motd_news",
@@ -9131,7 +11216,16 @@
     "presets": [
       "clean"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "motd-news.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_apt_daily",
@@ -9168,7 +11262,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "apt-daily.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_apt_upgrade",
@@ -9205,7 +11308,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "apt-daily-upgrade.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_man_db",
@@ -9242,7 +11354,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "man-db.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_ua_timer",
@@ -9279,7 +11400,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "ua-timer.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_update_notifier",
@@ -9316,7 +11446,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "update-notifier-download.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_anacron",
@@ -9353,7 +11492,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "anacron.timer",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_irqbalance",
@@ -9390,7 +11538,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "irqbalance.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_speech",
@@ -9427,7 +11584,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "speech-dispatcher.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_geoclue",
@@ -9464,7 +11630,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "geoclue.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_switcheroo",
@@ -9501,7 +11676,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "switcheroo-control.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_thermald",
@@ -9538,7 +11722,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "thermald.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_tlp",
@@ -9575,7 +11768,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "tlp.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_power_profiles",
@@ -9612,7 +11814,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "power-profiles-daemon.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_earlyoom",
@@ -9649,7 +11860,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "earlyoom.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_systemd_oomd",
@@ -9686,7 +11906,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "systemd-oomd.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_debug_shell",
@@ -9723,7 +11952,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "debug-shell.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_kdump",
@@ -9760,7 +11998,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "kdump.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_haveged",
@@ -9797,7 +12044,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "haveged.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_rpcbind",
@@ -9834,7 +12090,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "rpcbind.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_nfs",
@@ -9871,7 +12136,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "nfs-server.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_smb",
@@ -9908,7 +12182,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "smbd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_nmb",
@@ -9945,7 +12228,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "nmbd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_apache",
@@ -9982,7 +12274,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "apache2.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_nginx",
@@ -10019,7 +12320,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "nginx.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_mysql",
@@ -10056,7 +12366,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "mysql.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_postgresql",
@@ -10093,7 +12412,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "postgresql.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_docker",
@@ -10130,7 +12458,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "docker.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_containerd",
@@ -10167,7 +12504,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "containerd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_libvirtd",
@@ -10204,7 +12550,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "libvirtd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_enable_ssh",
@@ -10241,7 +12596,16 @@
     "status_expected": "enabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "ssh.service",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_svc_disable_ssh",
@@ -10278,7 +12642,16 @@
     "status_expected": "disabled",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "sshd.service",
+        "action": "disable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_font_hinting_full",
@@ -10316,7 +12689,16 @@
     "status_expected": "full",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "font-hinting",
+        "value": "full"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_font_aa_rgba",
@@ -10354,7 +12736,16 @@
     "status_expected": "rgba",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "font-antialiasing",
+        "value": "rgba"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_cursor_size_24",
@@ -10392,7 +12783,16 @@
     "status_expected": "24",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "cursor-size",
+        "value": "24"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_gtk_overlay_scroll_off",
@@ -10430,7 +12830,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "overlay-scrolling",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_locate_pointer",
@@ -10468,7 +12877,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "locate-pointer",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_menus_have_icons",
@@ -10506,7 +12924,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "menus-have-icons",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_buttons_have_icons",
@@ -10544,7 +12971,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "buttons-have-icons",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_toolbar_icons",
@@ -10582,7 +13018,16 @@
     "status_expected": "both",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.interface",
+        "key": "toolbar-style",
+        "value": "both"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_focus_click",
@@ -10620,7 +13065,16 @@
     "status_expected": "click",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "focus-mode",
+        "value": "click"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_focus_sloppy",
@@ -10658,7 +13112,16 @@
     "status_expected": "sloppy",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "focus-mode",
+        "value": "sloppy"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_raise_on_click",
@@ -10696,7 +13159,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "raise-on-click",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_action_dbl_shade",
@@ -10734,7 +13206,16 @@
     "status_expected": "toggle-shade",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "action-double-click-titlebar",
+        "value": "toggle-shade"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_action_middle_lower",
@@ -10772,7 +13253,16 @@
     "status_expected": "lower",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "action-middle-click-titlebar",
+        "value": "lower"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_wm_num_workspaces_4",
@@ -10810,7 +13300,16 @@
     "status_expected": "4",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.wm.preferences",
+        "key": "num-workspaces",
+        "value": "4"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mutter_edge_tiling",
@@ -10848,7 +13347,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "edge-tiling",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mutter_dynamic_workspaces",
@@ -10886,7 +13394,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "dynamic-workspaces",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mutter_workspaces_primary",
@@ -10924,7 +13441,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "workspaces-only-on-primary",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mutter_attach_modal",
@@ -10962,7 +13488,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "attach-modal-dialogs",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mutter_draggable_border",
@@ -11000,7 +13535,16 @@
     "status_expected": "10",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.mutter",
+        "key": "draggable-border-width",
+        "value": "10"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_list_view",
@@ -11038,7 +13582,16 @@
     "status_expected": "list-view",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "default-folder-viewer",
+        "value": "list-view"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_sort_folders_first",
@@ -11076,7 +13629,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "sort-directories-first",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_icon_view",
@@ -11114,7 +13676,16 @@
     "status_expected": "icon-view",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "default-folder-viewer",
+        "value": "icon-view"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_recursive_search",
@@ -11152,7 +13723,16 @@
     "status_expected": "always",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "recursive-search",
+        "value": "always"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_show_create_link",
@@ -11190,7 +13770,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "show-create-link",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_show_delete",
@@ -11228,7 +13817,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "show-delete-permanently",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_click_policy",
@@ -11266,7 +13864,16 @@
     "status_expected": "single",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "click-policy",
+        "value": "single"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_nautilus_thumbnails_always",
@@ -11304,7 +13911,16 @@
     "status_expected": "always",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.nautilus.preferences",
+        "key": "show-image-thumbnails",
+        "value": "always"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_privacy_send_stats_off",
@@ -11344,7 +13960,16 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "send-software-usage-stats",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_privacy_old_files_age_7",
@@ -11382,7 +14007,16 @@
     "status_expected": "7",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "old-files-age",
+        "value": "7"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_privacy_usb_prot_off",
@@ -11420,7 +14054,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.privacy",
+        "key": "usb-protection",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_screensaver_lock_off",
@@ -11458,7 +14101,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.screensaver",
+        "key": "lock-enabled",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_screensaver_idle_off",
@@ -11496,7 +14148,16 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.session",
+        "key": "idle-delay",
+        "value": "0"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_power_sleep_battery_30",
@@ -11534,7 +14195,16 @@
     "status_expected": "1800",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.power",
+        "key": "sleep-inactive-battery-timeout",
+        "value": "1800"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_power_lid_suspend",
@@ -11572,7 +14242,16 @@
     "status_expected": "suspend",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.power",
+        "key": "lid-close-ac-action",
+        "value": "suspend"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_disable_while_typing",
@@ -11610,7 +14289,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "disable-while-typing",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_natural_off",
@@ -11648,7 +14336,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "natural-scroll",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_two_finger",
@@ -11686,7 +14383,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "two-finger-scrolling-enabled",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_touchpad_edge_off",
@@ -11724,7 +14430,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.touchpad",
+        "key": "edge-scrolling-enabled",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_mouse_natural_off",
@@ -11762,7 +14477,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.mouse",
+        "key": "natural-scroll",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_keyboard_repeat_on",
@@ -11800,7 +14524,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.keyboard",
+        "key": "repeat",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_keyboard_delay_250",
@@ -11838,7 +14571,16 @@
     "status_expected": "250",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.keyboard",
+        "key": "delay",
+        "value": "250"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_keyboard_interval_20",
@@ -11876,7 +14618,16 @@
     "status_expected": "20",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.peripherals.keyboard",
+        "key": "repeat-interval",
+        "value": "20"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_night_light_temp_4000",
@@ -11914,7 +14665,16 @@
     "status_expected": "4000",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.settings-daemon.plugins.color",
+        "key": "night-light-temperature",
+        "value": "4000"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_sound_input_feedback_off",
@@ -11952,7 +14712,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.sound",
+        "key": "input-feedback-sounds",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_calendar_week_numbers",
@@ -11990,7 +14759,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.calendar",
+        "key": "show-weekdate",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_files_show_desktop_icons_off",
@@ -12028,7 +14806,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.background",
+        "key": "show-desktop-icons",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_lockdown_disable_lock_screen",
@@ -12066,7 +14853,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.lockdown",
+        "key": "disable-lock-screen",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_lockdown_disable_user_switch",
@@ -12104,7 +14900,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.lockdown",
+        "key": "disable-user-switching",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_lockdown_disable_print",
@@ -12142,7 +14947,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.lockdown",
+        "key": "disable-printing",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_lockdown_disable_save",
@@ -12180,7 +14994,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.lockdown",
+        "key": "disable-save-to-disk",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_media_autorun_never",
@@ -12218,7 +15041,16 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.media-handling",
+        "key": "autorun-never",
+        "value": "true"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_media_automount_off",
@@ -12256,7 +15088,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.media-handling",
+        "key": "automount",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_gnome_media_automount_open_off",
@@ -12294,7 +15135,16 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "gsettings",
+        "schema": "org.gnome.desktop.media-handling",
+        "key": "automount-open",
+        "value": "false"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_thp_madvise",
@@ -12331,7 +15181,17 @@
     "status_expected": "madvise",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "echo madvise | tee /sys/kernel/mm/transparent_hugepage/enabled",
+        "undo": "echo always | tee /sys/kernel/mm/transparent_hugepage/enabled",
+        "check": "cat /sys/kernel/mm/transparent_hugepage/enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_thp_never",
@@ -12368,7 +15228,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "echo never | tee /sys/kernel/mm/transparent_hugepage/enabled && echo never | tee /sys/kernel/mm/transparent_hugepage/defrag",
+        "undo": "echo always | tee /sys/kernel/mm/transparent_hugepage/enabled && echo madvise | tee /sys/kernel/mm/transparent_hugepage/defrag",
+        "check": "cat /sys/kernel/mm/transparent_hugepage/defrag",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_zram_enable_50pct",
@@ -12404,7 +15274,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' '[zram0]' 'zram-size = ram / 2' 'compression-algorithm = zstd' > /etc/systemd/zram-generator.conf && systemctl daemon-reload && systemctl start /dev/zram0 || (modprobe zram && zramctl --find --size $(( $(awk '/MemTotal/{print $2}' /proc/meminfo) / 2 ))K --algorithm zstd && mkswap /dev/zram0 && swapon /dev/zram0)",
+        "undo": "swapoff /dev/zram0 2>/dev/null; zramctl --reset /dev/zram0 2>/dev/null; rm -f /etc/systemd/zram-generator.conf",
+        "check": "swapon --show=NAME,TYPE,SIZE",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_cpu_governor_schedutil",
@@ -12444,7 +15324,17 @@
     "status_expected": "schedutil",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo schedutil > \"$g\"; done",
+        "undo": "for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo powersave > \"$g\"; done",
+        "check": "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_cpu_energy_perf_performance",
@@ -12483,7 +15373,17 @@
     "presets": [
       "video"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo performance > \"$f\"; done",
+        "undo": "for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo balance_performance > \"$f\"; done",
+        "check": "cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_cpu_energy_perf_power",
@@ -12521,7 +15421,17 @@
     "presets": [
       "battery"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo power > \"$f\"; done",
+        "undo": "for f in /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference; do echo balance_power > \"$f\"; done",
+        "check": "cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_bias",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_pipewire_quantum_256",
@@ -12560,7 +15470,17 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.properties = { default.clock.quantum = 256 default.clock.min-quantum = 256 default.clock.max-quantum = 256 }' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-quantum.conf\"",
+        "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-quantum.conf\"",
+        "check": "pw-metadata -n settings 0 clock.force-quantum",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_pipewire_quantum_128",
@@ -12597,7 +15517,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.properties = { default.clock.quantum = 128 default.clock.min-quantum = 32 default.clock.max-quantum = 128 }' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-quantum128.conf\"",
+        "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-quantum128.conf\"",
+        "check": "pw-metadata -n settings 0 clock.quantum",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_pipewire_rate_96000",
@@ -12633,7 +15563,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.properties = { default.clock.rate = 96000 default.clock.allowed-rates = [ 96000 ] }' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-rate96.conf\"",
+        "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-rate96.conf\"",
+        "check": "pw-metadata -n settings 0 clock.force-rate",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_wireplumber_disable_suspend",
@@ -12671,7 +15611,17 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/wireplumber/wireplumber.conf.d\" && printf '%s\\n' 'monitor.alsa.rules = [ { matches = [ { node.name = \"~alsa_input.*\" } { node.name = \"~alsa_output.*\" } ] actions = { update-props = { session.suspend-timeout-seconds = 0 } } } ]' > \"$HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-nosuspend.conf\"",
+        "undo": "rm -f \"$HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-nosuspend.conf\"",
+        "check": "ls \"$HOME/.config/wireplumber/main.lua.d\" \"$HOME/.config/wireplumber/wireplumber.conf.d\" 2>/dev/null",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_mesa_glthread",
@@ -12710,7 +15660,17 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/environment.d && printf '%s\\n' 'mesa_glthread=true' > /etc/environment.d/99-supertweaker-mesa.conf",
+        "undo": "rm -f /etc/environment.d/99-supertweaker-mesa.conf",
+        "check": "grep mesa_glthread /etc/environment.d/99-supertweaker-mesa.conf || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_mesa_adaptive_sync",
@@ -12747,7 +15707,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/environment.d && printf '%s\\n' 'vblank_mode=0' > /etc/environment.d/99-supertweaker-vblank.conf",
+        "undo": "rm -f /etc/environment.d/99-supertweaker-vblank.conf",
+        "check": "grep vblank_mode /etc/environment.d/99-supertweaker-vblank.conf || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_vulkan_icd_loader_debug_off",
@@ -12783,7 +15753,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/environment.d && printf '%s\\n' 'VK_LOADER_DEBUG=none' > /etc/environment.d/99-supertweaker-vk.conf",
+        "undo": "rm -f /etc/environment.d/99-supertweaker-vk.conf",
+        "check": "grep VK_LOADER_DEBUG /etc/environment.d/99-supertweaker-vk.conf || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_wayland_disable_hw_cursor_off",
@@ -12819,7 +15799,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/environment.d && printf '%s\\n' 'WLR_NO_HARDWARE_CURSORS=0' > /etc/environment.d/99-supertweaker-hwcursor.conf",
+        "undo": "rm -f /etc/environment.d/99-supertweaker-hwcursor.conf",
+        "check": "grep WLR_NO_HARDWARE_CURSORS /etc/environment.d/*.conf 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_nvidia_drm_modeset",
@@ -12856,7 +15846,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'options nvidia-drm modeset=1' > /etc/modprobe.d/nvidia-drm-modeset.conf",
+        "undo": "rm -f /etc/modprobe.d/nvidia-drm-modeset.conf",
+        "check": "cat /etc/modprobe.d/nvidia-drm-modeset.conf 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_io_scheduler_none_all_nvme",
@@ -12894,7 +15894,17 @@
     "presets": [
       "video"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "for d in /sys/block/nvme0n1/queue/scheduler /sys/block/nvme1n1/queue/scheduler /sys/block/nvme2n1/queue/scheduler /sys/block/nvme3n1/queue/scheduler; do if [ -e \"$d\" ]; then echo none > \"$d\"; fi; done && mkdir -p /etc/udev/rules.d && printf '%s\\n' 'ACTION==\"add|change\", KERNEL==\"nvme[0-9]*n[0-9]*\", ATTR{queue/scheduler}=\"none\"' > /etc/udev/rules.d/99-supertweaker-nvme-scheduler.rules",
+        "undo": "supertweaker-baseline-restore",
+        "check": "cat /sys/block/nvme0n1/queue/scheduler",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_nvme_apst_off",
@@ -12930,7 +15940,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'options nvme_core default_ps_max_latency_us=0' > /etc/modprobe.d/nvme-apst-off.conf",
+        "undo": "rm -f /etc/modprobe.d/nvme-apst-off.conf",
+        "check": "cat /sys/module/nvme_core/parameters/default_ps_max_latency_us",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_mount_noatime_root_hint",
@@ -12966,7 +15986,17 @@
     "status": "findmnt -no OPTIONS /",
     "status_expected": null,
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "findmnt -no OPTIONS /",
+        "undo": "",
+        "check": "findmnt -no OPTIONS /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_tmp_tmpfs",
@@ -13003,7 +16033,16 @@
     "control_type": "toggle",
     "presets": [],
     "applies_to": [],
-    "check_applied": "enabled"
+    "check_applied": "enabled",
+    "ops": [
+      {
+        "kind": "service",
+        "manager": "systemd",
+        "name": "tmp.mount",
+        "action": "enable-now"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_journald_storage_volatile",
@@ -13040,7 +16079,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%s\\n' '[Journal]' 'Storage=volatile' 'RuntimeMaxUse=128M' > /etc/systemd/journald.conf.d/99-supertweaker.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/99-supertweaker.conf && systemctl restart systemd-journald",
+        "check": "grep -E '^Storage=' /etc/systemd/journald.conf /etc/systemd/journald.conf.d/*.conf 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_journald_compress",
@@ -13076,7 +16125,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%s\\n' '[Journal]' 'Compress=yes' > /etc/systemd/journald.conf.d/98-supertweaker-compress.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/98-supertweaker-compress.conf && systemctl restart systemd-journald",
+        "check": "grep -E '^Compress=' /etc/systemd/journald.conf.d/98-supertweaker-compress.conf 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_journald_forward_syslog_off",
@@ -13112,7 +16171,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%s\\n' '[Journal]' 'ForwardToSyslog=no' > /etc/systemd/journald.conf.d/97-supertweaker-forward.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/97-supertweaker-forward.conf && systemctl restart systemd-journald",
+        "check": "grep ForwardToSyslog /etc/systemd/journald.conf.d/97-supertweaker-forward.conf 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_video_ffmpeg_threads_hint",
@@ -13148,7 +16217,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "nproc > \"$HOME/.ffmpeg_threads\"",
+        "undo": "rm -f \"$HOME/.ffmpeg_threads\"",
+        "check": "cat \"$HOME/.ffmpeg_threads\" 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_video_disable_tracker_miner",
@@ -13186,7 +16265,17 @@
     "presets": [
       "video"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemctl --user stop tracker-miner-fs-3.service tracker-miner-fs.service 2>/dev/null; true",
+        "undo": "systemctl --user start tracker-miner-fs-3.service tracker-miner-fs.service 2>/dev/null; true",
+        "check": "systemctl --user is-active tracker-miner-fs-3.service || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_gaming_gamemode_default",
@@ -13224,7 +16313,17 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config\" && printf '%s\\n' '[general]' 'renice=10' '[cpu]' 'governor=performance' > \"$HOME/.config/gamemode.ini\"",
+        "undo": "rm -f \"$HOME/.config/gamemode.ini\"",
+        "check": "cat \"$HOME/.config/gamemode.ini\" 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_split_lock_mitigate_off",
@@ -13261,7 +16360,16 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.split_lock_mitigate",
+        "value": "0",
+        "persist": "/etc/sysctl.d/99-supertweaker-splitlock.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_privacy_disable_ubuntu_report",
@@ -13299,7 +16407,17 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "if command -v ubuntu-report >/dev/null; then ubuntu-report -f send no; fi; if [ -f /etc/popularity-contest.conf ]; then sed -i 's/^PARTICIPATE=.*/PARTICIPATE=\"no\"/' /etc/popularity-contest.conf; fi",
+        "undo": "if command -v ubuntu-report >/dev/null; then ubuntu-report -f send yes; fi",
+        "check": "if command -v ubuntu-report >/dev/null; then ubuntu-report show; else echo missing; fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_dev_sysctl_fs_pipe_user_pages",
@@ -13335,7 +16453,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.pipe-user-pages-soft",
+        "value": "0"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_dev_disable_coredump_pattern_journal",
@@ -13371,7 +16497,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.core_pattern",
+        "value": "|/usr/lib/systemd/systemd-coredump %P %u %g %s %t %c %h"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_ntsync_access",
@@ -13408,7 +16542,17 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'KERNEL==\"ntsync\", MODE=\"0666\"' > /etc/udev/rules.d/99-supertweaker-ntsync.rules && udevadm control --reload && udevadm trigger",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-ntsync.rules && udevadm control --reload",
+        "check": "ls -l /dev/ntsync",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_rtc_hpet_audio",
@@ -13445,7 +16589,17 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'KERNEL==\"rtc0\", GROUP=\"audio\", MODE=\"0660\"' 'KERNEL==\"hpet\", GROUP=\"audio\", MODE=\"0660\"' > /etc/udev/rules.d/99-supertweaker-audio-rtc.rules && udevadm control --reload && udevadm trigger",
+        "undo": "rm -f /etc/udev/rules.d/99-supertweaker-audio-rtc.rules && udevadm control --reload",
+        "check": "ls -l /dev/rtc0 /dev/hpet",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_pipewire_virtual_sink",
@@ -13482,7 +16636,17 @@
     "presets": [
       "streaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.objects = [ { factory = adapter args = { factory.name = support.null-audio-sink node.name = SuperTweaker-Stream media.class = Audio/Sink object.linger = true audio.position = [ FL FR ] } } ]' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-stream.conf\"",
+        "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-stream.conf\"",
+        "check": "pactl list short sinks",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_hosts_telemetry_block",
@@ -13519,7 +16683,20 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "marker_block",
+        "path": "/etc/hosts",
+        "start": "# >>> SuperTweaker v3 START",
+        "end": "# <<< SuperTweaker v3 END",
+        "lines": [
+          "0.0.0.0 vortex.data.microsoft.com",
+          "0.0.0.0 settings-win.data.microsoft.com"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_modprobe_blacklist_pcspkr",
@@ -13561,7 +16738,17 @@
     "status_expected": "blacklist pcspkr",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'blacklist pcspkr' 'install pcspkr /bin/false' > /etc/modprobe.d/99-supertweaker-pcspkr.conf && (rmmod pcspkr || true)",
+        "undo": "rm -f /etc/modprobe.d/99-supertweaker-pcspkr.conf",
+        "check": "grep -R pcspkr /etc/modprobe.d || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_sysctl_user_max_inotify_instances_1024",
@@ -13604,7 +16791,16 @@
     "status_expected": "1024",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "fs.inotify.max_user_instances",
+        "value": "1024",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_user_max_inotify_instances_1024.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_resolved_disable_llmnr",
@@ -13646,7 +16842,17 @@
     "status_expected": "no",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemctl is-active systemd-resolved >/dev/null && mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+        "undo": "rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+        "check": "systemctl is-active systemd-resolved >/dev/null && resolvectl llmnr",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_usbcore_autosuspend_off",
@@ -13689,7 +16895,17 @@
     "status_expected": "-1",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'options usbcore autosuspend=-1' > /etc/modprobe.d/99-supertweaker-usb-autosuspend.conf && (echo -1 > /sys/module/usbcore/parameters/autosuspend || true)",
+        "undo": "rm -f /etc/modprobe.d/99-supertweaker-usb-autosuspend.conf",
+        "check": "cat /sys/module/usbcore/parameters/autosuspend",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_amd_pstate_active",
@@ -13728,7 +16944,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "grep -qi AuthenticAMD /proc/cpuinfo && printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
+        "undo": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
+        "check": "grep -qi AuthenticAMD /proc/cpuinfo && cat /sys/devices/system/cpu/amd_pstate/status",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_sysctl_tcp_notsent_lowat",
@@ -13770,7 +16996,16 @@
     "status_expected": "131072",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.ipv4.tcp_notsent_lowat",
+        "value": "131072",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_notsent_lowat.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_btusb_disable_autosuspend",
@@ -13812,7 +17047,17 @@
     "status_expected": "enable_autosuspend=0",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'options btusb enable_autosuspend=0' > /etc/modprobe.d/99-supertweaker-btusb.conf",
+        "undo": "rm -f /etc/modprobe.d/99-supertweaker-btusb.conf",
+        "check": "grep -R btusb /etc/modprobe.d || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_journal_limit_disk_200m",
@@ -13854,7 +17099,17 @@
     "status_expected": "SystemMaxUse=200M",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%s\\n' '[Journal]' 'SystemMaxUse=200M' > /etc/systemd/journald.conf.d/99-supertweaker-journal.conf && systemctl restart systemd-journald",
+        "undo": "rm -f /etc/systemd/journald.conf.d/99-supertweaker-journal.conf && systemctl restart systemd-journald",
+        "check": "grep -R SystemMaxUse /etc/systemd/journald.conf /etc/systemd/journald.conf.d 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_sysctl_kernel_sysrq_safe",
@@ -13896,7 +17151,16 @@
     "status_expected": "176",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kernel.sysrq",
+        "value": "176",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_pipewire_headroom_disable_remix",
@@ -13938,7 +17202,17 @@
     "status_expected": "channelmix.disable",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/.config/pipewire/client.conf.d\" && printf '%s\\n' 'stream.properties = { channelmix.disable = true }' > \"$HOME/.config/pipewire/client.conf.d/99-supertweaker-channelmix.conf\"",
+        "undo": "rm -f \"$HOME/.config/pipewire/client.conf.d/99-supertweaker-channelmix.conf\"",
+        "check": "grep -R channelmix.disable ~/.config/pipewire/client.conf.d 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_nvidia_preserve_video_memory",
@@ -13981,7 +17255,17 @@
     "status_expected": "PreserveVideoMemoryAllocations=1",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "test -e /proc/driver/nvidia/version || test -d /sys/module/nvidia; printf '%s\\n' 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' > /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf; systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service",
+        "undo": "systemctl disable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service; rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+        "check": "grep -R PreserveVideoMemoryAllocations /etc/modprobe.d || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_sysctl_vm_dirty_background_bytes",
@@ -14023,7 +17307,16 @@
     "status_expected": "67108864",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "vm.dirty_background_bytes",
+        "value": "67108864",
+        "persist": "/etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "linux_enable_ipv6_privacy_tempaddr",
@@ -14065,7 +17358,17 @@
     "status_expected": "2",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "printf '%s\\n' 'net.ipv6.conf.all.use_tempaddr = 2' 'net.ipv6.conf.default.use_tempaddr = 2' > /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=2 && sysctl -w net.ipv6.conf.default.use_tempaddr=2",
+        "undo": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl --system",
+        "check": "sysctl net.ipv6.conf.all.use_tempaddr",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_thp_shmem_advise",
@@ -14107,7 +17410,17 @@
     "status_expected": "advise",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/99-supertweaker-thp-shmem.conf",
+        "undo": "supertweaker-baseline-restore",
+        "check": "cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "linux_intel_iommu_igfx_off_note",
@@ -14148,6 +17461,16 @@
     "status_expected": null,
     "control_type": "info",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "true",
+        "undo": "",
+        "check": "cat /proc/cmdline",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   }
 ]

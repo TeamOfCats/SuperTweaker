@@ -12,4 +12,5 @@ desktop/state/
 apps/linux/.venv/
 dist/
 publish/
+core/target/
 

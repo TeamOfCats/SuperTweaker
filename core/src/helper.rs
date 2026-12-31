@@ -1,0 +1,117 @@
+use crate::engine::{open_native, CommandResult};
+use crate::error::{Error, Result};
+use crate::osinfo::current_os_name;
+use crate::paths::{self, Trust};
+use serde::Serialize;
+
+#[derive(Debug, Serialize)]
+pub struct HelperResponse {
+    #[serde(rename = "exitCode")]
+    pub exit_code: i32,
+    pub results: Vec<CommandResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stderr: Option<String>,
+}
+
+pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
+    if !matches!(op, "apply" | "restore" | "status") {
+        return Err(Error::Helper(format!("invalid op {op}")));
+    }
+    if ids.is_empty() {
+        return Err(Error::Helper("no tweak ids".into()));
+    }
+    for id in ids {
+        if !valid_id(id) {
+            return Err(Error::Helper(format!("rejected id {id}")));
+        }
+    }
+    let os_name = current_os_name();
+    // Helper loads the catalog only from the install location.
+    let catalog_dir = paths::find_catalog_dir(os_name, Trust::Privileged)?;
+    let mut engine = open_native(true)?;
+    if engine.catalog.dir != catalog_dir && paths::Trust::Privileged == Trust::Privileged {
+        // open_native already uses privileged catalog lookup.
+        let _ = catalog_dir;
+    }
+    let mut results = Vec::new();
+    let mut failed = 0;
+    let ordered: Vec<String> = if op == "restore" {
+        ids.iter().rev().cloned().collect()
+    } else {
+        ids.to_vec()
+    };
+    for id in ordered {
+        if !engine.catalog.tweaks.contains_key(&id) {
+            results.push(CommandResult {
+                tweak_id: id,
+                op: op.to_string(),
+                exit_code: 2,
+                stdout: String::new(),
+                stderr: "tweak id not in allowlist".into(),
+                exception_type: None,
+                dry_run: false,
+                status: None,
+            });
+            failed += 1;
+            continue;
+        }
+        let result = engine.apply_one(&id, op, false);
+        if result.exit_code != 0 {
+            failed += 1;
+        }
+        results.push(result);
+    }
+    Ok(HelperResponse {
+        exit_code: if failed == 0 { 0 } else { 1 },
+        results,
+        stderr: None,
+    })
+}
+
+pub fn parse_helper_args(args: &[String]) -> Result<(String, Vec<String>)> {
+    // Accepted forms:
+    // --helper apply id1,id2
+    // --helper apply id1 id2
+    // --helper id1 apply   (legacy)
+    if args.is_empty() {
+        return Err(Error::Helper(
+            "usage: --helper apply|restore|status id1,id2".into(),
+        ));
+    }
+    let (op, rest) = if matches!(args[0].as_str(), "apply" | "restore" | "status" | "revert") {
+        let op = if args[0] == "revert" {
+            "restore"
+        } else {
+            args[0].as_str()
+        };
+        (op.to_string(), &args[1..])
+    } else if args.len() >= 2 && matches!(args[1].as_str(), "apply" | "restore" | "status") {
+        (args[1].clone(), &args[0..1])
+    } else {
+        return Err(Error::Helper("invalid helper arguments".into()));
+    };
+    let mut ids = Vec::new();
+    for item in rest {
+        for part in item.split(',') {
+            let id = part.trim();
+            if !id.is_empty() {
+                if !valid_id(id) {
+                    return Err(Error::Helper(format!("rejected id {id}")));
+                }
+                ids.push(id.to_string());
+            }
+        }
+    }
+    if ids.is_empty() {
+        return Err(Error::Helper("helper accepts tweak ids only".into()));
+    }
+    Ok((op, ids))
+}
+
+fn valid_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() < 120
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+}

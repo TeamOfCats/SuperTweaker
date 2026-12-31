@@ -3,19 +3,28 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "apps" / "linux" / "supertweaker.py"
+
+
+def core_bin() -> Path:
+    for candidate in (
+        ROOT / "core" / "target" / "release" / "supertweaker",
+        ROOT / "core" / "target" / "debug" / "supertweaker",
+    ):
+        if candidate.is_file():
+            return candidate
+    raise unittest.SkipTest("build the shared core first: cargo build --manifest-path core/Cargo.toml")
 
 
 class CliTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         os.environ["SUPERTWEAKER_HOME"] = str(Path(self.tmp.name) / "data")
+        os.environ["SUPERTWEAKER_CATALOG"] = str(ROOT / "catalog")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()
@@ -23,8 +32,9 @@ class CliTests(unittest.TestCase):
     def run_cli(self, *args: str) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env["SUPERTWEAKER_HOME"] = os.environ["SUPERTWEAKER_HOME"]
+        env["SUPERTWEAKER_CATALOG"] = os.environ["SUPERTWEAKER_CATALOG"]
         return subprocess.run(
-            [sys.executable, str(CLI), *args],
+            [str(core_bin()), "--os", "linux", *args],
             text=True,
             capture_output=True,
             env=env,
@@ -34,7 +44,7 @@ class CliTests(unittest.TestCase):
     def test_version(self) -> None:
         proc = self.run_cli("version")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("3.1.0", proc.stdout)
+        self.assertIn("4.0.0", proc.stdout)
 
     def test_list_and_show(self) -> None:
         proc = self.run_cli("--lang", "en", "list", "--query", "inotify")
@@ -48,9 +58,9 @@ class CliTests(unittest.TestCase):
         proc = self.run_cli("preset", "list")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("gaming", proc.stdout)
-        dry = self.run_cli("apply", "--dry-run", "linux_modprobe_blacklist_pcspkr")
+        dry = self.run_cli("--fake", "apply", "--dry-run", "linux_gnome_dark_mode")
         self.assertEqual(dry.returncode, 0, dry.stderr)
-        self.assertIn("pcspkr", dry.stdout)
+        self.assertFalse((Path(os.environ["SUPERTWEAKER_HOME"]) / "baseline.json").exists())
 
     def test_export_script(self) -> None:
         dest = Path(self.tmp.name) / "out.sh"
@@ -59,7 +69,12 @@ class CliTests(unittest.TestCase):
         text = dest.read_text(encoding="utf-8")
         self.assertIn("#!/usr/bin/env bash", text)
         self.assertIn("apply|revert", text)
+        self.assertNotIn("\r", text)
         self.assertTrue(dest.stat().st_mode & 0o111)
+
+    def test_preset_rejects_unknown_verb(self) -> None:
+        proc = self.run_cli("preset", "foo", "gaming")
+        self.assertEqual(proc.returncode, 2)
 
 
 if __name__ == "__main__":

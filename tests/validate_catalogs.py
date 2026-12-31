@@ -91,6 +91,13 @@ def main() -> int:
                 fail(errors, f"{item['id']}: reversible without undo")
             if item.get("reversible") and item.get("apply") and item.get("apply") == item.get("undo"):
                 fail(errors, f"{item['id']}: reversible tweak has apply == undo")
+            ops = item.get("ops")
+            if not ops:
+                fail(errors, f"{item['id']}: missing ops")
+            elif any(op.get("kind") == "command" for op in ops) and not item.get("raw_fallback"):
+                fail(errors, f"{item['id']}: command ops require raw_fallback")
+            elif not item.get("raw_fallback") and any(op.get("kind") == "command" for op in ops):
+                fail(errors, f"{item['id']}: declarative tweak cannot include command ops")
             blob = " ".join(
                 str(item.get(k, "")) for k in ("id", "apply", "undo", "check", "restore")
             )
