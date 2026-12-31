@@ -37,3 +37,7 @@ Linux UI uses GTK 4 and Libadwaita (LGPL).
 ## SwiftUI / AppKit
 
 macOS UI uses system frameworks provided by Apple.
+
+## Slint
+
+The Rust edition uses Slint. See `docs/decisions/rust-gui-toolkit.md` for the GPLv3 / royalty-free / MIT check. Attribution is shown in the Rust edition About line.

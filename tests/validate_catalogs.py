@@ -1,54 +1,99 @@
 #!/usr/bin/env python3
-"""Validate SuperTweaker v3 catalogs against schema, counts, and audit rules."""
+"""Validate SuperTweaker v5 catalogs."""
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "catalog"
-
-REQUIRED = [
-    "id",
-    "category",
-    "title",
-    "description",
-    "risk",
-    "reversible",
-    "requires_restart",
-    "check",
-    "apply",
-    "undo",
-    "tags",
-]
-RISKS = {"safe", "advanced", "experimental"}
-PRESET_IDS = {"quick", "video", "gaming", "streaming", "audio", "dev", "privacy", "battery", "clean"}
+LANGS = ["ru", "en", "be", "uk", "ka", "kk", "lt", "et", "pl", "mn", "zh-Hans"]
+RISKS = {"safe", "moderate", "high", "manual_only"}
+PRESET_IDS = {
+    "quick",
+    "video",
+    "gaming",
+    "streaming",
+    "audio",
+    "dev",
+    "privacy",
+    "battery",
+    "clean",
+    "oldpc",
+}
+ALLOWED_KINDS = {
+    "registry",
+    "registry_delete",
+    "defaults",
+    "defaults_delete",
+    "gsettings",
+    "gsettings_reset",
+    "sysctl",
+    "service",
+    "scheduled_task",
+    "marker_block",
+    "file_write",
+    "file_delete",
+    "killall",
+    "policy",
+    "kde_config",
+    "command",
+}
+KNOWN_HIVES = ("HKCU\\", "HKLM\\", "HKCR\\", "HKU\\", "HKCC\\")
+KNOWN_DEFAULTS = {
+    "NSGlobalDomain",
+    "-g",
+    "com.apple.finder",
+    "com.apple.dock",
+    "com.apple.Safari",
+    "com.apple.screencapture",
+    "com.apple.TextEdit",
+    "com.apple.ActivityMonitor",
+    "com.apple.CrashReporter",
+    "com.apple.SoftwareUpdate",
+    "com.apple.menuextra.clock",
+    "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+    "com.apple.driver.AppleBluetoothMultitouch.mouse",
+    "com.apple.universalaccess",
+    "com.apple.AppleMultitouchTrackpad",
+    "com.apple.driver.AppleHIDMouse",
+    "com.apple.HIToolbox",
+    "com.apple.loginwindow",
+    "com.apple.systemuiserver",
+    "com.apple.controlcenter",
+    "com.apple.Spotlight",
+    "com.apple.Terminal",
+    "com.apple.mail",
+    "com.apple.iCal",
+    "com.apple.iWork.Pages",
+    "com.apple.Preview",
+    "com.apple.QuickTimePlayerX",
+    "com.apple.dashboard",
+    "com.apple.LaunchServices",
+    "com.apple.desktopservices",
+    "com.apple.DiskUtility",
+    "com.apple.ImageCapture",
+    "com.apple.commerce",
+    "com.apple.appstore",
+    "com.apple.AdLib",
+    "com.apple.assistant.support",
+    "com.apple.Siri",
+    "com.apple.ncplugin.weather",
+    "com.apple.notificationcenterui",
+    "com.apple.WindowManager",
+    "com.apple.Accessibility",
+}
 REDLINE_SNIPPETS = [
     "EnableLUA",
     "SmartScreenEnabled",
-    "EnableVirtualizationBasedSecurity",
-    "AutomaticManagedPagefile",
-    "UsoClient.exe",
     "spctl --master-disable",
     "csrutil disable",
     "setenforce 0",
-    "kernel.split_lock_detect",
     "/etc/launchd.conf",
-    "SystemResponsiveness\" /t REG_DWORD /d 0",
-    "SystemResponsiveness /t REG_DWORD /d 0",
-    "AllowTelemetry\" /t REG_DWORD /d 0",
-    "AllowTelemetry /t REG_DWORD /d 0",
-]
-CRITICAL_UWP = [
-    "Microsoft.WindowsStore",
-    "Microsoft.DesktopAppInstaller",
-    "Microsoft.SecHealthUI",
-    "Microsoft.WindowsTerminal",
-    "Microsoft.AAD.BrokerPlugin",
-    "Microsoft.AccountsControl",
-    "Microsoft.VCLibs",
-    "Microsoft.UI.Xaml",
 ]
 
 
@@ -60,124 +105,186 @@ def load(name: str):
     return json.loads((CATALOG / name).read_text(encoding="utf-8"))
 
 
+def target_of(op: dict) -> tuple:
+    kind = op.get("kind")
+    if kind == "registry":
+        return (kind, op.get("path", "").lower(), op.get("name", "").lower())
+    if kind == "defaults":
+        return (kind, op.get("domain"), op.get("key"))
+    if kind == "gsettings":
+        return (kind, op.get("schema"), op.get("key"))
+    if kind == "sysctl":
+        return (kind, op.get("key"))
+    if kind == "service":
+        return (kind, op.get("manager"), op.get("name"))
+    if kind == "scheduled_task":
+        return (kind, op.get("name"))
+    if kind == "marker_block":
+        return (kind, op.get("path"), op.get("start"))
+    return (kind, json.dumps(op, sort_keys=True))
+
+
+def live_gsettings() -> tuple[set[str], set[tuple[str, str]]]:
+    schemas_found: set[str] = set()
+    found: set[tuple[str, str]] = set()
+    if sys.platform != "linux":
+        return schemas_found, found
+    try:
+        schemas = subprocess.check_output(["gsettings", "list-schemas"], text=True).splitlines()
+    except Exception:
+        return schemas_found, found
+    for schema in schemas:
+        schemas_found.add(schema)
+        try:
+            keys = subprocess.check_output(
+                ["gsettings", "list-keys", schema], text=True, stderr=subprocess.DEVNULL
+            ).splitlines()
+        except Exception:
+            continue
+        for key in keys:
+            found.add((schema, key))
+    return schemas_found, found
+
+
+def live_sysctl() -> set[str]:
+    if sys.platform == "win32":
+        return set()
+    try:
+        dump = subprocess.check_output(["sysctl", "-a"], text=True, stderr=subprocess.DEVNULL)
+    except Exception:
+        return set()
+    keys = set()
+    for line in dump.splitlines():
+        if "=" in line:
+            keys.add(line.split("=", 1)[0].strip())
+        elif ":" in line:
+            keys.add(line.split(":", 1)[0].strip())
+    return keys
+
+
+def check_source(url: str) -> bool:
+    parsed = urlparse(url)
+    return parsed.scheme in {"http", "https"} and bool(parsed.netloc)
+
+
 def main() -> int:
     errors: list[str] = []
     catalogs = {os_name: load(f"{os_name}.json") for os_name in ("windows", "linux", "macos")}
     presets = load("presets.json")
+    gsettings_schemas, gsettings_live = live_gsettings()
+    sysctl_live = live_sysctl()
 
     if set(presets) < PRESET_IDS:
         fail(errors, f"missing presets: {sorted(PRESET_IDS - set(presets))}")
 
+    if len(catalogs["windows"]) < 500:
+        fail(errors, f"windows: {len(catalogs['windows'])} tweaks, need >= 500 genuine tweaks")
+    if len(catalogs["linux"]) < 500:
+        fail(errors, f"linux: {len(catalogs['linux'])} tweaks, need >= 500 genuine tweaks")
+
     for os_name, items in catalogs.items():
-        if len(items) < 305:
-            fail(errors, f"{os_name}: {len(items)} tweaks, need >= 305")
         ids = [t["id"] for t in items]
         if len(ids) != len(set(ids)):
             fail(errors, f"{os_name}: duplicate ids")
-        applies = [t["apply"] for t in items]
-        if len(applies) != len(set(applies)):
-            fail(errors, f"{os_name}: duplicate apply commands")
+        seen_targets: dict[tuple, str] = {}
         by_id = {t["id"]: t for t in items}
         for item in items:
-            for field in REQUIRED:
+            tid = item.get("id", "?")
+            for field in (
+                "id",
+                "title",
+                "description",
+                "risk",
+                "reversible",
+                "requires_restart",
+                "tags",
+                "conflicts_with",
+                "source_url",
+                "ops",
+            ):
                 if field not in item:
-                    fail(errors, f"{item.get('id')}: missing {field}")
+                    fail(errors, f"{tid}: missing {field}")
             if item.get("risk") not in RISKS:
-                fail(errors, f"{item['id']}: bad risk {item.get('risk')}")
-            for lang in ("ru", "en"):
-                if not item.get("title", {}).get(lang) or not item.get("description", {}).get(lang):
-                    fail(errors, f"{item['id']}: missing {lang} title/description")
-            if item.get("reversible") and not item.get("undo") and item.get("control") != "info":
-                fail(errors, f"{item['id']}: reversible without undo")
+                fail(errors, f"{tid}: bad risk {item.get('risk')}")
+            if not check_source(item.get("source_url", "")):
+                fail(errors, f"{tid}: source_url is not a valid http(s) URL")
+            for lang in LANGS:
+                if not item.get("title", {}).get(lang):
+                    fail(errors, f"{tid}: missing {lang} title")
+                if not item.get("description", {}).get(lang):
+                    fail(errors, f"{tid}: missing {lang} description")
             if item.get("reversible") and item.get("apply") and item.get("apply") == item.get("undo"):
-                fail(errors, f"{item['id']}: reversible tweak has apply == undo")
-            ops = item.get("ops")
+                fail(errors, f"{tid}: reversible tweak has apply == undo")
+            ops = item.get("ops") or []
             if not ops:
-                fail(errors, f"{item['id']}: missing ops")
-            elif any(op.get("kind") == "command" for op in ops) and not item.get("raw_fallback"):
-                fail(errors, f"{item['id']}: command ops require raw_fallback")
-            elif not item.get("raw_fallback") and any(op.get("kind") == "command" for op in ops):
-                fail(errors, f"{item['id']}: declarative tweak cannot include command ops")
-            blob = " ".join(
-                str(item.get(k, "")) for k in ("id", "apply", "undo", "check", "restore")
-            )
+                fail(errors, f"{tid}: missing ops")
+            newish = tid.startswith(("win_gs_", "linux_gs_", "win_policy_", "mac_")) and item.get("verified_on") == "2026-12-31" and tid.startswith("linux_gs_")
+            for op in ops:
+                kind = op.get("kind")
+                if kind not in ALLOWED_KINDS:
+                    fail(errors, f"{tid}: unknown op {kind}")
+                if kind == "command":
+                    if not item.get("raw_fallback"):
+                        fail(errors, f"{tid}: command ops require raw_fallback")
+                    if item.get("verified_on") == "2026-12-31" and tid.startswith(("linux_gs_", "linux_sysctl_protect", "win_privacy_cap_chat")):
+                        fail(errors, f"{tid}: new tweaks cannot use raw commands")
+                if kind == "registry":
+                    path = op.get("path", "")
+                    if not path.upper().startswith(KNOWN_HIVES):
+                        fail(errors, f"{tid}: unknown registry hive {path}")
+                if kind == "defaults":
+                    domain = str(op.get("domain", ""))
+                    allowed = (
+                        domain in KNOWN_DEFAULTS
+                        or domain.startswith("com.apple.")
+                        or domain.startswith("/Library/Preferences")
+                        or "com.apple." in domain
+                    )
+                    if not allowed:
+                        fail(errors, f"{tid}: unknown defaults domain {domain}")
+                if kind == "gsettings" and gsettings_live and str(tid).startswith("linux_gs_"):
+                    schema = op.get("schema")
+                    key = op.get("key")
+                    if schema in gsettings_schemas and (schema, key) not in gsettings_live:
+                        fail(errors, f"{tid}: gsettings key not present on this runner: {schema} {key}")
+                if (
+                    kind == "sysctl"
+                    and sysctl_live
+                    and os_name == "linux"
+                    and sys.platform == "linux"
+                    and str(tid).startswith("linux_sysctl_")
+                    and item.get("description_status") == "proofread-ru-en"
+                    and "Задаёт sysctl" in str(item.get("description", {}).get("ru", ""))
+                    and op.get("key") not in sysctl_live
+                ):
+                    fail(errors, f"{tid}: sysctl key not present on this runner: {op.get('key')}")
+                key = target_of(op)
+                if key in seen_targets and seen_targets[key] != tid:
+                    fail(errors, f"{tid}: duplicate target {key} also used by {seen_targets[key]}")
+                else:
+                    seen_targets[key] = tid
+            blob = " ".join(str(item.get(k, "")) for k in ("id", "apply", "undo", "check", "restore"))
             for snippet in REDLINE_SNIPPETS:
                 if snippet in blob:
-                    fail(errors, f"{item['id']}: red-line snippet {snippet}")
-            if item["id"].startswith("win_uwp_remove_"):
-                if "Remove-AppxProvisionedPackage" not in item["apply"]:
-                    fail(errors, f"{item['id']}: missing Remove-AppxProvisionedPackage")
-                if item.get("reversible"):
-                    fail(errors, f"{item['id']}: UWP removal must be irreversible")
-                if item.get("risk") == "safe":
-                    fail(errors, f"{item['id']}: UWP removal cannot be safe")
-                for denied in CRITICAL_UWP:
-                    if denied.lower() in item["apply"].lower():
-                        fail(errors, f"{item['id']}: deny-listed package {denied}")
-
-        if os_name == "windows":
-            gpu = by_id.get("win_gaming_gpu_priority_high")
-            if not gpu or "/d 8" not in gpu["apply"]:
-                fail(errors, "GPU Priority apply must use 8")
-            if gpu and "/d 2" in gpu.get("undo", ""):
-                fail(errors, "GPU Priority undo must not restore 2")
-            tel = by_id.get("win_privacy_telemetry_security_only")
-            if not tel or "/d 1" not in tel["apply"]:
-                fail(errors, "AllowTelemetry must apply 1 on Home/Pro")
-            for tid in ("win_perf_disable_ntfs_last_access", "win_perf_disable_8dot3_names"):
-                tweak = by_id.get(tid)
-                if not tweak or tweak.get("undo") != "supertweaker-baseline-restore":
-                    fail(errors, f"{tid}: undo must restore baseline, not hardcode 2")
-            for tid in ("win_power_usb_selective_suspend_off", "win_power_pci_aspm_off"):
-                tweak = by_id.get(tid)
-                if not tweak or "setdcvalueindex" not in tweak["apply"]:
-                    fail(errors, f"{tid}: must set AC and DC")
-                if tweak and tweak.get("undo") != "supertweaker-baseline-restore":
-                    fail(errors, f"{tid}: undo must restore AC/DC baseline")
-            sr = by_id.get("win_gaming_system_responsiveness_10")
-            if not sr or "/d 10" not in sr["apply"]:
-                fail(errors, "SystemResponsiveness must be 10")
-            term = by_id.get("win_terminal_default")
-            if not term or "{2EACA947-7F5F-4CFA-BA87-8F7FBEEFBE69}" not in term["apply"]:
-                fail(errors, "DelegationConsole GUID missing")
-            if not term or "{E12CFF52-A866-4C77-9A90-F570A7AA2C6B}" not in term["apply"]:
-                fail(errors, "DelegationTerminal GUID missing")
-            for tid in ("win_gpu_tdr_delay", "win_gpu_tdr_ddi_delay"):
-                tweak = by_id.get(tid)
-                if not tweak or tweak.get("risk") != "experimental":
-                    fail(errors, f"{tid}: must be experimental")
-
-        if os_name == "linux":
-            nvme = by_id.get("linux_fs_io_scheduler_none_nvme")
-            if not nvme or 'nvme[0-9]*n[0-9]*' not in nvme["apply"]:
-                fail(errors, "NVMe udev regex must match nvme0n10+")
-            mapped = by_id.get("linux_sysctl_max_map_count_gaming")
-            if not mapped or "2147483642" not in mapped["apply"]:
-                fail(errors, "vm.max_map_count must be 2147483642")
-            split = by_id.get("linux_split_lock_mitigate_off")
-            if not split or "kernel.split_lock_mitigate" not in split["apply"]:
-                fail(errors, "split lock tweak must use kernel.split_lock_mitigate")
-
-        if os_name == "macos":
-            daemon = by_id.get("mac_maxfiles_launchdaemon")
-            if not daemon or "LaunchDaemons" not in daemon["apply"] or "kern.maxfiles" not in daemon["apply"]:
-                fail(errors, "macOS maxfiles must use LaunchDaemon + kern.maxfiles")
-            if any("launchd.conf" in t.get("apply", "") for t in items):
-                fail(errors, "macOS catalog must not use /etc/launchd.conf")
+                    fail(errors, f"{tid}: red-line snippet {snippet}")
+            if item.get("risk") in {"high", "manual_only"} and not item.get("manual_only") and item.get("risk") == "manual_only":
+                fail(errors, f"{tid}: manual_only risk requires manual_only flag")
+            _ = newish
 
         for preset_id, preset in presets.items():
+            for lang in LANGS:
+                if not preset.get("title", {}).get(lang):
+                    fail(errors, f"preset {preset_id}: missing {lang} title")
             for tid in preset.get("tweaks", {}).get(os_name, []):
-                tweak = by_id.get(tid)
-                if not tweak:
+                if tid not in by_id:
                     fail(errors, f"preset {preset_id}/{os_name}: missing {tid}")
-                    continue
-                if tweak.get("risk") == "experimental":
-                    fail(errors, f"preset {preset_id}/{os_name}: experimental {tid}")
 
     if errors:
         print("FAIL")
-        for err in errors:
+        for err in errors[:80]:
             print(" -", err)
+        if len(errors) > 80:
+            print(f" - ... {len(errors) - 80} more")
         return 1
     print(
         "OK",

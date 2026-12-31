@@ -19,6 +19,10 @@ impl NativeBackend {
     pub fn new(privileged: bool) -> Self {
         Self { privileged }
     }
+
+    pub fn capture_for_test(&mut self, op: &Op) -> crate::error::Result<crate::ops::Snapshot> {
+        crate::backend::Backend::capture(self, op)
+    }
 }
 
 impl Backend for NativeBackend {
@@ -383,28 +387,92 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
     } else {
         run_argv("/usr/bin/defaults", &["read", domain, key], TIMEOUT)
     };
-    let actual_type = if result.exit_code == 0 {
-        let typed = if domain == "-g" || domain == "NSGlobalDomain" {
-            run_argv("/usr/bin/defaults", &["read-type", "-g", key], TIMEOUT)
-        } else {
-            run_argv("/usr/bin/defaults", &["read-type", domain, key], TIMEOUT)
-        };
-        typed
-            .stdout
-            .split_whitespace()
-            .last()
-            .unwrap_or(value_type)
-            .to_string()
+    if result.exit_code != 0 {
+        let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
+        let missing = blob.contains("does not exist")
+            || blob.contains("could not find")
+            || blob.contains("not exist");
+        if missing {
+            return Ok(Snapshot {
+                kind: "defaults".into(),
+                existed: false,
+                extra: format!("{domain}|{key}"),
+                value_type: value_type.to_string(),
+                ..Snapshot::default()
+            });
+        }
+        return Err(Error::msg(format!(
+            "defaults read failed for {domain} {key}: {}",
+            result.stderr
+        )));
+    }
+    let typed = if domain == "-g" || domain == "NSGlobalDomain" {
+        run_argv("/usr/bin/defaults", &["read-type", "-g", key], TIMEOUT)
     } else {
-        value_type.to_string()
+        run_argv("/usr/bin/defaults", &["read-type", domain, key], TIMEOUT)
+    };
+    if typed.exit_code != 0 {
+        return Err(Error::msg(format!(
+            "defaults read-type failed for {domain} {key}: {}",
+            typed.stderr
+        )));
+    }
+    let actual_type = typed
+        .stdout
+        .split_whitespace()
+        .last()
+        .unwrap_or(value_type)
+        .to_string();
+    let stored_value = if matches!(actual_type.as_str(), "array" | "dictionary" | "dict") {
+        export_defaults_plist(domain, key).unwrap_or_else(|_| result.stdout.trim().to_string())
+    } else {
+        result.stdout.trim().to_string()
     };
     Ok(Snapshot {
         kind: "defaults".into(),
-        existed: result.exit_code == 0,
-        value: result.stdout.trim().to_string(),
+        existed: true,
+        value: stored_value,
         value_type: actual_type,
         extra: format!("{domain}|{key}"),
     })
+}
+
+fn export_defaults_plist(domain: &str, key: &str) -> Result<String> {
+    let tmp = std::env::temp_dir().join(format!(
+        "supertweaker-defaults-{}-{}.plist",
+        std::process::id(),
+        key.replace('/', "_")
+    ));
+    let exported = if domain == "-g" || domain == "NSGlobalDomain" {
+        run_argv(
+            "/usr/bin/defaults",
+            &["export", "-g", tmp.to_str().unwrap_or("/tmp/st.plist")],
+            TIMEOUT,
+        )
+    } else {
+        run_argv(
+            "/usr/bin/defaults",
+            &["export", domain, tmp.to_str().unwrap_or("/tmp/st.plist")],
+            TIMEOUT,
+        )
+    };
+    if exported.exit_code != 0 {
+        return Err(Error::msg(exported.stderr));
+    }
+    let extracted = run_argv(
+        "/usr/libexec/PlistBuddy",
+        &[
+            "-c",
+            &format!("Print :{key}"),
+            tmp.to_str().unwrap_or("/tmp/st.plist"),
+        ],
+        TIMEOUT,
+    );
+    let _ = fs::remove_file(&tmp);
+    if extracted.exit_code != 0 {
+        return Err(Error::msg(extracted.stderr));
+    }
+    Ok(extracted.stdout)
 }
 
 fn apply_defaults(
@@ -421,6 +489,8 @@ fn apply_defaults(
         "bool" | "boolean" => "-bool",
         "int" | "integer" => "-int",
         "float" => "-float",
+        "array" => "-array",
+        "dictionary" | "dict" => "-dict",
         _ => "-string",
     };
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
@@ -495,14 +565,18 @@ fn capture_sysctl(key: &str, persist: Option<&str>) -> Result<Snapshot> {
         "sysctl"
     };
     let result = run_argv(bin, &["-n", key], TIMEOUT);
+    if result.exit_code != 0 {
+        return Err(Error::msg(format!(
+            "sysctl read failed for {key}: {}",
+            result.stderr
+        )));
+    }
     let file_contents = persist
         .and_then(|p| fs::read_to_string(p).ok())
         .unwrap_or_default();
     Ok(Snapshot {
         kind: "sysctl".into(),
-        existed: persist
-            .map(|p| Path::new(p).exists())
-            .unwrap_or(result.exit_code == 0),
+        existed: persist.map(|p| Path::new(p).exists()).unwrap_or(true),
         value: result.stdout.trim().to_string(),
         extra: file_contents,
         value_type: persist.unwrap_or("").to_string(),

@@ -1,5 +1,21 @@
 # Changelog
 
+## 5.0.0 — 2026-12-31
+
+### English
+- Two editions: native WPF/SwiftUI/GTK4 and a Slint Rust GUI, both on `supertweaker-core` 5.0.0.
+- Catalog schema v5 with 11 language names. Windows 501 / Linux 504 genuine tweaks; macOS 304 after dedupe.
+- Interface choice: Simple/Expert, Native/Compact/Contrast, light/dark/system.
+- Helper now requires the catalog SHA-256. Baseline schema is 5 and migrates v3/v4 files.
+- Fluent `.ftl` locale files for all 11 site languages.
+
+### Русский
+- Два издания: нативные WPF/SwiftUI/GTK4 и GUI на Slint, общее ядро 5.0.0.
+- Каталог схемы v5 и имена на 11 языках. Windows 501 / Linux 504 честных твика; macOS 304 после удаления дублей.
+- Выбор интерфейса: Простой/Эксперт, Нативный/Компактный/Контрастный.
+- Helper требует SHA-256 каталога. Baseline схемы 5 переносит файлы v3/v4.
+- Файлы Fluent для всех 11 языков сайта.
+
 ## 4.0.0 — 2026-12-31
 
 ### English

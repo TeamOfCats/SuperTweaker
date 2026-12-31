@@ -1,0 +1,35 @@
+import { Button, ComboBox, VerticalBox, HorizontalBox, ListView } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "SuperTweaker";
+    preferred-width: 980px;
+    preferred-height: 680px;
+    in-out property <string> lang: "ru";
+    in-out property <string> mode: "simple";
+    in-out property <string> look: "native";
+    in-out property <string> status-text: "Готово";
+    in-out property <[string]> rows;
+    callback apply-selected();
+    callback refresh();
+
+    VerticalBox {
+        padding: 12px;
+        spacing: 8px;
+        HorizontalBox {
+            Text { text: "SuperTweaker 5.0.0 · Rust"; font-size: 18px; }
+            ComboBox {
+                model: ["Русский", "English", "Беларуская", "Українська", "ქართული", "Қазақша", "Lietuvių", "Eesti", "Polski", "Монгол", "简体中文"];
+            }
+        }
+        HorizontalBox {
+            Text { text: mode == "simple" ? "Простой" : "Эксперт"; }
+            Text { text: look; }
+            Button { text: "Обновить"; clicked => { refresh(); } }
+        }
+        ListView {
+            for row in rows: Text { text: row; }
+        }
+        Text { text: status-text; }
+        Text { text: "Mark Adderly / MakuTweaker"; }
+    }
+}

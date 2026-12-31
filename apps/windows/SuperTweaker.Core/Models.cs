@@ -6,7 +6,37 @@ public sealed class LocalizedText
 {
     [JsonPropertyName("ru")] public string Ru { get; set; } = "";
     [JsonPropertyName("en")] public string En { get; set; } = "";
-    public string For(string lang) => lang == "en" ? (string.IsNullOrWhiteSpace(En) ? Ru : En) : (string.IsNullOrWhiteSpace(Ru) ? En : Ru);
+    [JsonPropertyName("be")] public string Be { get; set; } = "";
+    [JsonPropertyName("uk")] public string Uk { get; set; } = "";
+    [JsonPropertyName("ka")] public string Ka { get; set; } = "";
+    [JsonPropertyName("kk")] public string Kk { get; set; } = "";
+    [JsonPropertyName("lt")] public string Lt { get; set; } = "";
+    [JsonPropertyName("et")] public string Et { get; set; } = "";
+    [JsonPropertyName("pl")] public string Pl { get; set; } = "";
+    [JsonPropertyName("mn")] public string Mn { get; set; } = "";
+    [JsonPropertyName("zh-Hans")] public string ZhHans { get; set; } = "";
+
+    public string For(string lang)
+    {
+        var chosen = lang switch
+        {
+            "ru" => Ru,
+            "en" => En,
+            "be" => Be,
+            "uk" => Uk,
+            "ka" => Ka,
+            "kk" => Kk,
+            "lt" => Lt,
+            "et" => Et,
+            "pl" => Pl,
+            "mn" => Mn,
+            "zh-Hans" => ZhHans,
+            _ => "",
+        };
+        if (!string.IsNullOrWhiteSpace(chosen)) return chosen;
+        if (!string.IsNullOrWhiteSpace(En)) return En;
+        return Ru;
+    }
 }
 
 public sealed class Tweak

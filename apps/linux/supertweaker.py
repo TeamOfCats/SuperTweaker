@@ -47,7 +47,20 @@ from engine import (  # noqa: E402
 from core_client import apply_tweak, elevate, export_script, status_many  # noqa: E402
 
 APP_ID = "io.teamofcats.SuperTweaker"
-VERSION = "4.0.0"
+VERSION = "5.0.0"
+LANGS = [
+    ("ru", "Русский"),
+    ("en", "English"),
+    ("be", "Беларуская"),
+    ("uk", "Українська"),
+    ("ka", "ქართული"),
+    ("kk", "Қазақша"),
+    ("lt", "Lietuvių"),
+    ("et", "Eesti"),
+    ("pl", "Polski"),
+    ("mn", "Монгол"),
+    ("zh-Hans", "简体中文"),
+]
 SETTINGS_PATH = DATA_DIR / "settings.json"
 
 STRINGS = {
@@ -853,7 +866,11 @@ class SuperTweakerApp(Adw.Application):
             apply_btn.set_valign(Gtk.Align.CENTER)
             apply_btn.add_css_class("suggested-action")
             apply_btn.connect("clicked", lambda *_, p=preset: self.show_preset(p))
+            export_btn = Gtk.Button(label=t("export_script"))
+            export_btn.set_valign(Gtk.Align.CENTER)
+            export_btn.connect("clicked", lambda *_, p=preset: self.export_preset_script(p))
             row.add_suffix(details)
+            row.add_suffix(export_btn)
             row.add_suffix(apply_btn)
             group.add(row)
         page.add(group)
@@ -952,13 +969,20 @@ class SuperTweakerApp(Adw.Application):
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("settings"))
         lang = Adw.ComboRow(title=t("lang"))
-        lang.set_model(Gtk.StringList.new([t("lang_ru"), t("lang_en")]))
-        lang.set_selected(0 if LANG == "ru" else 1)
+        lang.set_model(Gtk.StringList.new([name for _code, name in LANGS]))
+        lang.set_selected(next((i for i, (code, _name) in enumerate(LANGS) if code == LANG), 0))
         lang.connect("notify::selected", self.on_lang)
+        mode = Adw.ComboRow(title="Режим" if LANG == "ru" else "Mode")
+        mode.set_model(Gtk.StringList.new(["Простой" if LANG == "ru" else "Simple", "Эксперт" if LANG == "ru" else "Expert"]))
+        mode.set_selected(0 if SETTINGS.get("mode", "simple") == "simple" else 1)
+        mode.connect("notify::selected", self.on_mode)
         theme = Adw.ComboRow(title=t("theme"))
-        theme.set_model(Gtk.StringList.new([t("native"), t("workshop"), t("terminal"), t("contrast")]))
-        theme.set_selected({"native": 0, "workshop": 1, "terminal": 2, "contrast": 3}.get(self.theme_name, 0))
+        theme.set_model(Gtk.StringList.new(["Нативный" if LANG == "ru" else "Native", "Компактный" if LANG == "ru" else "Compact", "Контрастный" if LANG == "ru" else "High contrast"]))
+        theme.set_selected({"native": 0, "compact": 1, "contrast": 2}.get(self.theme_name, 0))
         theme.connect("notify::selected", self.on_theme)
+        edition = Adw.ActionRow(title="Издание" if LANG == "ru" else "Edition", subtitle="Native GTK4 · SuperTweaker 5.0.0")
+        group.add(mode)
+        group.add(edition)
         scheme = Adw.ComboRow(title=t("scheme"))
         scheme.set_model(Gtk.StringList.new([t("scheme_system"), t("scheme_light"), t("scheme_dark")]))
         scheme.set_selected({"system": 0, "light": 1, "dark": 2}.get(self.scheme, 0))
@@ -973,7 +997,7 @@ class SuperTweakerApp(Adw.Application):
 
     def on_lang(self, row: Adw.ComboRow, _pspec) -> None:
         global LANG
-        LANG = "en" if row.get_selected() == 1 else "ru"
+        LANG = LANGS[row.get_selected()][0] if 0 <= row.get_selected() < len(LANGS) else "ru"
         SETTINGS["lang"] = LANG
         save_settings(SETTINGS)
         self.title.set_subtitle(self.nav_label(self.current))
@@ -981,8 +1005,13 @@ class SuperTweakerApp(Adw.Application):
         self.search.set_placeholder_text(t("search"))
         self.rebuild()
 
+    def on_mode(self, row: Adw.ComboRow, _pspec) -> None:
+        SETTINGS["mode"] = "simple" if row.get_selected() == 0 else "expert"
+        save_settings(SETTINGS)
+        self.rebuild()
+
     def on_theme(self, row: Adw.ComboRow, _pspec) -> None:
-        self.theme_name = ["native", "workshop", "terminal", "contrast"][row.get_selected()]
+        self.theme_name = ["native", "compact", "contrast"][row.get_selected()]
         SETTINGS["theme"] = self.theme_name
         save_settings(SETTINGS)
         self.apply_theme()

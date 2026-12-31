@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to create or update (must start with v)
         required: true
-        default: v4.0.0
+        default: v5.0.0
         type: string
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
             tag="${INPUT_TAG}"
             publish_release=true
           else
-            tag="v4.0.0"
+            tag="v5.0.0"
           fi
           if [[ ! "${tag}" =~ ^v[0-9]+([.][0-9A-Za-z._-]+)*$ ]]; then
             echo "Release tag must look like vX.Y.Z, got: ${tag}" >&2
@@ -98,6 +98,13 @@ jobs:
 
       - name: Validate catalogs
         run: python3 tests/validate_catalogs.py
+
+      - name: Check Fluent locale files
+        run: |
+          set -euo pipefail
+          for lang in ru en be uk ka kk lt et pl mn zh-Hans; do
+            test -f "locales/${lang}.ftl"
+          done
 
       - name: Format and lint shared core
         run: |
@@ -538,6 +545,12 @@ jobs:
           cargo test --manifest-path core/Cargo.toml --locked
           cargo build --manifest-path core/Cargo.toml --release --locked
 
+      - name: Build Rust edition
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.89.0 --profile minimal
+          cargo +1.89.0 build --manifest-path apps/rust/Cargo.toml --release --locked
+
       - name: Verify Python syntax and GTK4/Libadwaita structure
         run: |
           set -euo pipefail
@@ -583,6 +596,11 @@ jobs:
           cp core/target/release/supertweaker "dist/${pkg}/supertweaker"
           cp catalog/linux.json catalog/presets.json "dist/${pkg}/catalog/"
           cp catalog/linux.json catalog/presets.json "dist/${pkg}/apps/linux/catalog/"
+          mkdir -p "dist/${pkg}/locales"
+          cp locales/*.ftl "dist/${pkg}/locales/"
+          if [[ -x apps/rust/target/release/supertweaker-rust ]]; then
+            cp apps/rust/target/release/supertweaker-rust "dist/${pkg}/supertweaker-rust"
+          fi
           for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md CHANGELOG.md; do
             if [[ -f "$doc" ]]; then
               cp "$doc" "dist/${pkg}/$doc"

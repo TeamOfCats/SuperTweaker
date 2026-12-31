@@ -1,5 +1,9 @@
 import Foundation
 
+private final class ConcurrentBox: @unchecked Sendable {
+    var value: String = ""
+}
+
 public enum CoreClient {
     public static func binaryURL() -> URL? {
         let fm = FileManager.default
@@ -47,10 +51,27 @@ public enum CoreClient {
         } catch {
             return (1, "", error.localizedDescription)
         }
-        let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        let stderr = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        let stdoutBox = ConcurrentBox()
+        let stderrBox = ConcurrentBox()
+        let group = DispatchGroup()
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            stdoutBox.value = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            group.leave()
+        }
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            stderrBox.value = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            group.leave()
+        }
         proc.waitUntilExit()
-        return (proc.terminationStatus, stdout, stderr)
+        group.wait()
+        return (proc.terminationStatus, stdoutBox.value, stderrBox.value)
+    }
+
+    public static func catalogHash() -> String {
+        let (_, stdout, _) = run(args: ["--os", "macos", "catalog-hash"])
+        return stdout.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public static func apply(id: String, op: String, dryRun: Bool = false) -> CommandResult {
@@ -99,7 +120,8 @@ public enum CoreClient {
             return CommandResult(tweakId: ids.first ?? "", op: op, exitCode: 2, stdout: "", stderr: "invalid helper op", exceptionType: nil, timestamp: "")
         }
         let joined = ids.joined(separator: ",")
-        let command = "\(shellQuote(bin.path)) --helper \(shellQuote(op)) \(shellQuote(joined))"
+        let hash = catalogHash()
+        let command = "\(shellQuote(bin.path)) --helper \(shellQuote(op)) \(shellQuote(joined)) --catalog-hash \(shellQuote(hash))"
         let script = "do shell script \(appleQuote(command)) with administrator privileges"
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
@@ -111,10 +133,22 @@ public enum CoreClient {
         do { try proc.run() } catch {
             return CommandResult(tweakId: ids.first ?? "", op: op, exitCode: 1, stdout: "", stderr: error.localizedDescription, exceptionType: nil, timestamp: "")
         }
-        let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        let stderr = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        let stdoutBox = ConcurrentBox()
+        let stderrBox = ConcurrentBox()
+        let group = DispatchGroup()
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            stdoutBox.value = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            group.leave()
+        }
+        group.enter()
+        DispatchQueue.global(qos: .userInitiated).async {
+            stderrBox.value = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            group.leave()
+        }
         proc.waitUntilExit()
-        return CommandResult(tweakId: ids.joined(separator: ","), op: op, exitCode: proc.terminationStatus, stdout: stdout, stderr: stderr, exceptionType: nil, timestamp: "")
+        group.wait()
+        return CommandResult(tweakId: ids.joined(separator: ","), op: op, exitCode: proc.terminationStatus, stdout: stdoutBox.value, stderr: stderrBox.value, exceptionType: nil, timestamp: "")
     }
 
     private static func shellQuote(_ value: String) -> String {

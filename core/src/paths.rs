@@ -131,6 +131,25 @@ pub fn legacy_system_baseline(data_dir: &Path) -> Option<PathBuf> {
     }
 }
 
+pub fn catalog_hash(os_name: &str) -> Result<&'static str> {
+    match os_name {
+        "windows" => Ok(HASH_WINDOWS_JSON),
+        "macos" => Ok(HASH_MACOS_JSON),
+        "linux" => Ok(HASH_LINUX_JSON),
+        _ => Err(Error::Catalog(format!("unknown os {os_name}"))),
+    }
+}
+
+pub fn verify_catalog_hash_arg(dir: &Path, os_name: &str, provided: &str) -> Result<()> {
+    let expected = catalog_hash(os_name)?;
+    if provided != expected {
+        return Err(Error::Helper(format!(
+            "catalog hash mismatch: helper was given {provided}, embedded hash is {expected}"
+        )));
+    }
+    verify_privileged_catalog(dir, os_name)
+}
+
 pub fn verify_privileged_catalog(dir: &Path, os_name: &str) -> Result<()> {
     let file = format!("{os_name}.json");
     let expected = match os_name {

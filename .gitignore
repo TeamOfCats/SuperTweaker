@@ -15,4 +15,5 @@ apps/linux/.venv/
 dist/
 publish/
 core/target/
+apps/rust/target/
 

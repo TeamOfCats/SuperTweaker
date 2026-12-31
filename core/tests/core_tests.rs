@@ -23,7 +23,8 @@ fn catalogs_load_and_validate() {
         catalog
             .validate()
             .unwrap_or_else(|e| panic!("{os_name}: {e}"));
-        assert!(catalog.tweaks.len() >= 305);
+        let minimum = if os_name == "macos" { 250 } else { 500 };
+        assert!(catalog.tweaks.len() >= minimum);
         let declarative = catalog
             .tweaks
             .values()
@@ -166,10 +167,13 @@ fn helper_rejects_paths_and_accepts_ids() {
     let ok = parse_helper_args(&[
         "apply".into(),
         "win_explorer_show_file_ext,win_taskbar_align_left".into(),
+        "--catalog-hash".into(),
+        "abc".into(),
     ])
     .unwrap();
     assert_eq!(ok.0, "apply");
     assert_eq!(ok.1.len(), 2);
+    assert_eq!(ok.2.as_deref(), Some("abc"));
 }
 
 #[test]
@@ -178,7 +182,7 @@ fn cli_version_list_and_export() {
     let tmp = tempdir().unwrap();
     let version = Command::new(bin).args(["version"]).output().unwrap();
     assert!(version.status.success());
-    assert!(String::from_utf8_lossy(&version.stdout).contains("4.0.0"));
+    assert!(String::from_utf8_lossy(&version.stdout).contains("5.0.0"));
 
     let list = Command::new(bin)
         .args(["--os", "linux", "list", "--query", "inotify"])
@@ -366,7 +370,7 @@ fn v3_baseline_without_ops_is_marked_legacy() {
     let loaded = supertweaker_core::baseline::load_if_present(&data, false)
         .unwrap()
         .unwrap();
-    assert_eq!(loaded.schema_version, 2);
+    assert_eq!(loaded.schema_version, 5);
     assert!(loaded.tweaks["linux_gnome_dark_mode"].legacy);
 }
 

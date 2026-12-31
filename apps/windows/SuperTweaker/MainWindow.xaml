@@ -26,7 +26,7 @@
         <Image Source="supertweaker.ico" Width="28" Height="28" Margin="0,0,10,0"/>
         <StackPanel>
           <TextBlock Text="SuperTweaker" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StInk}" FontFamily="{DynamicResource StFont}"/>
-          <TextBlock x:Name="SubtitleText" Text="4.0.0" FontSize="11" Foreground="{DynamicResource StMuted}"/>
+          <TextBlock x:Name="SubtitleText" Text="5.0.0" FontSize="11" Foreground="{DynamicResource StMuted}"/>
         </StackPanel>
       </StackPanel>
     </Border>

@@ -10,7 +10,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 5;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct TweakBaseline {
@@ -122,12 +122,15 @@ fn parse_baseline(text: &str) -> Result<Baseline> {
         .and_then(|v| v.as_u64())
         .unwrap_or(0);
     if version < SCHEMA_VERSION as u64 {
-        migrate_v3(&mut baseline);
+        migrate_legacy(&mut baseline, version);
     }
     Ok(baseline)
 }
 
-fn migrate_v3(baseline: &mut Baseline) {
+fn migrate_legacy(baseline: &mut Baseline, from_version: u64) {
+    // v3 files have no schema_version and store stdout/check without ops.
+    // v4 files used schema_version 2. Both migrate to schema 5.
+    let _ = from_version;
     baseline.schema_version = SCHEMA_VERSION;
     for entry in baseline.tweaks.values_mut() {
         if entry.ops.is_empty() {

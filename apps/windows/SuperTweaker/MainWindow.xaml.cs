@@ -15,6 +15,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private readonly Dictionary<string, string> _status = new();
     private string _lang = "ru";
     private string _theme = "native";
+    private string _mode = "simple";
     private string _page = "quick";
     private string _query = "";
     private string _filter = "all";
@@ -53,7 +54,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         Title = _engine.IsAdministrator()
             ? (_lang == "ru" ? "SuperTweaker — администратор" : "SuperTweaker — administrator")
             : "SuperTweaker";
-        SubtitleText.Text = _engine.IsAdministrator() ? "4.0.0 · admin" : "4.0.0";
+        SubtitleText.Text = _engine.IsAdministrator() ? "5.0.0 · admin" : "5.0.0";
         RestartExplorerButton.Content = _lang == "ru" ? "Перезапустить Проводник" : "Restart Explorer";
     }
 
@@ -69,6 +70,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             using var doc = JsonDocument.Parse(File.ReadAllText(SettingsPath));
             if (doc.RootElement.TryGetProperty("lang", out var lang)) _lang = lang.GetString() ?? "ru";
             if (doc.RootElement.TryGetProperty("theme", out var theme)) _theme = theme.GetString() ?? "native";
+            if (doc.RootElement.TryGetProperty("mode", out var mode)) _mode = mode.GetString() ?? "simple";
         }
         catch (Exception)
         {
@@ -80,7 +82,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private void SaveSettings()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
-        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new { lang = _lang, theme = _theme }));
+        File.WriteAllText(SettingsPath, JsonSerializer.Serialize(new { lang = _lang, theme = _theme, mode = _mode }));
     }
 
     private void ApplyTheme()
@@ -503,10 +505,10 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private void RenderAbout()
     {
         ContentPanel.Children.Add(new TextBlock { Text = "SuperTweaker", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("StInk") });
-        ContentPanel.Children.Add(new TextBlock { Text = (_lang == "ru" ? "Версия " : "Version ") + "4.0.0", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
+        ContentPanel.Children.Add(new TextBlock { Text = (_lang == "ru" ? "Версия " : "Version ") + "5.0.0 · native", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
         ContentPanel.Children.Add(new TextBlock { Text = Environment.OSVersion + " · " + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture, Foreground = (Brush)FindResource("StMuted") });
         var copy = new Button { Content = _lang == "ru" ? "Копировать сведения о системе" : "Copy system info", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 8) };
-        copy.Click += (_, _) => Clipboard.SetText($"SuperTweaker 4.0.0\n{Environment.OSVersion}\n{System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\nlang={_lang}");
+        copy.Click += (_, _) => Clipboard.SetText($"SuperTweaker 5.0.0\n{Environment.OSVersion}\n{System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\nlang={_lang}");
         ContentPanel.Children.Add(copy);
         ContentPanel.Children.Add(new TextBlock
         {
@@ -530,33 +532,46 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private void RenderSettings()
     {
         ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Язык" : "Language", FontWeight = FontWeights.SemiBold });
-        var lang = new ComboBox { Width = 160, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
-        lang.Items.Add(_lang == "ru" ? "Русский" : "Russian");
-        lang.Items.Add("English");
-        lang.SelectedIndex = _lang == "en" ? 1 : 0;
+        var lang = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
+        var langCodes = new[] { "ru", "en", "be", "uk", "ka", "kk", "lt", "et", "pl", "mn", "zh-Hans" };
+        var langNames = new[] { "Русский", "English", "Беларуская", "Українська", "ქართული", "Қазақша", "Lietuvių", "Eesti", "Polski", "Монгол", "简体中文" };
+        foreach (var name in langNames) lang.Items.Add(name);
+        lang.SelectedIndex = Math.Max(0, Array.IndexOf(langCodes, _lang));
         lang.SelectionChanged += (_, _) =>
         {
             if (lang.SelectedIndex >= 0)
             {
-                _lang = lang.SelectedIndex == 1 ? "en" : "ru";
+                _lang = langCodes[lang.SelectedIndex];
                 SaveSettings();
                 RebuildNav();
                 NavList.SelectedIndex = Math.Max(0, Array.FindIndex(Nav, n => n.Key == "settings"));
             }
         };
         ContentPanel.Children.Add(lang);
+        ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Режим" : "Mode", FontWeight = FontWeights.SemiBold });
+        var mode = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
+        mode.Items.Add(_lang == "ru" ? "Простой" : "Simple");
+        mode.Items.Add(_lang == "ru" ? "Эксперт" : "Expert");
+        mode.SelectedIndex = _mode == "expert" ? 1 : 0;
+        mode.SelectionChanged += (_, _) =>
+        {
+            _mode = mode.SelectedIndex == 1 ? "expert" : "simple";
+            SaveSettings();
+            Render();
+        };
+        ContentPanel.Children.Add(mode);
         ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Оформление" : "Appearance", FontWeight = FontWeights.SemiBold });
         var theme = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
         var themeNames = _lang == "ru"
-            ? new[] { "Как в системе", "Мастерская", "Терминал", "Контраст" }
-            : new[] { "Match the system", "Workshop", "Terminal", "High contrast" };
+            ? new[] { "Нативный", "Компактный", "Контрастный" }
+            : new[] { "Native", "Compact", "High contrast" };
         foreach (var name in themeNames) theme.Items.Add(name);
-        theme.SelectedIndex = Array.IndexOf(new[] { "native", "workshop", "terminal", "contrast" }, _theme);
+        theme.SelectedIndex = Array.IndexOf(new[] { "native", "compact", "contrast" }, _theme);
         theme.SelectionChanged += (_, _) =>
         {
             if (theme.SelectedIndex >= 0)
             {
-                _theme = new[] { "native", "workshop", "terminal", "contrast" }[theme.SelectedIndex];
+                _theme = new[] { "native", "compact", "contrast" }[theme.SelectedIndex];
                 SaveSettings();
                 ApplyTheme();
                 Render();
