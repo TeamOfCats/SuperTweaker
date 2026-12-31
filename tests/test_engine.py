@@ -49,5 +49,34 @@ class CatalogSmoke(unittest.TestCase):
         self.assertEqual(result["exitCode"], 2)
 
 
+class BaselineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["SUPERTWEAKER_HOME"] = str(Path(self.tmp.name) / "data")
+        engine.DATA_DIR = Path(os.environ["SUPERTWEAKER_HOME"])
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_baseline_keeps_later_tweaks(self) -> None:
+        first = engine.capture_baseline(["linux_modprobe_blacklist_pcspkr"])
+        second = engine.capture_baseline(["linux_io_scheduler_none_all_nvme"])
+        self.assertIn("linux_modprobe_blacklist_pcspkr", first["tweaks"])
+        self.assertIn("linux_modprobe_blacklist_pcspkr", second["tweaks"])
+        self.assertIn("linux_io_scheduler_none_all_nvme", second["tweaks"])
+
+    def test_nvme_restore_uses_baseline_scheduler(self) -> None:
+        self.assertEqual(engine.parse_nvme_scheduler("none [mq-deadline] kyber bfq"), "mq-deadline")
+        catalog = engine.by_id("linux")
+        tweak = catalog["linux_io_scheduler_none_all_nvme"]
+        command = engine.resolve_command(
+            tweak,
+            "restore",
+            {"tweaks": {"linux_io_scheduler_none_all_nvme": {"check": "none [mq-deadline] kyber\n"}}},
+        )
+        self.assertIn("echo mq-deadline", command)
+        self.assertNotEqual(command, "true")
+
+
 if __name__ == "__main__":
     unittest.main()

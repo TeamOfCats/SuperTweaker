@@ -12,7 +12,29 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG_DIR = ROOT / "catalog"
+
+
+def find_catalog_dir() -> Path:
+    override = os.environ.get("SUPERTWEAKER_CATALOG")
+    candidates = []
+    if override:
+        candidates.append(Path(override))
+    here = Path(__file__).resolve().parent
+    candidates.extend(
+        [
+            ROOT / "catalog",
+            here / "catalog",
+            here.parent / "catalog",
+            Path.cwd() / "catalog",
+        ]
+    )
+    for path in candidates:
+        if (path / "linux.json").is_file() and (path / "presets.json").is_file():
+            return path
+    return ROOT / "catalog"
+
+
+CATALOG_DIR = find_catalog_dir()
 DATA_DIR = Path(os.environ.get("SUPERTWEAKER_HOME", Path.home() / ".local/share/supertweaker"))
 HOSTS_START = "# >>> SuperTweaker v3 START"
 HOSTS_END = "# <<< SuperTweaker v3 END"
@@ -116,17 +138,18 @@ def write_json_atomic(path: Path, payload: Any) -> None:
 
 
 def capture_baseline(tweak_ids: list[str], os_name: str = "linux") -> dict[str, Any]:
-    existing = load_baseline()
-    if existing:
-        return existing
     catalog = by_id(os_name)
-    snapshot: dict[str, Any] = {
+    snapshot = load_baseline() or {
         "created": utc_now(),
         "os": os_name,
         "protected": True,
         "tweaks": {},
     }
+    snapshot.setdefault("tweaks", {})
+    added = 0
     for tweak_id in tweak_ids:
+        if tweak_id in snapshot["tweaks"]:
+            continue
         tweak = catalog.get(tweak_id)
         if not tweak:
             continue
@@ -135,8 +158,10 @@ def capture_baseline(tweak_ids: list[str], os_name: str = "linux") -> dict[str, 
             "check": result.get("stdout", ""),
             "exitCode": result.get("exitCode"),
         }
-    write_json_atomic(baseline_path(), snapshot)
-    log_event({"op": "baseline", "tweakCount": len(snapshot["tweaks"]), "exitCode": 0})
+        added += 1
+    if added or not baseline_path().exists():
+        write_json_atomic(baseline_path(), snapshot)
+        log_event({"op": "baseline", "tweakCount": len(snapshot["tweaks"]), "exitCode": 0})
     return snapshot
 
 
@@ -221,8 +246,25 @@ def resolve_command(tweak: dict[str, Any], op: str, baseline: dict[str, Any] | N
         stdout = (saved.get("check") or "").strip()
         if not stdout:
             raise EngineError("baseline missing for restore")
-        return tweak.get("undo") if tweak.get("undo") not in {"", "supertweaker-baseline-restore"} else "true"
+        if tweak.get("id") == "linux_io_scheduler_none_all_nvme":
+            scheduler = parse_nvme_scheduler(stdout)
+            return (
+                "for d in /sys/block/nvme*n*/queue/scheduler; do "
+                f'[ -e "$d" ] && echo {scheduler} > "$d"; done'
+            )
+        if tweak.get("undo") not in {"", "supertweaker-baseline-restore"}:
+            return tweak["undo"]
+        raise EngineError("baseline restore is not implemented for this tweak")
     return command
+
+
+def parse_nvme_scheduler(stdout: str) -> str:
+    for token in stdout.replace("[", " [").replace("]", "] ").split():
+        if token.startswith("[") and token.endswith("]"):
+            name = token[1:-1]
+            if name.replace("-", "").replace("_", "").isalnum():
+                return name
+    raise EngineError("could not parse NVMe scheduler from baseline")
 
 
 def apply_tweak(tweak_id: str, op: str, os_name: str = "linux", dry_run: bool = False) -> dict[str, Any]:

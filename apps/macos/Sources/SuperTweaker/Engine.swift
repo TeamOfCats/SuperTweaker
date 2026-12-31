@@ -23,6 +23,7 @@ struct Tweak: Codable, Identifiable {
     var check_applied: String?
     var control_type: String?
     var tags: [String]?
+    var applies_to: [String]?
 }
 
 struct Preset: Codable {
@@ -71,19 +72,29 @@ final class Engine {
 
     func ensureBaseline(ids: [String]) {
         let path = dataDir.appendingPathComponent("baseline.json")
-        if FileManager.default.fileExists(atPath: path.path) { return }
         var snapshot: [String: Any] = [
             "created": ISO8601DateFormatter().string(from: Date()),
             "protected": true,
             "tweaks": [:] as [String: Any],
         ]
         var saved: [String: Any] = [:]
+        let existed = FileManager.default.fileExists(atPath: path.path)
+        if existed,
+           let data = try? Data(contentsOf: path),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+            snapshot["created"] = json["created"] ?? snapshot["created"]
+            saved = json["tweaks"] as? [String: Any] ?? [:]
+        }
+        var added = 0
         for id in ids {
+            if saved[id] != nil { continue }
             guard let tweak = tweaks[id] else { continue }
             let result = run(tweak.check)
             saved[id] = ["stdout": result.stdout, "exitCode": result.exitCode]
+            added += 1
         }
         snapshot["tweaks"] = saved
+        if added == 0 && existed { return }
         do {
             let data = try JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted])
             try data.write(to: path, options: .atomic)
@@ -91,7 +102,9 @@ final class Engine {
         } catch {
             log(CommandResult(tweakId: "", op: "baseline", exitCode: 1, stdout: "", stderr: error.localizedDescription, exceptionType: String(describing: type(of: error)), timestamp: ISO8601DateFormatter().string(from: Date())))
         }
-        _ = run("tmutil localsnapshot")
+        if !existed {
+            _ = run("tmutil localsnapshot")
+        }
     }
 
     func apply(id: String, op: String, dryRun: Bool = false) -> CommandResult {
@@ -135,12 +148,30 @@ final class Engine {
         if command == "supertweaker-hosts-apply" { return "__hosts_apply__" }
         if command == "supertweaker-hosts-undo" { return "__hosts_undo__" }
         if command == "supertweaker-baseline-restore" {
-            throw EngineError.message("baseline restore is handled by the engine")
+            return try restoreFromBaseline(tweak)
         }
         if command.contains("/etc/launchd.conf") {
             throw EngineError.message("/etc/launchd.conf is not supported")
         }
         return command
+    }
+
+    private func restoreFromBaseline(_ tweak: Tweak) throws -> String {
+        let path = dataDir.appendingPathComponent("baseline.json")
+        guard let data = try? Data(contentsOf: path),
+              let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let tweaks = json["tweaks"] as? [String: Any],
+              let saved = tweaks[tweak.id] as? [String: Any] else {
+            throw EngineError.message("baseline missing")
+        }
+        if !tweak.undo.isEmpty && tweak.undo != "supertweaker-baseline-restore" {
+            return tweak.undo
+        }
+        let stdout = (saved["stdout"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if stdout.isEmpty {
+            throw EngineError.message("baseline entry missing")
+        }
+        throw EngineError.message("baseline restore is not implemented for this tweak")
     }
 
     func run(_ command: String) -> CommandResult {

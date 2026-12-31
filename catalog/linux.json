@@ -13519,5 +13519,678 @@
       "privacy"
     ],
     "applies_to": []
+  },
+  {
+    "id": "linux_modprobe_blacklist_pcspkr",
+    "category": "kernel",
+    "title": {
+      "ru": "Отключить PC speaker",
+      "en": "Disable the PC speaker"
+    },
+    "description": {
+      "ru": "Чёрный список модуля pcspkr. Убирает системный писк из терминала и старых программ. Откат удаляет файл modprobe.d.",
+      "en": "Blacklists the pcspkr module so the motherboard beep stops. Undo removes the modprobe.d file."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "grep -R pcspkr /etc/modprobe.d || true",
+    "apply": "printf '%s\\n' 'blacklist pcspkr' 'install pcspkr /bin/false' > /etc/modprobe.d/99-supertweaker-pcspkr.conf && (rmmod pcspkr || true)",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-pcspkr.conf",
+    "tags": [
+      "kernel",
+      "audio"
+    ],
+    "control": "toggle",
+    "check_applied": "blacklist pcspkr",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Отключить PC speaker",
+      "en": "Disable the PC speaker"
+    },
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-pcspkr.conf",
+    "status": "grep -R pcspkr /etc/modprobe.d || true",
+    "status_expected": "blacklist pcspkr",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_sysctl_user_max_inotify_instances_1024",
+    "category": "sysctl",
+    "title": {
+      "ru": "Поднять лимит inotify instances до 1024",
+      "en": "Raise inotify instances to 1024"
+    },
+    "description": {
+      "ru": "Нужно IDE, Docker Desktop-подобным наблюдателям и браузерам с кучей проектов. Отдельно от max_user_watches.",
+      "en": "Needed by IDEs, file watchers, and browsers with many projects. Separate from max_user_watches."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl -n fs.inotify.max_user_instances",
+    "apply": "printf '%s\\n' 'fs.inotify.max_user_instances = 1024' > /etc/sysctl.d/99-supertweaker-linux_sysctl_user_max_inotify_instances_1024.conf && sysctl -w fs.inotify.max_user_instances=1024",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_user_max_inotify_instances_1024.conf && sysctl -w fs.inotify.max_user_instances=128",
+    "tags": [
+      "sysctl",
+      "sysctl",
+      "fs.inotify.max_user_instances"
+    ],
+    "control": "toggle",
+    "check_applied": "1024",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Поднять лимит inotify instances до 1024",
+      "en": "Raise inotify instances to 1024"
+    },
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_user_max_inotify_instances_1024.conf && sysctl -w fs.inotify.max_user_instances=128",
+    "status": "sysctl -n fs.inotify.max_user_instances",
+    "status_expected": "1024",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_resolved_disable_llmnr",
+    "category": "network",
+    "title": {
+      "ru": "Отключить LLMNR в systemd-resolved",
+      "en": "Disable LLMNR in systemd-resolved"
+    },
+    "description": {
+      "ru": "LLMNR=no в resolved.conf.d. Убирает локальный multicast-резолвер, который часто шумит и используется для spoofing в LAN.",
+      "en": "Sets LLMNR=no in resolved.conf.d. Removes a noisy LAN multicast resolver that is often abused for spoofing."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "resolvectl llmnr || systemd-resolve --status | grep LLMNR || true",
+    "apply": "mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+    "undo": "rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+    "tags": [
+      "network",
+      "privacy"
+    ],
+    "control": "toggle",
+    "check_applied": "no",
+    "ui_category": "network",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Отключить LLMNR в systemd-resolved",
+      "en": "Disable LLMNR in systemd-resolved"
+    },
+    "restore": "rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+    "status": "resolvectl llmnr || systemd-resolve --status | grep LLMNR || true",
+    "status_expected": "no",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_usbcore_autosuspend_off",
+    "category": "power",
+    "title": {
+      "ru": "Отключить USB autosuspend ядра",
+      "en": "Disable kernel USB autosuspend"
+    },
+    "description": {
+      "ru": "Параметр usbcore.autosuspend=-1 через modprobe.d. Аудиоинтерфейсы, ЦАПы и некоторые мыши перестают отваливаться.",
+      "en": "Sets usbcore.autosuspend=-1 via modprobe.d so audio interfaces, DACs, and some mice stop dropping out."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "cat /sys/module/usbcore/parameters/autosuspend",
+    "apply": "printf '%s\\n' 'options usbcore autosuspend=-1' > /etc/modprobe.d/99-supertweaker-usb-autosuspend.conf && (echo -1 > /sys/module/usbcore/parameters/autosuspend || true)",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-usb-autosuspend.conf",
+    "tags": [
+      "power",
+      "usb",
+      "audio"
+    ],
+    "control": "toggle",
+    "check_applied": "-1",
+    "ui_category": "power",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Отключить USB autosuspend ядра",
+      "en": "Disable kernel USB autosuspend"
+    },
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-usb-autosuspend.conf",
+    "status": "cat /sys/module/usbcore/parameters/autosuspend",
+    "status_expected": "-1",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_amd_pstate_active",
+    "category": "power",
+    "title": {
+      "ru": "Включить amd-pstate в режиме active",
+      "en": "Enable amd-pstate in active mode"
+    },
+    "description": {
+      "ru": "Пишет amd_pstate=active в modprobe.d. На Ryzen даёт более честный CPPC вместо acpi-cpufreq. Нужна перезагрузка.",
+      "en": "Writes amd_pstate=active to modprobe.d. On Ryzen this prefers CPPC over acpi-cpufreq. Reboot required."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
+    "apply": "printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
+    "tags": [
+      "power",
+      "amd"
+    ],
+    "control": "toggle",
+    "ui_category": "power",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Включить amd-pstate в режиме active",
+      "en": "Enable amd-pstate in active mode"
+    },
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
+    "status": "cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
+    "status_expected": null,
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_sysctl_tcp_notsent_lowat",
+    "category": "network",
+    "title": {
+      "ru": "Ограничить неотправленный TCP-буфер (lowat)",
+      "en": "Cap unsent TCP buffer (notsent_lowat)"
+    },
+    "description": {
+      "ru": "tcp_notsent_lowat=131072 уменьшает bufferbloat у стримов и игр, не трогая congestion control.",
+      "en": "tcp_notsent_lowat=131072 reduces bufferbloat for streams and games without changing congestion control."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl -n net.ipv4.tcp_notsent_lowat",
+    "apply": "printf '%s\\n' 'net.ipv4.tcp_notsent_lowat = 131072' > /etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_notsent_lowat.conf && sysctl -w net.ipv4.tcp_notsent_lowat=131072",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_notsent_lowat.conf && sysctl -w net.ipv4.tcp_notsent_lowat=4294967295",
+    "tags": [
+      "network",
+      "latency"
+    ],
+    "control": "toggle",
+    "check_applied": "131072",
+    "ui_category": "network",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Ограничить неотправленный TCP-буфер (lowat)",
+      "en": "Cap unsent TCP buffer (notsent_lowat)"
+    },
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_tcp_notsent_lowat.conf && sysctl -w net.ipv4.tcp_notsent_lowat=4294967295",
+    "status": "sysctl -n net.ipv4.tcp_notsent_lowat",
+    "status_expected": "131072",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_btusb_disable_autosuspend",
+    "category": "power",
+    "title": {
+      "ru": "Запретить автосон USB Bluetooth",
+      "en": "Disable USB Bluetooth autosuspend"
+    },
+    "description": {
+      "ru": "options btusb enable_autosuspend=0. Лечит отвалы Bluetooth-наушников и геймпадов после простоя.",
+      "en": "Sets btusb enable_autosuspend=0. Fixes Bluetooth headsets and gamepads that drop after idle."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "grep -R btusb /etc/modprobe.d || true",
+    "apply": "printf '%s\\n' 'options btusb enable_autosuspend=0' > /etc/modprobe.d/99-supertweaker-btusb.conf",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-btusb.conf",
+    "tags": [
+      "power",
+      "bluetooth"
+    ],
+    "control": "toggle",
+    "check_applied": "enable_autosuspend=0",
+    "ui_category": "power",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Запретить автосон USB Bluetooth",
+      "en": "Disable USB Bluetooth autosuspend"
+    },
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-btusb.conf",
+    "status": "grep -R btusb /etc/modprobe.d || true",
+    "status_expected": "enable_autosuspend=0",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_journal_limit_disk_200m",
+    "category": "cleanup",
+    "title": {
+      "ru": "Ограничить журнал systemd 200 МиБ",
+      "en": "Cap the systemd journal at 200 MiB"
+    },
+    "description": {
+      "ru": "SystemMaxUse=200M в journald.conf.d. Журнал перестаёт съедать гигабайты на небольших SSD.",
+      "en": "Sets SystemMaxUse=200M in journald.conf.d so the journal stops eating gigabytes on small SSDs."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "grep -R SystemMaxUse /etc/systemd/journald.conf /etc/systemd/journald.conf.d 2>/dev/null || true",
+    "apply": "mkdir -p /etc/systemd/journald.conf.d && printf '%s\\n' '[Journal]' 'SystemMaxUse=200M' > /etc/systemd/journald.conf.d/99-supertweaker-journal.conf && systemctl restart systemd-journald",
+    "undo": "rm -f /etc/systemd/journald.conf.d/99-supertweaker-journal.conf && systemctl restart systemd-journald",
+    "tags": [
+      "cleanup",
+      "systemd"
+    ],
+    "control": "toggle",
+    "check_applied": "SystemMaxUse=200M",
+    "ui_category": "cleanup",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Ограничить журнал systemd 200 МиБ",
+      "en": "Cap the systemd journal at 200 MiB"
+    },
+    "restore": "rm -f /etc/systemd/journald.conf.d/99-supertweaker-journal.conf && systemctl restart systemd-journald",
+    "status": "grep -R SystemMaxUse /etc/systemd/journald.conf /etc/systemd/journald.conf.d 2>/dev/null || true",
+    "status_expected": "SystemMaxUse=200M",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_sysctl_kernel_sysrq_safe",
+    "category": "kernel",
+    "title": {
+      "ru": "Включить безопасный набор SysRq",
+      "en": "Enable a safer SysRq set"
+    },
+    "description": {
+      "ru": "kernel.sysrq=176 разрешает sync, remount-ro и reboot с клавиатуры, но не полный дамп памяти. Полезно, если GUI завис.",
+      "en": "kernel.sysrq=176 allows sync, remount-ro, and reboot from the keyboard without a full memory dump. Useful when the GUI hangs."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl -n kernel.sysrq",
+    "apply": "printf '%s\\n' 'kernel.sysrq = 176' > /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=176",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=16",
+    "tags": [
+      "kernel",
+      "recovery"
+    ],
+    "control": "toggle",
+    "check_applied": "176",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Включить безопасный набор SysRq",
+      "en": "Enable a safer SysRq set"
+    },
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=16",
+    "status": "sysctl -n kernel.sysrq",
+    "status_expected": "176",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_pipewire_headroom_disable_remix",
+    "category": "audio",
+    "title": {
+      "ru": "Запретить PipeWire самовольно ремиксить каналы",
+      "en": "Stop PipeWire from remixing channels"
+    },
+    "description": {
+      "ru": "channelmix.disable=true в pipewire.conf.d. Нужно тем, кто сводит многоканал и не хочет скрытый upmix.",
+      "en": "Sets channelmix.disable=true in pipewire.conf.d for people mixing multichannel audio who do not want a hidden upmix."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "session",
+    "requires_admin": false,
+    "check": "grep -R channelmix.disable ~/.config/pipewire/pipewire.conf.d 2>/dev/null || true",
+    "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.properties = { channelmix.disable = true }' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
+    "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
+    "tags": [
+      "audio",
+      "pipewire"
+    ],
+    "control": "toggle",
+    "check_applied": "channelmix.disable",
+    "ui_category": "gaming",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Запретить PipeWire самовольно ремиксить каналы",
+      "en": "Stop PipeWire from remixing channels"
+    },
+    "restore": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
+    "status": "grep -R channelmix.disable ~/.config/pipewire/pipewire.conf.d 2>/dev/null || true",
+    "status_expected": "channelmix.disable",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_nvidia_preserve_video_memory",
+    "category": "gpu",
+    "title": {
+      "ru": "Сохранять видеопамять NVIDIA при сне",
+      "en": "Preserve NVIDIA video memory across sleep"
+    },
+    "description": {
+      "ru": "NVreg_PreserveVideoMemoryAllocations=1. Без этого после suspend часто сыпется сессия Wayland/X11 с проприетарным драйвером.",
+      "en": "Sets NVreg_PreserveVideoMemoryAllocations=1. Without it, proprietary NVIDIA sessions often break after suspend."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "grep -R PreserveVideoMemoryAllocations /etc/modprobe.d || true",
+    "apply": "printf '%s\\n' 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' > /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+    "tags": [
+      "gpu",
+      "nvidia",
+      "power"
+    ],
+    "control": "toggle",
+    "check_applied": "PreserveVideoMemoryAllocations=1",
+    "ui_category": "gaming",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Сохранять видеопамять NVIDIA при сне",
+      "en": "Preserve NVIDIA video memory across sleep"
+    },
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+    "status": "grep -R PreserveVideoMemoryAllocations /etc/modprobe.d || true",
+    "status_expected": "PreserveVideoMemoryAllocations=1",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_sysctl_vm_dirty_background_bytes",
+    "category": "sysctl",
+    "title": {
+      "ru": "Фоновая запись dirty pages с 64 МиБ",
+      "en": "Start background writeback at 64 MiB"
+    },
+    "description": {
+      "ru": "dirty_background_bytes=64MiB сглаживает подвисания при копировании на HDD/медленный SSD. 0 возвращает расчёт через ratio.",
+      "en": "dirty_background_bytes=64MiB smooths stalls when copying to HDD or slow SSD. 0 restores ratio-based defaults."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl -n vm.dirty_background_bytes",
+    "apply": "printf '%s\\n' 'vm.dirty_background_bytes = 67108864' > /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=67108864",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=0",
+    "tags": [
+      "system",
+      "io"
+    ],
+    "control": "toggle",
+    "check_applied": "67108864",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Фоновая запись dirty pages с 64 МиБ",
+      "en": "Start background writeback at 64 MiB"
+    },
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=0",
+    "status": "sysctl -n vm.dirty_background_bytes",
+    "status_expected": "67108864",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_disable_wifi_ipv6_privacy_tempaddr",
+    "category": "privacy",
+    "title": {
+      "ru": "Включить временные IPv6-адреса",
+      "en": "Enable IPv6 privacy temporary addresses"
+    },
+    "description": {
+      "ru": "use_tempaddr=2 для всех интерфейсов. Исходящие соединения не светят постоянный SLAAC-адрес.",
+      "en": "Sets use_tempaddr=2 on all interfaces so outbound connections do not advertise a stable SLAAC address."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl net.ipv6.conf.all.use_tempaddr",
+    "apply": "printf '%s\\n' 'net.ipv6.conf.all.use_tempaddr = 2' 'net.ipv6.conf.default.use_tempaddr = 2' > /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=2 && sysctl -w net.ipv6.conf.default.use_tempaddr=2",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=0 && sysctl -w net.ipv6.conf.default.use_tempaddr=0",
+    "tags": [
+      "privacy",
+      "network"
+    ],
+    "control": "toggle",
+    "check_applied": "2",
+    "ui_category": "privacy",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Включить временные IPv6-адреса",
+      "en": "Enable IPv6 privacy temporary addresses"
+    },
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=0 && sysctl -w net.ipv6.conf.default.use_tempaddr=0",
+    "status": "sysctl net.ipv6.conf.all.use_tempaddr",
+    "status_expected": "2",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_thp_shmem_advise",
+    "category": "memory",
+    "title": {
+      "ru": "THP для shmem в режиме advise",
+      "en": "THP for shmem in advise mode"
+    },
+    "description": {
+      "ru": "transparent_hugepage/shmem_enabled=advise. Отдельно от обычного THP: влияет на shared memory браузеров и баз.",
+      "en": "Sets transparent_hugepage/shmem_enabled=advise. Separate from normal THP; affects browser and database shared memory."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "apply": "echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/supertweaker-thp-shmem.conf",
+    "undo": "rm -f /etc/tmpfiles.d/supertweaker-thp-shmem.conf && echo never > /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "tags": [
+      "memory",
+      "thp"
+    ],
+    "control": "toggle",
+    "check_applied": "advise",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "THP для shmem в режиме advise",
+      "en": "THP for shmem in advise mode"
+    },
+    "restore": "rm -f /etc/tmpfiles.d/supertweaker-thp-shmem.conf && echo never > /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "status": "cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "status_expected": "advise",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_intel_iommu_igfx_off_note",
+    "category": "kernel",
+    "title": {
+      "ru": "Справка: intel_iommu и внешние GPU",
+      "en": "Note: intel_iommu and external GPUs"
+    },
+    "description": {
+      "ru": "Справочная запись. SuperTweaker не меняет параметры IOMMU автоматически: ошибка здесь ломает загрузку.",
+      "en": "Informational entry. SuperTweaker does not change IOMMU flags automatically; a mistake here can prevent boot."
+    },
+    "risk": "safe",
+    "reversible": false,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "cat /proc/cmdline",
+    "apply": "true",
+    "undo": "",
+    "tags": [
+      "kernel",
+      "info"
+    ],
+    "control": "action",
+    "ui_category": "system",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Справка: intel_iommu и внешние GPU",
+      "en": "Note: intel_iommu and external GPUs"
+    },
+    "restore": "",
+    "status": "cat /proc/cmdline",
+    "status_expected": null,
+    "control_type": "action",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "linux_limits_rtprio_audio",
+    "category": "audio",
+    "title": {
+      "ru": "Выдать группе audio realtime-приоритет 95",
+      "en": "Give the audio group realtime priority 95"
+    },
+    "description": {
+      "ru": "limits.d: @audio rtprio 95 и memlock unlimited. Без этого PipeWire/JACK не получают RT даже при установленном пакете realtime.",
+      "en": "limits.d: @audio rtprio 95 and memlock unlimited. Without this, PipeWire/JACK never get RT even if realtime packages are installed."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "session",
+    "requires_admin": true,
+    "check": "grep -R '@audio' /etc/security/limits.d || true",
+    "apply": "printf '%s\\n' '@audio - rtprio 95' '@audio - memlock unlimited' '@audio - nice -19' > /etc/security/limits.d/99-supertweaker-audio.conf",
+    "undo": "rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
+    "tags": [
+      "audio",
+      "realtime"
+    ],
+    "control": "toggle",
+    "check_applied": "@audio - rtprio 95",
+    "ui_category": "gaming",
+    "applies_to": [
+      "ubuntu",
+      "debian",
+      "fedora",
+      "arch"
+    ],
+    "name": {
+      "ru": "Выдать группе audio realtime-приоритет 95",
+      "en": "Give the audio group realtime priority 95"
+    },
+    "restore": "rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
+    "status": "grep -R '@audio' /etc/security/limits.d || true",
+    "status_expected": "@audio - rtprio 95",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
   }
 ]

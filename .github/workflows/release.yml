@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to create or update (must start with v)
         required: true
-        default: v3.0.0
+        default: v3.1.0
         type: string
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
             tag="${INPUT_TAG}"
             publish_release=true
           else
-            tag="v3.0.0"
+            tag="v3.1.0"
           fi
           if [[ ! "${tag}" =~ ^v[0-9]+([.][0-9A-Za-z._-]+)*$ ]]; then
             echo "Release tag must look like vX.Y.Z, got: ${tag}" >&2
@@ -85,7 +85,10 @@ jobs:
         run: python3 tests/test_engine.py
 
       - name: Compile Linux Python sources
-        run: python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py tests/validate_catalogs.py tests/test_engine.py
+        run: python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py tests/validate_catalogs.py tests/test_engine.py tests/test_cli.py
+
+      - name: Run CLI smoke tests
+        run: python3 tests/test_cli.py
 
       - name: Run legacy CLI unit tests
         run: |
@@ -156,10 +159,19 @@ jobs:
           Copy-Item catalog/windows.json (Join-Path $catalogDir "windows.json") -Force
           Copy-Item catalog/presets.json (Join-Path $catalogDir "presets.json") -Force
 
-          foreach ($doc in @("CREDITS.md", "LICENSE", "THIRD_PARTY_LICENSES.md", "README.md")) {
+          foreach ($doc in @("CREDITS.md", "LICENSE", "THIRD_PARTY_LICENSES.md", "README.md", "CHANGELOG.md")) {
             if (Test-Path $doc) {
               Copy-Item $doc (Join-Path $publishDir $doc) -Force
             }
+          }
+          if (Test-Path "apps/windows/SuperTweaker/supertweaker.ico") {
+            Copy-Item "apps/windows/SuperTweaker/supertweaker.ico" (Join-Path $publishDir "supertweaker.ico") -Force
+          }
+          $themeSrc = "apps/windows/SuperTweaker/Themes"
+          if (Test-Path $themeSrc) {
+            $themeDst = Join-Path $publishDir "Themes"
+            New-Item -ItemType Directory -Force -Path $themeDst | Out-Null
+            Copy-Item (Join-Path $themeSrc "*") $themeDst -Force
           }
 
           Get-ChildItem $publishDir -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
@@ -250,11 +262,23 @@ jobs:
           chmod +x "$stage/Contents/MacOS/SuperTweaker"
           cp catalog/macos.json "$stage/Contents/Resources/catalog/macos.json"
           cp catalog/presets.json "$stage/Contents/Resources/catalog/presets.json"
-          for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md; do
+          for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md CHANGELOG.md README_IF_NOT_STARTED.txt; do
             if [[ -f "$doc" ]]; then
               cp "$doc" "$stage/Contents/Resources/$doc"
             fi
           done
+          if [[ -f apps/macos/AppIcon-1024.png ]]; then
+            iconset="dist/SuperTweaker.iconset"
+            rm -rf "$iconset"
+            mkdir -p "$iconset"
+            for size in 16 32 128 256 512; do
+              sips -z "$size" "$size" apps/macos/AppIcon-1024.png --out "$iconset/icon_${size}x${size}.png" >/dev/null
+              double=$((size * 2))
+              sips -z "$double" "$double" apps/macos/AppIcon-1024.png --out "$iconset/icon_${size}x${size}@2x.png" >/dev/null
+            done
+            iconutil -c icns "$iconset" -o "$stage/Contents/Resources/AppIcon.icns"
+            rm -rf "$iconset"
+          fi
 
           python3 - "$stage/Contents/Info.plist" "$VERSION" <<'PY'
           import sys
@@ -287,6 +311,10 @@ jobs:
             <string>13.0</string>
             <key>NSHighResolutionCapable</key>
             <true/>
+            <key>CFBundleIconFile</key>
+            <string>AppIcon</string>
+            <key>LSApplicationCategoryType</key>
+            <string>public.app-category.utilities</string>
             <key>NSPrincipalClass</key>
             <string>NSApplication</string>
           </dict>
@@ -304,8 +332,21 @@ jobs:
           PY
           plutil -lint "$stage/Contents/Info.plist"
 
+          # Apple Silicon refuses unsigned binaries; ad-hoc signing plus a clean
+          # quarantine flag is what stops Gatekeeper from calling the app damaged.
+          codesign --force --deep --sign - "$stage"
+          codesign --verify --verbose "$stage"
+          xattr -cr "$stage" || true
+
+          pkg="dist/SuperTweaker-${VERSION}-macos"
+          rm -rf "$pkg"
+          mkdir -p "$pkg"
+          cp -R "$stage" "$pkg/SuperTweaker.app"
+          cp README_IF_NOT_STARTED.txt "$pkg/README_IF_NOT_STARTED.txt"
+          xattr -cr "$pkg" || true
+
           zip_name="SuperTweaker-${VERSION}-${arch_label}.zip"
-          ditto -c -k --keepParent "$stage" "dist/${zip_name}"
+          ditto -c -k --keepParent "$pkg" "dist/${zip_name}"
           echo "MACOS_ZIP=${zip_name}" >> "$GITHUB_ENV"
           ls -lh dist
 
@@ -337,11 +378,14 @@ jobs:
         run: |
           set -euo pipefail
           # Distro PyGObject lives on the system interpreter, not the hosted toolcache Python.
-          /usr/bin/python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py
+          /usr/bin/python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py
           test -x apps/linux/run.sh
           test -f apps/linux/engine.py
           test -f apps/linux/helper.py
           test -f apps/linux/supertweaker.py
+          test -f apps/linux/cli.py
+          test -f apps/linux/supertweaker.png
+          test -f apps/linux/themes/workshop.css
           grep -q 'gi.require_version("Gtk", "4.0")' apps/linux/supertweaker.py
           grep -q 'gi.require_version("Adw", "1")' apps/linux/supertweaker.py
           grep -q 'Adw.Application' apps/linux/supertweaker.py
@@ -371,14 +415,17 @@ jobs:
           find "dist/${pkg}/apps/linux" -type d -name '__pycache__' -prune -exec rm -rf {} +
           find "dist/${pkg}/apps/linux" -type f -name '*.pyc' -delete
           cp catalog/linux.json catalog/presets.json "dist/${pkg}/catalog/"
-          for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md; do
+          for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md CHANGELOG.md; do
             if [[ -f "$doc" ]]; then
               cp "$doc" "dist/${pkg}/$doc"
             fi
           done
+          mkdir -p "dist/${pkg}/assets/linux"
+          cp assets/linux/io.teamofcats.SuperTweaker.desktop "dist/${pkg}/assets/linux/" || true
           chmod +x "dist/${pkg}/apps/linux/run.sh" \
             "dist/${pkg}/apps/linux/helper.py" \
-            "dist/${pkg}/apps/linux/supertweaker.py"
+            "dist/${pkg}/apps/linux/supertweaker.py" \
+            "dist/${pkg}/apps/linux/cli.py"
           # engine.py resolves catalogs from parents[2], so keep apps/linux + catalog layout.
           /usr/bin/python3 - <<PY
           from pathlib import Path
@@ -447,12 +494,13 @@ jobs:
 
           ## English
 
-          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,046 deep tweaks** (362 Windows / 344 Linux / 340 macOS).
+          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,096 deep tweaks** (378 Windows / 360 Linux / 358 macOS).
 
           - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build
           - **macOS:** SwiftUI / AppKit app bundle
           - **Linux:** GTK4 / Libadwaita Python app
           - Data-driven catalogs and presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
+          - CLI and script export on all three apps; optional Workshop / Terminal / High contrast themes
           - MIT License
 
           SuperTweaker uses ideas and work from **Mark Adderly** ([MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) with the author's personal permission.
@@ -466,7 +514,7 @@ jobs:
           | `SHA256SUMS.txt` | SHA-256 checksums |
 
           **Windows:** extract the zip and run `SuperTweaker.exe`. Keep the `catalog` folder next to the executable.
-          **macOS:** extract the zip and open `SuperTweaker.app`. If Gatekeeper blocks the unsigned app, allow it in System Settings → Privacy & Security.
+          **macOS:** extract the zip and open `SuperTweaker.app`. If Gatekeeper says the app is damaged, follow `README_IF_NOT_STARTED.txt` (`xattr -cr`, right-click Open, or Privacy & Security).
           **Linux:** extract the tarball and run `./apps/linux/run.sh` from the extracted folder. The GUI refuses to start as root.
 
           Verify downloads with `SHA256SUMS.txt`.
@@ -475,12 +523,13 @@ jobs:
 
           ## Русский
 
-          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 046 глубоких твиков** (362 Windows / 344 Linux / 340 macOS).
+          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 096 глубоких твиков** (378 Windows / 360 Linux / 358 macOS).
 
           - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64`
           - **macOS:** приложение SwiftUI / AppKit
           - **Linux:** GTK4 / Libadwaita
           - Каталоги и подборки: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
+          - CLI и экспорт скриптов; необязательные темы «Мастерская», «Терминал» и «Контраст»
           - Лицензия MIT
 
           SuperTweaker использует идеи и наработки **Марка Аддерли (Mark Adderly)** ([MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) с личного разрешения автора.
@@ -494,7 +543,7 @@ jobs:
           | `SHA256SUMS.txt` | контрольные суммы SHA-256 |
 
           **Windows:** распакуйте архив и запустите `SuperTweaker.exe`. Папка `catalog` должна лежать рядом с программой.
-          **macOS:** распакуйте архив и откройте `SuperTweaker.app`. Если Gatekeeper блокирует неподписанное приложение, разрешите его в «Системные настройки → Конфиденциальность и безопасность».
+          **macOS:** распакуйте архив и откройте `SuperTweaker.app`. Если Gatekeeper пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt` (`xattr -cr`, «Открыть» через правый клик или «Конфиденциальность и безопасность»).
           **Linux:** распакуйте архив и запустите `./apps/linux/run.sh`. GUI нельзя запускать от root.
 
           Целостность файлов проверяйте по `SHA256SUMS.txt`.
@@ -521,6 +570,8 @@ jobs:
             dist/SuperTweaker-${{ needs.prepare.outputs.version }}-macos-*.zip
             dist/SuperTweaker-${{ needs.prepare.outputs.version }}-linux-gtk4.tar.gz
             dist/SHA256SUMS.txt
+            README_IF_NOT_STARTED.txt
+            CHANGELOG.md
           fail_on_unmatched_files: true
           overwrite_files: true
           draft: false

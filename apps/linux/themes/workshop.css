@@ -1,0 +1,23 @@
+/* Workshop: warm paper, ink type, copper marks. Native widgets stay Adwaita-shaped. */
+window, .background {
+  background-color: #f3efe6;
+  color: #1c1915;
+}
+headerbar, .toolbar {
+  background-color: #e7e0d2;
+  color: #1c1915;
+  border-bottom: 1px solid #cfc4b0;
+}
+.navigation-sidebar {
+  background-color: #ebe4d6;
+}
+.navigation-sidebar row:selected {
+  background-color: #d9cbb3;
+  color: #1c1915;
+}
+button.suggested-action, switch:checked {
+  background-color: #9a5b2e;
+}
+.title-2, .heading {
+  font-family: "Liberation Serif", "Nimbus Roman", serif;
+}

@@ -61,20 +61,38 @@ public sealed class Engine
     public void EnsureBaseline(IEnumerable<string> tweakIds)
     {
         var path = Path.Combine(_dataDir, "baseline.json");
+        Dictionary<string, JsonElement>? existingTweaks = null;
+        var created = DateTimeOffset.Now.ToString("o");
         if (File.Exists(path))
         {
-            return;
+            using var doc = JsonDocument.Parse(File.ReadAllText(path));
+            if (doc.RootElement.TryGetProperty("created", out var createdEl))
+            {
+                created = createdEl.GetString() ?? created;
+            }
+            if (doc.RootElement.TryGetProperty("tweaks", out var tweaksEl) && tweaksEl.ValueKind == JsonValueKind.Object)
+            {
+                existingTweaks = tweaksEl.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+            }
         }
         var snapshot = new Dictionary<string, object?>
         {
-            ["created"] = DateTimeOffset.Now.ToString("o"),
+            ["created"] = created,
             ["protected"] = true,
             ["tweaks"] = new Dictionary<string, object?>(),
         };
         var tweaks = (Dictionary<string, object?>)snapshot["tweaks"]!;
+        if (existingTweaks != null)
+        {
+            foreach (var (id, value) in existingTweaks)
+            {
+                tweaks[id] = JsonSerializer.Deserialize<Dictionary<string, object?>>(value.GetRawText());
+            }
+        }
+        var added = 0;
         foreach (var id in tweakIds)
         {
-            if (!_tweaks.TryGetValue(id, out var tweak))
+            if (tweaks.ContainsKey(id) || !_tweaks.TryGetValue(id, out var tweak))
             {
                 continue;
             }
@@ -85,10 +103,18 @@ public sealed class Engine
                 ["stdout"] = result.Stdout,
                 ["check"] = tweak.Check,
             };
+            added++;
+        }
+        if (added == 0 && File.Exists(path))
+        {
+            return;
         }
         WriteAtomic(path, JsonSerializer.Serialize(snapshot, new JsonSerializerOptions { WriteIndented = true }));
         Log(new CommandResult { Op = "baseline", ExitCode = 0, Stdout = path });
-        TryCreateRestorePoint();
+        if (existingTweaks == null)
+        {
+            TryCreateRestorePoint();
+        }
     }
 
     public CommandResult Apply(string tweakId, string op, bool dryRun = false)
@@ -207,9 +233,39 @@ public sealed class Engine
         }
         if (tweak.Id is "win_power_usb_selective_suspend_off" or "win_power_pci_aspm_off")
         {
-            return tweak.Apply.Replace(" 0 &&", " 1 &&");
+            var ac = ParsePowerIndex(stdout, "Current AC Power Setting Index", fallback: 1);
+            var dc = ParsePowerIndex(stdout, "Current DC Power Setting Index", fallback: 1);
+            return tweak.Apply
+                .Replace(" 0 && powercfg /setdcvalueindex", $" {ac} && powercfg /setdcvalueindex", StringComparison.Ordinal)
+                .Replace(" 0 && powercfg /setactive", $" {dc} && powercfg /setactive", StringComparison.Ordinal);
         }
-        return tweak.Undo == "supertweaker-baseline-restore" ? tweak.Check : tweak.Undo;
+        if (tweak.Undo == "supertweaker-baseline-restore")
+        {
+            throw new InvalidOperationException("baseline restore is not implemented for this tweak");
+        }
+        return tweak.Undo;
+    }
+
+    private static int ParsePowerIndex(string stdout, string label, int fallback)
+    {
+        foreach (var line in stdout.Split('\n'))
+        {
+            if (!line.Contains(label, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            var token = line.Split(':', 2).Last().Trim();
+            if (token.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(token[2..], System.Globalization.NumberStyles.HexNumber, null, out var hex))
+            {
+                return hex;
+            }
+            if (int.TryParse(token, out var value))
+            {
+                return value;
+            }
+        }
+        return fallback;
     }
 
     private static int ParseFsutil(string stdout, int fallback)
