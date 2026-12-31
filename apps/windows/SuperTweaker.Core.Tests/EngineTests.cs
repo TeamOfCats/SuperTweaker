@@ -48,7 +48,7 @@ public class EngineTests
     {
         var engine = Create(out _);
         var command = OperatingSystem.IsWindows()
-            ? "powershell -NoProfile -Command \"[Console]::Out.Write(('o'*70000)); [Console]::Error.Write(('e'*70000))\""
+            ? "powershell -NoProfile -Command \"$o='o'*70000; $e='e'*70000; [Console]::Out.Write($o); [Console]::Error.Write($e)\""
             : "python3 -c \"import sys; sys.stdout.write('o'*70000); sys.stderr.write('e'*70000)\"";
         var result = engine.RunShell(command);
         Assert.Equal(0, result.ExitCode);
