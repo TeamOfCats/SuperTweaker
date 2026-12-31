@@ -1,4 +1,4 @@
-# SuperTweaker v3.0
+# SuperTweaker v3.1
 
 Native desktop suite for Windows, macOS, and Linux. No localhost server, no browser UI, no WebView.
 
@@ -6,7 +6,7 @@ The tweak catalog is data: `catalog/windows.json`, `catalog/macos.json`, `catalo
 
 ## Credits
 
-SuperTweaker v3.0 uses ideas and work from **Mark Adderly** ([MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) with the author's personal permission. See `CREDITS.md` and `THIRD_PARTY_LICENSES.md`.
+SuperTweaker v3.1 uses ideas and work from **Mark Adderly** ([MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) with the author's personal permission. See `CREDITS.md` and `THIRD_PARTY_LICENSES.md`.
 
 ## Run
 
@@ -14,6 +14,8 @@ SuperTweaker v3.0 uses ideas and work from **Mark Adderly** ([MarkAdderly/MakuTw
 
 ```bash
 ./apps/linux/run.sh
+./apps/linux/run.sh list --query inotify
+./apps/linux/run.sh export --preset gaming --out ./gaming.sh
 ```
 
 The GUI refuses to start as root. System tweaks go through `pkexec` and `apps/linux/helper.py`, which accepts only catalog tweak ids.
@@ -22,6 +24,9 @@ The GUI refuses to start as root. System tweaks go through `pkexec` and `apps/li
 
 ```powershell
 dotnet publish apps/windows/SuperTweaker/SuperTweaker.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+.\SuperTweaker.exe
+.\SuperTweaker.exe list --query nagle
+.\SuperTweaker.exe export --preset gaming --shell ps1 --out .\gaming.ps1
 ```
 
 The app starts as the current user (`asInvoker`). HKLM, services, and `powercfg` run in an elevated helper (`--helper <id> <apply|restore>`).
@@ -32,22 +37,42 @@ The app starts as the current user (`asInvoker`). HKLM, services, and `powercfg`
 cd apps/macos
 swift build -c release
 .build/release/SuperTweaker
+.build/release/SuperTweaker list --query finder
 ```
 
 The GUI never runs as root. Privileged commands use `osascript` with administrator privileges. Persistent file limits use a LaunchDaemon and `kern.maxfiles`, not `/etc/launchd.conf`.
 
-## Catalog
+If a downloaded `.app` is reported as damaged, read `README_IF_NOT_STARTED.txt`.
 
-Regenerate from the v2 catalogs plus v3 extras:
+## CLI
 
-```bash
-python3 tools/generate_v3.py
-python3 tools/postprocess_catalogs.py
-python3 tests/validate_catalogs.py
-python3 tests/test_engine.py
+All three apps accept the same verbs:
+
+```text
+list [--query Q] [--category C]
+show <id>
+apply|revert|status [--dry-run] <id>...
+preset list|apply|revert <name>
+export [--preset name] [--out file] [--shell bash|zsh|ps1|bat] [id...]
+version
 ```
 
-Each OS catalog has at least 305 unique tweaks. Presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`.
+## Catalog
+
+v3.1 extras are merged on top of the v3.0 catalogs:
+
+```bash
+python3 tools/merge_v31.py
+python3 tests/validate_catalogs.py
+python3 tests/test_engine.py
+python3 tests/test_cli.py
+```
+
+Each OS catalog has at least 305 unique tweaks. v3.1 ships 377 Windows / 359 Linux / 358 macOS. Presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`.
+
+## Appearance
+
+The default look is native on each OS. Settings can switch to Workshop, Terminal, or High contrast.
 
 ## Safety
 
@@ -65,8 +90,10 @@ The v2 localhost UI lives in `archive/v2/`. CLI scripts remain in `windows/`, `l
 
 ---
 
-# SuperTweaker v3.0 (RU)
+# SuperTweaker v3.1 (RU)
 
 Нативные приложения: Windows WPF, macOS SwiftUI, Linux GTK4/Libadwaita. Каталог — JSON. Подборки: видеомонтаж, гейминг, стриминг, студийный звук, разработка, приватность, автономность.
+
+В 3.1: новый интерфейс, иконка, CLI и экспорт скриптов, дополнительные темы, 50 новых твиков. Если macOS пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt`.
 
 Благодарность: **Марк Аддерли (Mark Adderly)**, автор [MakuTweaker](https://github.com/MarkAdderly/MakuTweaker). Идеи использованы с личного разрешения автора.

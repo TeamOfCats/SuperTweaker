@@ -1,0 +1,24 @@
+/* High contrast: black field, white type, yellow focus. */
+window, .background {
+  background-color: #000000;
+  color: #ffffff;
+}
+headerbar, .toolbar {
+  background-color: #000000;
+  color: #ffffff;
+  border-bottom: 2px solid #ffff00;
+}
+.navigation-sidebar {
+  background-color: #000000;
+}
+.navigation-sidebar row:selected {
+  background-color: #ffff00;
+  color: #000000;
+}
+button, entry {
+  border: 1px solid #ffffff;
+}
+button.suggested-action, switch:checked {
+  background-color: #ffff00;
+  color: #000000;
+}

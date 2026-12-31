@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "apps" / "linux" / "supertweaker.py"
+
+
+class CliTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        os.environ["SUPERTWEAKER_HOME"] = str(Path(self.tmp.name) / "data")
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def run_cli(self, *args: str) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["SUPERTWEAKER_HOME"] = os.environ["SUPERTWEAKER_HOME"]
+        return subprocess.run(
+            [sys.executable, str(CLI), *args],
+            text=True,
+            capture_output=True,
+            env=env,
+            cwd=str(ROOT),
+        )
+
+    def test_version(self) -> None:
+        proc = self.run_cli("version")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("3.1.0", proc.stdout)
+
+    def test_list_and_show(self) -> None:
+        proc = self.run_cli("--lang", "en", "list", "--query", "inotify")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("linux_sysctl_inotify", proc.stdout)
+        show = self.run_cli("show", "linux_modprobe_blacklist_pcspkr")
+        self.assertEqual(show.returncode, 0, show.stderr)
+        self.assertIn("pcspkr", show.stdout)
+
+    def test_preset_list_and_dry_run(self) -> None:
+        proc = self.run_cli("preset", "list")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn("gaming", proc.stdout)
+        dry = self.run_cli("apply", "--dry-run", "linux_modprobe_blacklist_pcspkr")
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("pcspkr", dry.stdout)
+
+    def test_export_script(self) -> None:
+        dest = Path(self.tmp.name) / "out.sh"
+        proc = self.run_cli("export", "--preset", "dev", "--out", str(dest), "--shell", "bash")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        text = dest.read_text(encoding="utf-8")
+        self.assertIn("#!/usr/bin/env bash", text)
+        self.assertIn("apply|revert", text)
+        self.assertTrue(dest.stat().st_mode & 0o111)
+
+
+if __name__ == "__main__":
+    unittest.main()

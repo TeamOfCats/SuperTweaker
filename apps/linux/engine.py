@@ -2,6 +2,7 @@
 """SuperTweaker v3 Linux engine: catalog, baseline, hosts markers, structured log."""
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import shutil
@@ -12,8 +13,42 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG_DIR = ROOT / "catalog"
-DATA_DIR = Path(os.environ.get("SUPERTWEAKER_HOME", Path.home() / ".local/share/supertweaker"))
+
+
+def privileged() -> bool:
+    return os.geteuid() == 0
+
+
+def find_catalog_dir() -> Path:
+    here = Path(__file__).resolve().parent
+    installed = [
+        ROOT / "catalog",
+        here / "catalog",
+        here.parent / "catalog",
+    ]
+    candidates = list(installed)
+    if not privileged():
+        override = os.environ.get("SUPERTWEAKER_CATALOG")
+        if override:
+            candidates.insert(0, Path(override))
+        candidates.append(Path.cwd() / "catalog")
+    for path in candidates:
+        if (path / "linux.json").is_file() and (path / "presets.json").is_file():
+            return path
+    return ROOT / "catalog"
+
+
+def default_data_dir() -> Path:
+    if privileged():
+        return Path("/var/lib/supertweaker")
+    override = os.environ.get("SUPERTWEAKER_HOME")
+    if override:
+        return Path(override)
+    return Path.home() / ".local/share/supertweaker"
+
+
+CATALOG_DIR = find_catalog_dir()
+DATA_DIR = default_data_dir()
 HOSTS_START = "# >>> SuperTweaker v3 START"
 HOSTS_END = "# <<< SuperTweaker v3 END"
 HOSTS_BLOCK = [
@@ -96,7 +131,12 @@ def load_baseline() -> dict[str, Any] | None:
     path = baseline_path()
     if not path.exists():
         return None
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        corrupt = path.with_name(path.name + f".corrupt-{datetime.now().strftime('%Y%m%d%H%M%S')}")
+        shutil.copy2(path, corrupt)
+        raise EngineError(f"baseline.json is corrupt; copy saved to {corrupt}") from exc
 
 
 def write_json_atomic(path: Path, payload: Any) -> None:
@@ -116,17 +156,26 @@ def write_json_atomic(path: Path, payload: Any) -> None:
 
 
 def capture_baseline(tweak_ids: list[str], os_name: str = "linux") -> dict[str, Any]:
-    existing = load_baseline()
-    if existing:
-        return existing
+    ensure_data()
+    lock_path = DATA_DIR / "baseline.lock"
+    with open(lock_path, "a+", encoding="utf-8") as lock_handle:
+        fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+        return _capture_baseline_locked(tweak_ids, os_name)
+
+
+def _capture_baseline_locked(tweak_ids: list[str], os_name: str) -> dict[str, Any]:
     catalog = by_id(os_name)
-    snapshot: dict[str, Any] = {
+    snapshot = load_baseline() or {
         "created": utc_now(),
         "os": os_name,
         "protected": True,
         "tweaks": {},
     }
+    snapshot.setdefault("tweaks", {})
+    added = 0
     for tweak_id in tweak_ids:
+        if tweak_id in snapshot["tweaks"]:
+            continue
         tweak = catalog.get(tweak_id)
         if not tweak:
             continue
@@ -134,15 +183,24 @@ def capture_baseline(tweak_ids: list[str], os_name: str = "linux") -> dict[str, 
         snapshot["tweaks"][tweak_id] = {
             "check": result.get("stdout", ""),
             "exitCode": result.get("exitCode"),
+            "existed": result.get("exitCode") == 0,
         }
-    write_json_atomic(baseline_path(), snapshot)
-    log_event({"op": "baseline", "tweakCount": len(snapshot["tweaks"]), "exitCode": 0})
+        added += 1
+    if added or not baseline_path().exists():
+        write_json_atomic(baseline_path(), snapshot)
+        log_event({"op": "baseline", "tweakCount": len(snapshot["tweaks"]), "exitCode": 0})
     return snapshot
 
 
 def hosts_path() -> Path:
+    if privileged():
+        return Path("/etc/hosts")
     override = os.environ.get("SUPERTWEAKER_HOSTS")
     return Path(override) if override else Path("/etc/hosts")
+
+
+def stat_mode(mode: int) -> int:
+    return mode & 0o777
 
 
 def read_hosts(path: Path) -> tuple[str, str]:
@@ -169,6 +227,12 @@ def write_hosts_atomic(path: Path, lines: list[str], newline: str) -> None:
     if path.exists():
         shutil.copy2(path, backup, follow_symlinks=True)
     target = path.resolve() if path.is_symlink() else path
+    mode = 0o644
+    uid = gid = None
+    if target.exists():
+        st = target.stat()
+        mode = stat_mode(st.st_mode)
+        uid, gid = st.st_uid, st.st_gid
     fd, tmp_name = tempfile.mkstemp(prefix="hosts.", dir=str(target.parent))
     try:
         data = newline.join(lines)
@@ -178,6 +242,9 @@ def write_hosts_atomic(path: Path, lines: list[str], newline: str) -> None:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
+        os.chmod(tmp_name, mode)
+        if uid is not None and privileged():
+            os.chown(tmp_name, uid, gid)
         os.replace(tmp_name, target)
     except Exception:
         if os.path.exists(tmp_name):
@@ -221,8 +288,86 @@ def resolve_command(tweak: dict[str, Any], op: str, baseline: dict[str, Any] | N
         stdout = (saved.get("check") or "").strip()
         if not stdout:
             raise EngineError("baseline missing for restore")
-        return tweak.get("undo") if tweak.get("undo") not in {"", "supertweaker-baseline-restore"} else "true"
+        if tweak.get("id") == "linux_io_scheduler_none_all_nvme":
+            scheduler = parse_nvme_scheduler(stdout)
+            return (
+                "rm -f /etc/udev/rules.d/99-supertweaker-nvme-scheduler.rules; "
+                "for d in /sys/block/nvme0n1/queue/scheduler /sys/block/nvme1n1/queue/scheduler /sys/block/nvme2n1/queue/scheduler /sys/block/nvme3n1/queue/scheduler; do "
+                f'if [ -e "$d" ]; then echo {scheduler} > "$d"; fi; done'
+            )
+        if tweak.get("id") == "linux_sysctl_vm_dirty_background_bytes":
+            lines = [line.strip() for line in stdout.splitlines() if line.strip()]
+            if len(lines) < 2 or not lines[0].isdigit() or not lines[1].isdigit():
+                raise EngineError("baseline dirty page values missing")
+            return (
+                "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && "
+                f"sysctl -w vm.dirty_background_bytes={lines[0]} && "
+                f"sysctl -w vm.dirty_background_ratio={lines[1]}"
+            )
+        if tweak.get("id") == "linux_sysctl_kernel_sysrq_safe":
+            value = stdout.splitlines()[-1].strip()
+            if not value.isdigit():
+                raise EngineError("baseline sysrq missing")
+            return (
+                "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && "
+                f"sysctl -w kernel.sysrq={value}"
+            )
+        if tweak.get("id") == "linux_thp_shmem_advise":
+            mode = "never"
+            for token in stdout.replace("[", " [").replace("]", "] ").split():
+                if token.startswith("[") and token.endswith("]"):
+                    mode = token[1:-1]
+                    break
+            return (
+                "rm -f /etc/tmpfiles.d/99-supertweaker-thp-shmem.conf /etc/tmpfiles.d/supertweaker-thp-shmem.conf && "
+                f"echo {mode} > /sys/kernel/mm/transparent_hugepage/shmem_enabled"
+            )
+        if tweak.get("undo") not in {"", "supertweaker-baseline-restore"}:
+            return tweak["undo"]
+        raise EngineError("baseline restore is not implemented for this tweak")
+    if op == "restore":
+        saved = ((baseline or {}).get("tweaks") or {}).get(tweak.get("id") or "", {})
+        if saved and saved.get("existed") is False:
+            deleted = delete_if_absent(tweak)
+            if deleted:
+                return deleted
+        restored = restore_saved_value(tweak, saved)
+        if restored:
+            return restored
     return command
+
+
+def delete_if_absent(tweak: dict[str, Any]) -> str | None:
+    apply = tweak.get("apply") or ""
+    if "gsettings set " in apply:
+        parts = apply.split()
+        if len(parts) >= 4 and parts[0] == "gsettings" and parts[1] == "set":
+            return f"gsettings reset {parts[2]} {parts[3]}"
+    if apply.startswith("sysctl ") or "sysctl -w " in apply:
+        return None
+    return None
+
+
+def restore_saved_value(tweak: dict[str, Any], saved: dict[str, Any]) -> str | None:
+    stdout = (saved.get("check") or "").strip()
+    if not stdout or saved.get("existed") is False:
+        return None
+    apply = tweak.get("apply") or ""
+    if "gsettings set " in apply:
+        parts = apply.split()
+        if len(parts) >= 4:
+            value = stdout.splitlines()[-1].strip()
+            return f"gsettings set {parts[2]} {parts[3]} {value}"
+    return None
+
+
+def parse_nvme_scheduler(stdout: str) -> str:
+    for token in stdout.replace("[", " [").replace("]", "] ").split():
+        if token.startswith("[") and token.endswith("]"):
+            name = token[1:-1]
+            if name.replace("-", "").replace("_", "").isalnum():
+                return name
+    raise EngineError("could not parse NVMe scheduler from baseline")
 
 
 def apply_tweak(tweak_id: str, op: str, os_name: str = "linux", dry_run: bool = False) -> dict[str, Any]:
@@ -232,7 +377,11 @@ def apply_tweak(tweak_id: str, op: str, os_name: str = "linux", dry_run: bool = 
         result = {"tweakId": tweak_id, "op": op, "exitCode": 2, "stderr": "unknown tweak id", "stdout": ""}
         log_event(result)
         return result
-    if op != "status":
+    if op in {"apply", "restore"} and tweak.get("reversible") is False and op == "restore":
+        result = {"tweakId": tweak_id, "op": op, "exitCode": 4, "stderr": "tweak is not reversible", "stdout": ""}
+        log_event(result)
+        return result
+    if op == "apply" and not dry_run:
         capture_baseline([tweak_id], os_name)
     baseline = load_baseline()
     try:
@@ -252,12 +401,15 @@ def apply_tweak(tweak_id: str, op: str, os_name: str = "linux", dry_run: bool = 
         result = {"tweakId": tweak_id, "op": op, "exitCode": 0, "stdout": command, "stderr": "", "dryRun": True}
         log_event(result)
         return result
-    if command == "__hosts_apply__":
-        result = hosts_apply()
-    elif command == "__hosts_undo__":
-        result = hosts_undo()
-    else:
-        result = run_command(command)
+    try:
+        if command == "__hosts_apply__":
+            result = hosts_apply()
+        elif command == "__hosts_undo__":
+            result = hosts_undo()
+        else:
+            result = run_command(command)
+    except (EngineError, OSError) as exc:
+        result = {"exitCode": 1, "stdout": "", "stderr": str(exc), "exceptionType": type(exc).__name__}
     payload = {"tweakId": tweak_id, "op": op, **result}
     if op == "apply" and result.get("exitCode") == 0 and tweak.get("check_applied"):
         verify = run_command(tweak.get("check") or "true")

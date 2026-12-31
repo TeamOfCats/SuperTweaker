@@ -3,14 +3,37 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mica="clr-namespace:MicaWPF.Controls;assembly=MicaWPF"
         Title="SuperTweaker"
-        Height="720" Width="1100"
-        MinHeight="600" MinWidth="900"
-        SystemBackdropType="Mica">
-  <DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="8" BorderBrush="{DynamicResource CardStrokeColorDefault}" BorderThickness="0,1,0,0">
+        Height="760" Width="1180"
+        MinHeight="620" MinWidth="920"
+        SystemBackdropType="Mica"
+        Icon="supertweaker.ico"
+        PreviewKeyDown="Window_PreviewKeyDown">
+  <mica:MicaWindow.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Themes/Native.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <Style x:Key="NavItem" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Margin" Value="6,1"/>
+        <Setter Property="FontFamily" Value="{DynamicResource StFont}"/>
+      </Style>
+    </ResourceDictionary>
+  </mica:MicaWindow.Resources>
+  <DockPanel Background="{DynamicResource StPanel}">
+    <Border DockPanel.Dock="Top" Padding="16,10" BorderBrush="{DynamicResource StLine}" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal">
+        <Image Source="supertweaker.ico" Width="28" Height="28" Margin="0,0,10,0"/>
+        <StackPanel>
+          <TextBlock Text="SuperTweaker" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StInk}" FontFamily="{DynamicResource StFont}"/>
+          <TextBlock x:Name="SubtitleText" Text="3.1.0" FontSize="11" Foreground="{DynamicResource StMuted}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <Border DockPanel.Dock="Bottom" Padding="12,6" BorderBrush="{DynamicResource StLine}" BorderThickness="0,1,0,0">
       <DockPanel>
         <Button x:Name="RestartExplorerButton" DockPanel.Dock="Right" Content="Перезапустить Проводник" Margin="8,0,0,0" Click="RestartExplorer_Click"/>
-        <TextBox x:Name="SearchBox" Width="360" HorizontalAlignment="Left" TextChanged="SearchBox_TextChanged"/>
+        <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" AutomationProperties.Name="Поиск"/>
       </DockPanel>
     </Border>
     <Grid>
@@ -18,9 +41,9 @@
         <ColumnDefinition Width="240"/>
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
-      <ListBox x:Name="NavList" Grid.Column="0" SelectionChanged="NavList_SelectionChanged" Padding="8"/>
-      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-        <StackPanel x:Name="ContentPanel" Margin="12"/>
+      <ListBox x:Name="NavList" Grid.Column="0" SelectionChanged="NavList_SelectionChanged" Padding="4" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}" Background="Transparent"/>
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="8">
+        <StackPanel x:Name="ContentPanel" Margin="8"/>
       </ScrollViewer>
     </Grid>
   </DockPanel>

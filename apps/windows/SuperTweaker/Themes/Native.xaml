@@ -1,0 +1,8 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <SolidColorBrush x:Key="StInk" Color="#1B1B1B"/>
+  <SolidColorBrush x:Key="StMuted" Color="#5C5C5C"/>
+  <SolidColorBrush x:Key="StLine" Color="#D0D0D0"/>
+  <SolidColorBrush x:Key="StPanel" Color="#00FFFFFF"/>
+  <FontFamily x:Key="StFont">Segoe UI</FontFamily>
+</ResourceDictionary>

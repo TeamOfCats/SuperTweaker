@@ -11,19 +11,33 @@ from engine import apply_tweak, by_id  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4:
-        print(json.dumps({"exitCode": 2, "stderr": "usage: helper.py <tweak-id> <apply|restore|status>"}))
+    if len(argv) < 4:
+        print(json.dumps({"exitCode": 2, "stderr": "usage: helper.py <apply|restore|status> <tweak-id>...", "results": []}))
         return 2
-    tweak_id, op = argv[1], argv[2]
-    if op not in {"apply", "restore", "status"}:
-        print(json.dumps({"exitCode": 2, "stderr": "invalid op"}))
+    # Legacy form: helper.py <tweak-id> <op> linux
+    if argv[2] in {"apply", "restore", "status"} and argv[1] not in {"apply", "restore", "status"}:
+        op = argv[2]
+        ids = [argv[1]]
+    else:
+        op = argv[1]
+        ids = [item for item in argv[2:] if item != "linux"]
+    if op not in {"apply", "restore", "status"} or not ids:
+        print(json.dumps({"exitCode": 2, "stderr": "invalid op", "results": []}))
         return 2
-    if tweak_id not in by_id("linux"):
-        print(json.dumps({"exitCode": 2, "stderr": "tweak id not in allowlist"}))
-        return 2
-    result = apply_tweak(tweak_id, op, "linux")
-    print(json.dumps(result, ensure_ascii=False))
-    return 0 if result.get("exitCode") == 0 else 1
+    catalog = by_id("linux")
+    results = []
+    failed = 0
+    for tweak_id in ids:
+        if tweak_id not in catalog:
+            results.append({"tweakId": tweak_id, "exitCode": 2, "stderr": "tweak id not in allowlist"})
+            failed += 1
+            continue
+        result = apply_tweak(tweak_id, op, "linux")
+        results.append(result)
+        if result.get("exitCode") != 0:
+            failed += 1
+    print(json.dumps({"exitCode": 0 if failed == 0 else 1, "results": results}, ensure_ascii=False))
+    return 0 if failed == 0 else 1
 
 
 if __name__ == "__main__":

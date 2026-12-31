@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=SuperTweaker
+Name[ru]=SuperTweaker
+Comment=Native system tweaker for Linux
+Comment[ru]=Нативный системный твикер для Linux
+Exec=supertweaker
+Icon=supertweaker
+Terminal=false
+Categories=Settings;System;
+Keywords=tweak;tune;privacy;gaming;
+StartupNotify=true

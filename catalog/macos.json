@@ -4749,7 +4749,7 @@
     },
     "risk": "safe",
     "reversible": true,
-    "requires_restart": "none",
+    "requires_restart": "reboot",
     "requires_admin": true,
     "check": "nvram StartupMute",
     "apply": "nvram StartupMute=%01",
@@ -4828,7 +4828,7 @@
       "ru": "Удаляет старые журналы приложений текущего пользователя из ~/Library/Logs.",
       "en": "Removes accumulated user application log files from ~/Library/Logs."
     },
-    "risk": "safe",
+    "risk": "advanced",
     "reversible": false,
     "requires_restart": "none",
     "requires_admin": false,
@@ -5750,7 +5750,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dock show-process-indicators",
     "apply": "defaults write com.apple.dock show-process-indicators -bool true && killall Dock",
-    "undo": "defaults write com.apple.dock show-process-indicators -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "dock",
       "defaults",
@@ -5764,7 +5764,7 @@
       "ru": "Индикаторы запущенных приложений в Dock",
       "en": "Show running indicators in Dock"
     },
-    "restore": "defaults write com.apple.dock show-process-indicators -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dock show-process-indicators",
     "status_expected": "true",
     "control_type": "toggle",
@@ -6626,7 +6626,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.screencapture type",
     "apply": "defaults write com.apple.screencapture type -string png",
-    "undo": "defaults write com.apple.screencapture type -string png",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "screenshots",
       "defaults",
@@ -6640,7 +6640,7 @@
       "ru": "Формат скриншотов PNG",
       "en": "Screenshot format PNG"
     },
-    "restore": "defaults write com.apple.screencapture type -string png",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.screencapture type",
     "status_expected": "png",
     "control_type": "toggle",
@@ -6740,7 +6740,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.screencapture location",
     "apply": "defaults write com.apple.screencapture location -string ~/Desktop",
-    "undo": "defaults write com.apple.screencapture location -string ~/Desktop",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "screenshots",
       "defaults",
@@ -6754,7 +6754,7 @@
       "ru": "Сохранять скриншоты на Рабочий стол",
       "en": "Save screenshots to Desktop"
     },
-    "restore": "defaults write com.apple.screencapture location -string ~/Desktop",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.screencapture location",
     "status_expected": "~/Desktop",
     "control_type": "toggle",
@@ -7006,7 +7006,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.ActivityMonitor SortColumn",
     "apply": "defaults write com.apple.ActivityMonitor SortColumn -string CPUUsage",
-    "undo": "defaults write com.apple.ActivityMonitor SortColumn -string CPUUsage",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "apps",
       "defaults",
@@ -7020,7 +7020,7 @@
       "ru": "Activity Monitor: сортировка по CPU",
       "en": "Activity Monitor: sort by CPU"
     },
-    "restore": "defaults write com.apple.ActivityMonitor SortColumn -string CPUUsage",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.ActivityMonitor SortColumn",
     "status_expected": "CPUUsage",
     "control_type": "toggle",
@@ -7081,8 +7081,8 @@
     "requires_restart": "none",
     "requires_admin": false,
     "check": "defaults read com.apple.Terminal StringEncodings",
-    "apply": "defaults write com.apple.Terminal StringEncodings -int 4",
-    "undo": "defaults write com.apple.Terminal StringEncodings -int 4",
+    "apply": "defaults write com.apple.Terminal StringEncodings -array 4",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "developer",
       "defaults",
@@ -7096,7 +7096,7 @@
       "ru": "Terminal: UTF-8",
       "en": "Terminal: UTF-8"
     },
-    "restore": "defaults write com.apple.Terminal StringEncodings -int 4",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.Terminal StringEncodings",
     "status_expected": "4",
     "control_type": "toggle",
@@ -7538,7 +7538,7 @@
     "requires_admin": false,
     "check": "defaults read NSGlobalDomain MetalForceHudEnabled",
     "apply": "defaults write NSGlobalDomain MetalForceHudEnabled -bool false",
-    "undo": "defaults write NSGlobalDomain MetalForceHudEnabled -bool false",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "gpu",
       "defaults",
@@ -7552,7 +7552,7 @@
       "ru": "Скрыть Metal HUD",
       "en": "Hide Metal HUD"
     },
-    "restore": "defaults write NSGlobalDomain MetalForceHudEnabled -bool false",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read NSGlobalDomain MetalForceHudEnabled",
     "status_expected": "false",
     "control_type": "toggle",
@@ -9234,7 +9234,7 @@
     "risk": "advanced",
     "reversible": true,
     "requires_restart": "none",
-    "requires_admin": false,
+    "requires_admin": true,
     "check": "networksetup -getairportpower Wi-Fi",
     "apply": "networksetup -setairportpower Wi-Fi off",
     "undo": "networksetup -setairportpower Wi-Fi on",
@@ -9857,7 +9857,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dock showAppExposeGestureEnabled",
     "apply": "defaults write com.apple.dock showAppExposeGestureEnabled -bool true && killall Dock",
-    "undo": "defaults write com.apple.dock showAppExposeGestureEnabled -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "dock",
       "defaults",
@@ -9871,7 +9871,7 @@
       "ru": "Жест App Exposé на трекпаде",
       "en": "Trackpad App Exposé gesture"
     },
-    "restore": "defaults write com.apple.dock showAppExposeGestureEnabled -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dock showAppExposeGestureEnabled",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10579,7 +10579,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.spaces spans-displays",
     "apply": "defaults write com.apple.spaces spans-displays -bool false && killall Dock",
-    "undo": "defaults write com.apple.spaces spans-displays -bool false && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "ui",
       "defaults",
@@ -10593,7 +10593,7 @@
       "ru": "Отдельные Spaces для каждого дисплея",
       "en": "Separate Spaces for each display"
     },
-    "restore": "defaults write com.apple.spaces spans-displays -bool false && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.spaces spans-displays",
     "status_expected": "false",
     "control_type": "toggle",
@@ -10655,7 +10655,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dock showMissionControlGestureEnabled",
     "apply": "defaults write com.apple.dock showMissionControlGestureEnabled -bool true && killall Dock",
-    "undo": "defaults write com.apple.dock showMissionControlGestureEnabled -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "dock",
       "defaults",
@@ -10669,7 +10669,7 @@
       "ru": "Жест Mission Control",
       "en": "Mission Control gesture"
     },
-    "restore": "defaults write com.apple.dock showMissionControlGestureEnabled -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dock showMissionControlGestureEnabled",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10693,7 +10693,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dock showLaunchpadGestureEnabled",
     "apply": "defaults write com.apple.dock showLaunchpadGestureEnabled -bool true && killall Dock",
-    "undo": "defaults write com.apple.dock showLaunchpadGestureEnabled -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "dock",
       "defaults",
@@ -10707,7 +10707,7 @@
       "ru": "Жест Launchpad",
       "en": "Launchpad gesture"
     },
-    "restore": "defaults write com.apple.dock showLaunchpadGestureEnabled -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dock showLaunchpadGestureEnabled",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10731,7 +10731,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dock showDesktopGestureEnabled",
     "apply": "defaults write com.apple.dock showDesktopGestureEnabled -bool true && killall Dock",
-    "undo": "defaults write com.apple.dock showDesktopGestureEnabled -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "dock",
       "defaults",
@@ -10745,7 +10745,7 @@
       "ru": "Жест показать рабочий стол",
       "en": "Show Desktop gesture"
     },
-    "restore": "defaults write com.apple.dock showDesktopGestureEnabled -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dock showDesktopGestureEnabled",
     "status_expected": "true",
     "control_type": "toggle",
@@ -11149,7 +11149,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.Safari AutoOpenReaderForURLs",
     "apply": "defaults write com.apple.Safari AutoOpenReaderForURLs -bool false",
-    "undo": "defaults write com.apple.Safari AutoOpenReaderForURLs -bool false",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "safari",
       "defaults",
@@ -11163,7 +11163,7 @@
       "ru": "Не открывать Reader автоматически",
       "en": "Do not auto-open Reader"
     },
-    "restore": "defaults write com.apple.Safari AutoOpenReaderForURLs -bool false",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.Safari AutoOpenReaderForURLs",
     "status_expected": "false",
     "control_type": "toggle",
@@ -11301,7 +11301,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.Photos IPXDefaultViewerMagnification",
     "apply": "defaults write com.apple.Photos IPXDefaultViewerMagnification -float 1.0",
-    "undo": "defaults write com.apple.Photos IPXDefaultViewerMagnification -float 1.0",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "apps",
       "defaults",
@@ -11315,7 +11315,7 @@
       "ru": "Photos: масштаб просмотра 100%",
       "en": "Photos: viewer magnification 100%"
     },
-    "restore": "defaults write com.apple.Photos IPXDefaultViewerMagnification -float 1.0",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.Photos IPXDefaultViewerMagnification",
     "status_expected": "1.0",
     "control_type": "toggle",
@@ -11377,7 +11377,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.FaceTime FaceTimeAudioNotifyOnRing",
     "apply": "defaults write com.apple.FaceTime FaceTimeAudioNotifyOnRing -bool true",
-    "undo": "defaults write com.apple.FaceTime FaceTimeAudioNotifyOnRing -bool true",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "apps",
       "defaults",
@@ -11391,7 +11391,7 @@
       "ru": "FaceTime: уведомлять о входящем аудио",
       "en": "FaceTime: notify on incoming audio"
     },
-    "restore": "defaults write com.apple.FaceTime FaceTimeAudioNotifyOnRing -bool true",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.FaceTime FaceTimeAudioNotifyOnRing",
     "status_expected": "true",
     "control_type": "toggle",
@@ -11453,7 +11453,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.dt.Xcode IDEIndexDisable",
     "apply": "defaults write com.apple.dt.Xcode IDEIndexDisable -bool false",
-    "undo": "defaults write com.apple.dt.Xcode IDEIndexDisable -bool false",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "developer",
       "defaults",
@@ -11467,7 +11467,7 @@
       "ru": "Xcode: индексация включена",
       "en": "Xcode: indexing enabled"
     },
-    "restore": "defaults write com.apple.dt.Xcode IDEIndexDisable -bool false",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.dt.Xcode IDEIndexDisable",
     "status_expected": "false",
     "control_type": "toggle",
@@ -11681,7 +11681,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.WindowManager StandardHideWidgets",
     "apply": "defaults write com.apple.WindowManager StandardHideWidgets -bool false && killall Dock",
-    "undo": "defaults write com.apple.WindowManager StandardHideWidgets -bool false && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "ui",
       "defaults",
@@ -11695,7 +11695,7 @@
       "ru": "Не скрывать виджеты на рабочем столе",
       "en": "Do not hide desktop widgets"
     },
-    "restore": "defaults write com.apple.WindowManager StandardHideWidgets -bool false && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.WindowManager StandardHideWidgets",
     "status_expected": "false",
     "control_type": "toggle",
@@ -11909,7 +11909,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.loginwindow AdminHostInfo",
     "apply": "defaults write com.apple.loginwindow AdminHostInfo -string HostName",
-    "undo": "defaults write com.apple.loginwindow AdminHostInfo -string HostName",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "privacy",
       "defaults",
@@ -11923,7 +11923,7 @@
       "ru": "Показывать имя хоста на экране входа",
       "en": "Show host name on the login screen"
     },
-    "restore": "defaults write com.apple.loginwindow AdminHostInfo -string HostName",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.loginwindow AdminHostInfo",
     "status_expected": "HostName",
     "control_type": "toggle",
@@ -12061,7 +12061,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
     "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
-    "undo": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "ui",
       "defaults",
@@ -12075,7 +12075,7 @@
       "ru": "Иконка громкости в строке меню",
       "en": "Volume icon in the menu bar"
     },
-    "restore": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
     "status_expected": "true",
     "control_type": "toggle",
@@ -12137,7 +12137,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.airplay showInMenuBarIfPresent",
     "apply": "defaults write com.apple.airplay showInMenuBarIfPresent -bool true",
-    "undo": "defaults write com.apple.airplay showInMenuBarIfPresent -bool true",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "ui",
       "defaults",
@@ -12151,7 +12151,7 @@
       "ru": "Иконка AirPlay в строке меню",
       "en": "AirPlay icon in the menu bar"
     },
-    "restore": "defaults write com.apple.airplay showInMenuBarIfPresent -bool true",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.airplay showInMenuBarIfPresent",
     "status_expected": "true",
     "control_type": "toggle",
@@ -12669,7 +12669,7 @@
     "requires_admin": false,
     "check": "defaults read NSGlobalDomain AppleSpacesSwitchOnActivate",
     "apply": "defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool true && killall Dock",
-    "undo": "defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool true && killall Dock",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "ui",
       "defaults",
@@ -12683,7 +12683,7 @@
       "ru": "Переключаться на Space приложения при активации",
       "en": "Switch to an app Space when activating it"
     },
-    "restore": "defaults write NSGlobalDomain AppleSpacesSwitchOnActivate -bool true && killall Dock",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read NSGlobalDomain AppleSpacesSwitchOnActivate",
     "status_expected": "true",
     "control_type": "toggle",
@@ -12897,7 +12897,7 @@
     "requires_admin": false,
     "check": "defaults read com.apple.Spotlight orderedItems",
     "apply": "defaults write com.apple.Spotlight orderedItems -string APPLICATIONS",
-    "undo": "defaults write com.apple.Spotlight orderedItems -string APPLICATIONS",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "spotlight",
       "defaults",
@@ -12911,7 +12911,7 @@
       "ru": "Spotlight: упорядочить категории (маркер)",
       "en": "Spotlight: ordered categories marker"
     },
-    "restore": "defaults write com.apple.Spotlight orderedItems -string APPLICATIONS",
+    "restore": "supertweaker-baseline-restore",
     "status": "defaults read com.apple.Spotlight orderedItems",
     "status_expected": "APPLICATIONS",
     "control_type": "toggle",
@@ -12934,7 +12934,7 @@
     "requires_restart": "reboot",
     "requires_admin": true,
     "check": "sysctl kern.maxfiles kern.maxfilesperproc; ls /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
-    "apply": "cat > /Library/LaunchDaemons/com.supertweaker.maxfiles.plist <<'EOF'\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>com.supertweaker.maxfiles</string>\n<key>ProgramArguments</key><array>\n<string>/usr/sbin/sysctl</string><string>-w</string>\n<string>kern.maxfiles=65536</string><string>kern.maxfilesperproc=32768</string>\n</array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\nEOF\nlaunchctl bootstrap system /Library/LaunchDaemons/com.supertweaker.maxfiles.plist || launchctl load /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
+    "apply": "cat > /Library/LaunchDaemons/com.supertweaker.maxfiles.plist <<'EOF'\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>com.supertweaker.maxfiles</string>\n<key>ProgramArguments</key><array>\n<string>/usr/sbin/sysctl</string><string>-w</string>\n<string>kern.maxfiles=65536</string><string>kern.maxfilesperproc=32768</string>\n</array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\nEOF\nchown root:wheel /Library/LaunchDaemons/com.supertweaker.maxfiles.plist\nchmod 0644 /Library/LaunchDaemons/com.supertweaker.maxfiles.plist\nlaunchctl bootstrap system /Library/LaunchDaemons/com.supertweaker.maxfiles.plist || launchctl load /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
     "undo": "launchctl bootout system /Library/LaunchDaemons/com.supertweaker.maxfiles.plist || launchctl unload /Library/LaunchDaemons/com.supertweaker.maxfiles.plist; rm -f /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
     "tags": [
       "developer",
@@ -13254,5 +13254,772 @@
       "privacy"
     ],
     "applies_to": []
+  },
+  {
+    "id": "mac_terminal_unlimited_scrollback",
+    "category": "developer",
+    "title": {
+      "ru": "Безлимитный буфер Terminal",
+      "en": "Unlimited Terminal scrollback"
+    },
+    "description": {
+      "ru": "Пишет ScrollbackLines=0 в профиль Terminal по умолчанию, а не в корень домена. После смены профиля Terminal нужно открыть заново.",
+      "en": "Writes ScrollbackLines=0 into the default Terminal profile, not the domain root. Reopen Terminal after the change."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
+    "apply": "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" ~/Library/Preferences/com.apple.Terminal.plist && /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" ~/Library/Preferences/com.apple.Terminal.plist",
+    "undo": "supertweaker-baseline-restore",
+    "tags": [
+      "developer",
+      "terminal"
+    ],
+    "control": "toggle",
+    "check_applied": "0",
+    "ui_category": "tools",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Безлимитный буфер Terminal",
+      "en": "Unlimited Terminal scrollback"
+    },
+    "restore": "supertweaker-baseline-restore",
+    "status": "defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
+    "status_expected": "0",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_sudo_touchid",
+    "category": "security",
+    "title": {
+      "ru": "Разрешить Touch ID для sudo",
+      "en": "Allow Touch ID for sudo"
+    },
+    "description": {
+      "ru": "Добавляет маркерный блок pam_tid.so в /etc/pam.d/sudo_local и не трогает остальные строки. Нужна macOS 14 или новее.",
+      "en": "Adds a marked pam_tid.so block to /etc/pam.d/sudo_local and leaves other lines alone. Requires macOS 14 or later."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "grep -F 'SuperTweaker sudo_local' /etc/pam.d/sudo_local",
+    "apply": "touch /etc/pam.d/sudo_local && grep -Fq 'SuperTweaker sudo_local START' /etc/pam.d/sudo_local || printf '%s\\n' '# >>> SuperTweaker sudo_local START' 'auth       sufficient     pam_tid.so' '# <<< SuperTweaker sudo_local END' >> /etc/pam.d/sudo_local",
+    "undo": "awk 'BEGIN{skip=0} $0==\"# >>> SuperTweaker sudo_local START\"{skip=1; next} $0==\"# <<< SuperTweaker sudo_local END\"{skip=0; next} skip==0{print}' /etc/pam.d/sudo_local > /etc/pam.d/sudo_local.sttmp && mv /etc/pam.d/sudo_local.sttmp /etc/pam.d/sudo_local",
+    "tags": [
+      "security",
+      "sudo"
+    ],
+    "control": "toggle",
+    "check_applied": "pam_tid.so",
+    "ui_category": "security-update",
+    "applies_to": [
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Разрешить Touch ID для sudo",
+      "en": "Allow Touch ID for sudo"
+    },
+    "restore": "awk 'BEGIN{skip=0} $0==\"# >>> SuperTweaker sudo_local START\"{skip=1; next} $0==\"# <<< SuperTweaker sudo_local END\"{skip=0; next} skip==0{print}' /etc/pam.d/sudo_local > /etc/pam.d/sudo_local.sttmp && mv /etc/pam.d/sudo_local.sttmp /etc/pam.d/sudo_local",
+    "status": "grep -F 'SuperTweaker sudo_local' /etc/pam.d/sudo_local",
+    "status_expected": "pam_tid.so",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_font_smoothing_medium",
+    "category": "ui",
+    "title": {
+      "ru": "Среднее сглаживание шрифтов",
+      "en": "Medium font smoothing"
+    },
+    "description": {
+      "ru": "AppleFontSmoothing=2. На внешних мониторах текст часто выглядит тоньше из-за системного значения.",
+      "en": "Sets AppleFontSmoothing=2. External displays often look too thin with the default."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "session",
+    "requires_admin": false,
+    "check": "defaults read NSGlobalDomain AppleFontSmoothing",
+    "apply": "defaults write NSGlobalDomain AppleFontSmoothing -int 2 && killall Dock",
+    "undo": "defaults write NSGlobalDomain AppleFontSmoothing -int 1 && killall Dock",
+    "tags": [
+      "ui",
+      "defaults",
+      "NSGlobalDomain"
+    ],
+    "control": "toggle",
+    "check_applied": "2",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Среднее сглаживание шрифтов",
+      "en": "Medium font smoothing"
+    },
+    "restore": "defaults write NSGlobalDomain AppleFontSmoothing -int 1 && killall Dock",
+    "status": "defaults read NSGlobalDomain AppleFontSmoothing",
+    "status_expected": "2",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_disable_automatic_termination",
+    "category": "system",
+    "title": {
+      "ru": "Не завершать неактивные приложения автоматически",
+      "en": "Do not auto-terminate inactive apps"
+    },
+    "description": {
+      "ru": "NSDisableAutomaticTermination=true. macOS иначе тихо выгружает «неиспользуемые» приложения.",
+      "en": "Sets NSDisableAutomaticTermination=true so macOS stops silently quitting idle apps."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "session",
+    "requires_admin": false,
+    "check": "defaults read NSGlobalDomain NSDisableAutomaticTermination",
+    "apply": "defaults write NSGlobalDomain NSDisableAutomaticTermination -bool true && killall Dock",
+    "undo": "defaults write NSGlobalDomain NSDisableAutomaticTermination -bool false && killall Dock",
+    "tags": [
+      "system",
+      "defaults",
+      "NSGlobalDomain"
+    ],
+    "control": "toggle",
+    "check_applied": "true",
+    "ui_category": "system",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Не завершать неактивные приложения автоматически",
+      "en": "Do not auto-terminate inactive apps"
+    },
+    "restore": "defaults write NSGlobalDomain NSDisableAutomaticTermination -bool false && killall Dock",
+    "status": "defaults read NSGlobalDomain NSDisableAutomaticTermination",
+    "status_expected": "true",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_menubar_show_bluetooth",
+    "category": "ui",
+    "title": {
+      "ru": "Всегда показывать Bluetooth в строке меню",
+      "en": "Always show Bluetooth in the menu bar"
+    },
+    "description": {
+      "ru": "Control Center Bluetooth=18. Удобно, если часто переключаете наушники.",
+      "en": "Sets Control Center Bluetooth=18 so the menu bar keeps a Bluetooth item."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "session",
+    "requires_admin": false,
+    "check": "defaults read com.apple.controlcenter Bluetooth",
+    "apply": "defaults write com.apple.controlcenter Bluetooth -int 18 && killall Dock",
+    "undo": "defaults write com.apple.controlcenter Bluetooth -int 24 && killall Dock",
+    "tags": [
+      "ui",
+      "defaults",
+      "com.apple.controlcenter"
+    ],
+    "control": "toggle",
+    "check_applied": "18",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Всегда показывать Bluetooth в строке меню",
+      "en": "Always show Bluetooth in the menu bar"
+    },
+    "restore": "defaults write com.apple.controlcenter Bluetooth -int 24 && killall Dock",
+    "status": "defaults read com.apple.controlcenter Bluetooth",
+    "status_expected": "18",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_softwareupdate_disable_auto_download",
+    "category": "security",
+    "title": {
+      "ru": "Не скачивать обновления macOS заранее",
+      "en": "Do not pre-download macOS updates"
+    },
+    "description": {
+      "ru": "AutomaticDownload=0. Обновления остаются доступны вручную, но система не качает гигабайты в фоне. Полностью Software Update не отключается.",
+      "en": "Sets AutomaticDownload=0. Updates stay available manually, but the Mac stops fetching gigabytes in the background. Software Update itself stays enabled."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload",
+    "apply": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool false",
+    "undo": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true",
+    "tags": [
+      "security-update",
+      "network"
+    ],
+    "control": "toggle",
+    "check_applied": "0",
+    "ui_category": "security-update",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Не скачивать обновления macOS заранее",
+      "en": "Do not pre-download macOS updates"
+    },
+    "restore": "defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload -bool true",
+    "status": "defaults read /Library/Preferences/com.apple.SoftwareUpdate AutomaticDownload",
+    "status_expected": "0",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_hidpi_enable_scaled_resolutions",
+    "category": "ui",
+    "title": {
+      "ru": "Показать HiDPI / scaled-разрешения",
+      "en": "Reveal HiDPI / scaled resolutions"
+    },
+    "description": {
+      "ru": "DisplayResolutionEnabled=true в WindowServer. На внешних мониторах появляются масштабы HiDPI, которых нет в стандартных Настройках.",
+      "en": "Sets DisplayResolutionEnabled=true on WindowServer so external displays expose HiDPI scales missing from standard Settings."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "reboot",
+    "requires_admin": true,
+    "check": "defaults read /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled",
+    "apply": "defaults write /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled -bool true",
+    "undo": "defaults delete /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled",
+    "tags": [
+      "ui",
+      "hidpi"
+    ],
+    "control": "toggle",
+    "check_applied": "1",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Показать HiDPI / scaled-разрешения",
+      "en": "Reveal HiDPI / scaled resolutions"
+    },
+    "restore": "defaults delete /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled",
+    "status": "defaults read /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled",
+    "status_expected": "1",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_finder_no_window_on_removable",
+    "category": "finder",
+    "title": {
+      "ru": "Не открывать окно Finder при подключении диска",
+      "en": "Do not open a Finder window for new removable disks"
+    },
+    "description": {
+      "ru": "OpenWindowForNewRemovableDisk=false. Флешка монтируется без всплывающего окна.",
+      "en": "Sets OpenWindowForNewRemovableDisk=false so a USB stick mounts without a Finder window popping up."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "finder",
+    "requires_admin": false,
+    "check": "defaults read com.apple.finder OpenWindowForNewRemovableDisk",
+    "apply": "defaults write com.apple.finder OpenWindowForNewRemovableDisk -bool false && killall Finder",
+    "undo": "defaults write com.apple.finder OpenWindowForNewRemovableDisk -bool true && killall Finder",
+    "tags": [
+      "finder",
+      "defaults",
+      "com.apple.finder"
+    ],
+    "control": "toggle",
+    "check_applied": "false",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Не открывать окно Finder при подключении диска",
+      "en": "Do not open a Finder window for new removable disks"
+    },
+    "restore": "defaults write com.apple.finder OpenWindowForNewRemovableDisk -bool true && killall Finder",
+    "status": "defaults read com.apple.finder OpenWindowForNewRemovableDisk",
+    "status_expected": "false",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_spring_loaded_folders_off",
+    "category": "finder",
+    "title": {
+      "ru": "Отключить spring-loaded папки",
+      "en": "Disable spring-loaded folders"
+    },
+    "description": {
+      "ru": "Папки больше не раскрываются сами, если задержать над ними перетаскиваемый файл.",
+      "en": "Folders no longer spring open when a dragged file hovers over them."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read NSGlobalDomain com.apple.springing.enabled",
+    "apply": "defaults write NSGlobalDomain com.apple.springing.enabled -bool false",
+    "undo": "defaults write NSGlobalDomain com.apple.springing.enabled -bool true",
+    "tags": [
+      "finder",
+      "defaults",
+      "NSGlobalDomain"
+    ],
+    "control": "toggle",
+    "check_applied": "false",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Отключить spring-loaded папки",
+      "en": "Disable spring-loaded folders"
+    },
+    "restore": "defaults write NSGlobalDomain com.apple.springing.enabled -bool true",
+    "status": "defaults read NSGlobalDomain com.apple.springing.enabled",
+    "status_expected": "false",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_mouse_linear_scaling_v31",
+    "category": "input",
+    "title": {
+      "ru": "Линейное ускорение мыши",
+      "en": "Linear mouse scaling"
+    },
+    "description": {
+      "ru": "com.apple.mouse.scaling=-1 отключает ускорение. Важно для игр и точной работы в редакторах.",
+      "en": "Sets com.apple.mouse.scaling=-1 to disable acceleration. Useful for games and precise editing."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read NSGlobalDomain com.apple.mouse.scaling",
+    "apply": "defaults write NSGlobalDomain com.apple.mouse.scaling -float -1",
+    "undo": "supertweaker-baseline-restore",
+    "tags": [
+      "input",
+      "defaults",
+      "NSGlobalDomain"
+    ],
+    "control": "toggle",
+    "check_applied": "-1",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Линейное ускорение мыши",
+      "en": "Linear mouse scaling"
+    },
+    "restore": "supertweaker-baseline-restore",
+    "status": "defaults read NSGlobalDomain com.apple.mouse.scaling",
+    "status_expected": "-1",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_safari_find_word_starts",
+    "category": "tools",
+    "title": {
+      "ru": "Safari: искать совпадения внутри слова",
+      "en": "Safari: match inside words when finding"
+    },
+    "description": {
+      "ru": "FindOnPageMatchesWordStartsOnly=false. Поиск по странице находит фрагменты внутри слов. Домен Safari защищён TCC: без Full Disk Access команда defaults может завершиться ошибкой.",
+      "en": "Sets FindOnPageMatchesWordStartsOnly=false so Find on Page matches inside words. The Safari domain is TCC-protected; defaults can fail without Full Disk Access."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.Safari FindOnPageMatchesWordStartsOnly",
+    "apply": "defaults write com.apple.Safari FindOnPageMatchesWordStartsOnly -bool false",
+    "undo": "defaults write com.apple.Safari FindOnPageMatchesWordStartsOnly -bool true",
+    "tags": [
+      "tools",
+      "defaults",
+      "com.apple.Safari"
+    ],
+    "control": "toggle",
+    "check_applied": "false",
+    "ui_category": "system",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Safari: искать совпадения внутри слова",
+      "en": "Safari: match inside words when finding"
+    },
+    "restore": "defaults write com.apple.Safari FindOnPageMatchesWordStartsOnly -bool true",
+    "status": "defaults read com.apple.Safari FindOnPageMatchesWordStartsOnly",
+    "status_expected": "false",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_safari_show_favorites_proxies",
+    "category": "ui",
+    "title": {
+      "ru": "Safari: иконки сайтов в панели избранного",
+      "en": "Safari: show site icons in the Favorites bar"
+    },
+    "description": {
+      "ru": "ProxiesInBookmarksBar=true показывает favicon рядом с закладками. Домен Safari защищён TCC: без Full Disk Access команда defaults может завершиться ошибкой.",
+      "en": "Sets ProxiesInBookmarksBar=true so bookmarks show favicons. The Safari domain is TCC-protected; defaults can fail without Full Disk Access."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.Safari ProxiesInBookmarksBar",
+    "apply": "defaults write com.apple.Safari ProxiesInBookmarksBar -bool true",
+    "undo": "defaults write com.apple.Safari ProxiesInBookmarksBar -bool false",
+    "tags": [
+      "ui",
+      "defaults",
+      "com.apple.Safari"
+    ],
+    "control": "toggle",
+    "check_applied": "true",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Safari: иконки сайтов в панели избранного",
+      "en": "Safari: show site icons in the Favorites bar"
+    },
+    "restore": "defaults write com.apple.Safari ProxiesInBookmarksBar -bool false",
+    "status": "defaults read com.apple.Safari ProxiesInBookmarksBar",
+    "status_expected": "true",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_image_capture_disable_hotplug",
+    "category": "ui",
+    "title": {
+      "ru": "Не открывать Image Capture при подключении камеры",
+      "en": "Do not open Image Capture when a camera is attached"
+    },
+    "description": {
+      "ru": "disableHotPlug=true. Подключение iPhone или камеры больше не выдёргивает Image Capture на передний план.",
+      "en": "Sets disableHotPlug=true so attaching an iPhone or camera no longer launches Image Capture."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.ImageCapture disableHotPlug",
+    "apply": "defaults write com.apple.ImageCapture disableHotPlug -bool true",
+    "undo": "defaults write com.apple.ImageCapture disableHotPlug -bool false",
+    "tags": [
+      "ui",
+      "defaults",
+      "com.apple.ImageCapture"
+    ],
+    "control": "toggle",
+    "check_applied": "true",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Не открывать Image Capture при подключении камеры",
+      "en": "Do not open Image Capture when a camera is attached"
+    },
+    "restore": "defaults write com.apple.ImageCapture disableHotPlug -bool false",
+    "status": "defaults read com.apple.ImageCapture disableHotPlug",
+    "status_expected": "true",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_crashreporter_use_unc",
+    "category": "developer",
+    "title": {
+      "ru": "Crash Reporter: показывать путь к отчёту",
+      "en": "Crash Reporter: show the report path"
+    },
+    "description": {
+      "ru": "UseUNC=true. Диалог падения показывает, куда записан отчёт — удобно разработчикам.",
+      "en": "Sets UseUNC=true so crash dialogs show where the report was written."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.CrashReporter UseUNC",
+    "apply": "defaults write com.apple.CrashReporter UseUNC -bool true",
+    "undo": "defaults write com.apple.CrashReporter UseUNC -bool false",
+    "tags": [
+      "developer",
+      "defaults",
+      "com.apple.CrashReporter"
+    ],
+    "control": "toggle",
+    "check_applied": "true",
+    "ui_category": "tools",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Crash Reporter: показывать путь к отчёту",
+      "en": "Crash Reporter: show the report path"
+    },
+    "restore": "defaults write com.apple.CrashReporter UseUNC -bool false",
+    "status": "defaults read com.apple.CrashReporter UseUNC",
+    "status_expected": "true",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_sysctl_maxsockbuf_8m",
+    "category": "network",
+    "title": {
+      "ru": "Поднять kern.ipc.maxsockbuf до 8 МиБ",
+      "en": "Raise kern.ipc.maxsockbuf to 8 MiB"
+    },
+    "description": {
+      "ru": "Увеличивает потолок socket-буферов. Полезно для локальных копий, NAS и захвата видео. Действует до перезагрузки, если не закрепить иначе.",
+      "en": "Raises the socket buffer ceiling. Useful for local copies, NAS, and video capture. Lasts until reboot unless persisted separately."
+    },
+    "risk": "advanced",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": true,
+    "check": "sysctl -n kern.ipc.maxsockbuf",
+    "apply": "sysctl -w kern.ipc.maxsockbuf=8388608 && printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">' '<plist version=\"1.0\"><dict><key>Label</key><string>io.teamofcats.supertweaker.maxsockbuf</string><key>ProgramArguments</key><array><string>/usr/sbin/sysctl</string><string>-w</string><string>kern.ipc.maxsockbuf=8388608</string></array><key>RunAtLoad</key><true/></dict></plist>' > /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist && launchctl bootstrap system /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist",
+    "undo": "supertweaker-baseline-restore",
+    "tags": [
+      "network",
+      "performance"
+    ],
+    "control": "toggle",
+    "check_applied": "8388608",
+    "ui_category": "network",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Поднять kern.ipc.maxsockbuf до 8 МиБ",
+      "en": "Raise kern.ipc.maxsockbuf to 8 MiB"
+    },
+    "restore": "supertweaker-baseline-restore",
+    "status": "sysctl -n kern.ipc.maxsockbuf",
+    "status_expected": "8388608",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_simulator_hardware_keyboard",
+    "category": "developer",
+    "title": {
+      "ru": "Simulator: аппаратная клавиатура Mac",
+      "en": "Simulator: use the Mac hardware keyboard"
+    },
+    "description": {
+      "ru": "ConnectHardwareKeyboard=true. iOS Simulator принимает ввод с клавиатуры Mac без экранной клавиатуры.",
+      "en": "Sets ConnectHardwareKeyboard=true so the iOS Simulator takes Mac keyboard input."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.iphonesimulator ConnectHardwareKeyboard",
+    "apply": "defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true",
+    "undo": "defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false",
+    "tags": [
+      "developer",
+      "defaults",
+      "com.apple.iphonesimulator"
+    ],
+    "control": "toggle",
+    "check_applied": "true",
+    "ui_category": "tools",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Simulator: аппаратная клавиатура Mac",
+      "en": "Simulator: use the Mac hardware keyboard"
+    },
+    "restore": "defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false",
+    "status": "defaults read com.apple.iphonesimulator ConnectHardwareKeyboard",
+    "status_expected": "true",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_loginwindow_disable_reopen",
+    "category": "system",
+    "title": {
+      "ru": "Не восстанавливать окна после выхода из системы",
+      "en": "Do not restore windows after logout"
+    },
+    "description": {
+      "ru": "TALLogoutSavesState=false. После logout macOS не поднимает прошлую сессию окон.",
+      "en": "Sets TALLogoutSavesState=false so logout does not restore the previous window session."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "none",
+    "requires_admin": false,
+    "check": "defaults read com.apple.loginwindow TALLogoutSavesState",
+    "apply": "defaults write com.apple.loginwindow TALLogoutSavesState -bool false",
+    "undo": "defaults write com.apple.loginwindow TALLogoutSavesState -bool true",
+    "tags": [
+      "system",
+      "defaults",
+      "com.apple.loginwindow"
+    ],
+    "control": "toggle",
+    "check_applied": "false",
+    "ui_category": "system",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Не восстанавливать окна после выхода из системы",
+      "en": "Do not restore windows after logout"
+    },
+    "restore": "defaults write com.apple.loginwindow TALLogoutSavesState -bool true",
+    "status": "defaults read com.apple.loginwindow TALLogoutSavesState",
+    "status_expected": "false",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
+  },
+  {
+    "id": "mac_finder_create_desktop_off",
+    "category": "finder",
+    "title": {
+      "ru": "Скрыть иконки рабочего стола Finder",
+      "en": "Hide Finder desktop icons"
+    },
+    "description": {
+      "ru": "CreateDesktop=false. Finder перестаёт рисовать иконки на рабочем столе. Сами файлы остаются в ~/Desktop.",
+      "en": "Sets CreateDesktop=false so Finder stops drawing desktop icons. Files remain in ~/Desktop."
+    },
+    "risk": "safe",
+    "reversible": true,
+    "requires_restart": "finder",
+    "requires_admin": false,
+    "check": "defaults read com.apple.finder CreateDesktop",
+    "apply": "defaults write com.apple.finder CreateDesktop -bool false && killall Finder",
+    "undo": "defaults write com.apple.finder CreateDesktop -bool true && killall Finder",
+    "tags": [
+      "finder",
+      "ui-explorer"
+    ],
+    "control": "toggle",
+    "check_applied": "0",
+    "ui_category": "ui-explorer",
+    "applies_to": [
+      "macos13",
+      "macos14",
+      "macos15",
+      "macos16"
+    ],
+    "name": {
+      "ru": "Скрыть иконки рабочего стола Finder",
+      "en": "Hide Finder desktop icons"
+    },
+    "restore": "defaults write com.apple.finder CreateDesktop -bool true && killall Finder",
+    "status": "defaults read com.apple.finder CreateDesktop",
+    "status_expected": "0",
+    "control_type": "toggle",
+    "conflicts_with": [],
+    "presets": []
   }
 ]
