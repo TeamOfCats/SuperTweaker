@@ -5,6 +5,8 @@ desktop/dist/
 .DS_Store
 desktop/state/
 **/bin/
+!core/src/bin/
+!core/src/bin/**
 **/obj/
 **/.build/
 **/__pycache__/
