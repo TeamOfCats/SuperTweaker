@@ -41,7 +41,18 @@
     "presets": [
       "quick",
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleShowAllExtensions",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_hidden_files",
@@ -85,7 +96,18 @@
     "presets": [
       "dev",
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "AppleShowAllFiles",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_path_bar",
@@ -129,7 +151,18 @@
     "presets": [
       "dev",
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowPathbar",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_status_bar",
@@ -172,7 +205,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowStatusBar",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_posix_path_title",
@@ -215,7 +259,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "_FXShowPosixPathInTitle",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_folders_on_top",
@@ -258,7 +313,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "_FXSortFoldersFirst",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_folders_on_top_desktop",
@@ -301,7 +367,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "_FXSortFoldersFirstOnDesktop",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_search_current_folder",
@@ -344,7 +421,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXDefaultSearchScope",
+        "type": "string",
+        "value": "SCcf",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_disable_ext_change_warn",
@@ -387,7 +475,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXEnableExtensionChangeWarning",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_default_list_view",
@@ -430,7 +529,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXPreferredViewStyle",
+        "type": "string",
+        "value": "Nlsv",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_allow_quit",
@@ -471,7 +581,18 @@
     "status": "defaults read com.apple.finder QuitMenuItem",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "QuitMenuItem",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_disable_dsstore_network",
@@ -515,7 +636,18 @@
     "presets": [
       "quick",
       "video"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.desktopservices",
+        "key": "DSDontWriteNetworkStores",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_disable_dsstore_usb",
@@ -559,7 +691,18 @@
     "presets": [
       "video",
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.desktopservices",
+        "key": "DSDontWriteUSBStores",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_external_drives_desktop",
@@ -602,7 +745,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowExternalHardDrivesOnDesktop",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_removable_media_desktop",
@@ -645,7 +799,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowRemovableMediaOnDesktop",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_autohide",
@@ -688,7 +853,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "autohide",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_autohide_delay_zero",
@@ -731,7 +907,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "autohide-delay",
+        "type": "float",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_autohide_time_fast",
@@ -774,7 +961,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "autohide-time-modifier",
+        "type": "float",
+        "value": "0.15",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_hide_recents",
@@ -818,7 +1016,18 @@
     "presets": [
       "quick",
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "show-recents",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_minimize_scale",
@@ -861,7 +1070,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "mineffect",
+        "type": "string",
+        "value": "scale",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_minimize_into_app",
@@ -904,7 +1124,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "minimize-to-application",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_translucent_hidden_apps",
@@ -947,7 +1178,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showhidden",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_disable_launch_bounce",
@@ -991,7 +1233,18 @@
     "presets": [
       "quick",
       "gaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "launchanim",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_only_active_apps",
@@ -1032,7 +1285,18 @@
     "status": "defaults read com.apple.dock static-only",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "static-only",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_scroll_to_open",
@@ -1075,7 +1339,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "scroll-to-open",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_icon_size_48",
@@ -1118,7 +1393,18 @@
     "control_type": "toggle",
     "presets": [
       "quick"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "tilesize",
+        "type": "int",
+        "value": "48",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_disable_mru_spaces",
@@ -1159,7 +1445,18 @@
     "status": "defaults read com.apple.dock mru-spaces",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "mru-spaces",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_expose_group_apps",
@@ -1200,7 +1497,18 @@
     "status": "defaults read com.apple.dock expose-group-apps",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "expose-group-apps",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_spring_loading",
@@ -1241,7 +1549,18 @@
     "status": "defaults read com.apple.dock enable-spring-load-actions-on-all-items",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "enable-spring-load-actions-on-all-items",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_fast_window_resize",
@@ -1282,7 +1601,18 @@
     "status": "defaults read NSGlobalDomain NSWindowResizeTime",
     "status_expected": "0.001",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSWindowResizeTime",
+        "type": "float",
+        "value": "0.001",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_disable_window_open_anim",
@@ -1327,7 +1657,18 @@
       "video",
       "gaming",
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticWindowAnimationsEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_disable_quicklook_anim",
@@ -1368,7 +1709,18 @@
     "status": "defaults read NSGlobalDomain QLPanelAnimationDuration",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "QLPanelAnimationDuration",
+        "type": "float",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_expand_save_panel",
@@ -1409,7 +1761,18 @@
     "status": "defaults read NSGlobalDomain NSNavPanelExpandedStateForSaveMode",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSNavPanelExpandedStateForSaveMode",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_expand_print_panel",
@@ -1450,7 +1813,18 @@
     "status": "defaults read NSGlobalDomain PMPrintingExpandedStateForPrint",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "PMPrintingExpandedStateForPrint",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_save_to_disk_not_icloud",
@@ -1491,7 +1865,18 @@
     "status": "defaults read NSGlobalDomain NSDocumentSaveNewDocumentsToCloud",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSDocumentSaveNewDocumentsToCloud",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_always_show_scrollbars",
@@ -1532,7 +1917,18 @@
     "status": "defaults read NSGlobalDomain AppleShowScrollBars",
     "status_expected": "Always",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleShowScrollBars",
+        "type": "string",
+        "value": "Always",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_jump_to_clicked_scroll",
@@ -1573,7 +1969,18 @@
     "status": "defaults read NSGlobalDomain AppleScrollerPagingBehavior",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleScrollerPagingBehavior",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_drag_window_cmd_ctrl",
@@ -1614,7 +2021,18 @@
     "status": "defaults read NSGlobalDomain NSWindowShouldDragOnGesture",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSWindowShouldDragOnGesture",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_disable_finder_animations",
@@ -1655,7 +2073,18 @@
     "status": "defaults read com.apple.finder DisableAllAnimations",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "DisableAllAnimations",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_menubar_clock_seconds",
@@ -1696,7 +2125,18 @@
     "status": "defaults read com.apple.menuextra.clock ShowSeconds",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.menuextra.clock",
+        "key": "ShowSeconds",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_disable_wallpaper_click_desktop",
@@ -1738,7 +2178,18 @@
     "control_type": "toggle",
     "presets": [
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.WindowManager",
+        "key": "EnableStandardClickToShowDesktop",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_disable_shadow",
@@ -1779,7 +2230,18 @@
     "status": "defaults read com.apple.screencapture disable-shadow",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "disable-shadow",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_format_png",
@@ -1820,7 +2282,18 @@
     "status": "defaults read com.apple.screencapture type",
     "status_expected": "png",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "type",
+        "type": "string",
+        "value": "png",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_format_jpg",
@@ -1861,7 +2334,18 @@
     "status": "defaults read com.apple.screencapture type",
     "status_expected": "jpg",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "type",
+        "type": "string",
+        "value": "jpg",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_disable_thumbnail",
@@ -1902,7 +2386,18 @@
     "status": "defaults read com.apple.screencapture show-thumbnail",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "show-thumbnail",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_save_to_screenshots_dir",
@@ -1943,7 +2438,17 @@
     "status": "defaults read com.apple.screencapture location",
     "status_expected": "Pictures/Screenshots",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mkdir -p \"$HOME/Pictures/Screenshots\" && defaults write com.apple.screencapture location -string \"$HOME/Pictures/Screenshots\"",
+        "undo": "defaults delete com.apple.screencapture location",
+        "check": "defaults read com.apple.screencapture location",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_shot_disable_date_in_name",
@@ -1984,7 +2489,18 @@
     "status": "defaults read com.apple.screencapture include-date",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "include-date",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_prefix_custom",
@@ -2025,7 +2541,18 @@
     "status": "defaults read com.apple.screencapture name",
     "status_expected": "Screenshot",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "name",
+        "type": "string",
+        "value": "Screenshot",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_press_and_hold",
@@ -2068,7 +2595,18 @@
     "control_type": "toggle",
     "presets": [
       "gaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "ApplePressAndHoldEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_fast_key_repeat",
@@ -2111,7 +2649,18 @@
     "control_type": "toggle",
     "presets": [
       "gaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "KeyRepeat",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_short_initial_repeat",
@@ -2152,7 +2701,18 @@
     "status": "defaults read NSGlobalDomain InitialKeyRepeat",
     "status_expected": "15",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "InitialKeyRepeat",
+        "type": "int",
+        "value": "15",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_full_keyboard_access",
@@ -2193,7 +2753,18 @@
     "status": "defaults read NSGlobalDomain AppleKeyboardUIMode",
     "status_expected": "2",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleKeyboardUIMode",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_autocorrect",
@@ -2234,7 +2805,18 @@
     "status": "defaults read NSGlobalDomain NSAutomaticSpellingCorrectionEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticSpellingCorrectionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_auto_capitalize",
@@ -2275,7 +2857,18 @@
     "status": "defaults read NSGlobalDomain NSAutomaticCapitalizationEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticCapitalizationEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_smart_quotes",
@@ -2316,7 +2909,18 @@
     "status": "defaults read NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticQuoteSubstitutionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_smart_dashes",
@@ -2357,7 +2961,18 @@
     "status": "defaults read NSGlobalDomain NSAutomaticDashSubstitutionEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticDashSubstitutionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_period_substitution",
@@ -2398,7 +3013,18 @@
     "status": "defaults read NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticPeriodSubstitutionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tp_tap_to_click",
@@ -2439,7 +3065,18 @@
     "status": "defaults read com.apple.AppleMultitouchTrackpad Clicking",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "key": "Clicking",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tp_three_finger_drag",
@@ -2480,7 +3117,18 @@
     "status": "defaults read com.apple.AppleMultitouchTrackpad TrackpadThreeFingerDrag",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.AppleMultitouchTrackpad",
+        "key": "TrackpadThreeFingerDrag",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tp_disable_natural_scroll",
@@ -2521,7 +3169,18 @@
     "status": "defaults read NSGlobalDomain com.apple.swipescrolldirection",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.swipescrolldirection",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_enable_firewall",
@@ -2562,7 +3221,17 @@
     "status": "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on",
+        "undo": "/usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate off",
+        "check": "/usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_sec_firewall_stealth_mode",
@@ -2603,7 +3272,17 @@
     "status": "/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode",
     "status_expected": "enabled",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "/usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode on",
+        "undo": "/usr/libexec/ApplicationFirewall/socketfilterfw --setstealthmode off",
+        "check": "/usr/libexec/ApplicationFirewall/socketfilterfw --getstealthmode",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_sec_require_password_immediately",
@@ -2644,7 +3323,26 @@
     "status": "defaults read com.apple.screensaver askForPasswordDelay",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screensaver",
+        "key": "askForPassword",
+        "type": "int",
+        "value": "1",
+        "killall": []
+      },
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screensaver",
+        "key": "askForPasswordDelay",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_crash_reporter_dialog",
@@ -2688,7 +3386,18 @@
     "presets": [
       "streaming",
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.CrashReporter",
+        "key": "DialogType",
+        "type": "string",
+        "value": "none",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_siri_analytics",
@@ -2731,7 +3440,18 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.assistant.support",
+        "key": "Siri Data Sharing Opt-In Status",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_ad_tracking",
@@ -2774,7 +3494,18 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.AdLib",
+        "key": "allowApplePersonalizedAdvertising",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_remote_apple_events",
@@ -2815,7 +3546,17 @@
     "status": "systemsetup -getremoteappleevents",
     "status_expected": "Off",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemsetup -setremoteappleevents off",
+        "undo": "systemsetup -setremoteappleevents on",
+        "check": "systemsetup -getremoteappleevents",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_sec_disable_guest_login",
@@ -2856,7 +3597,18 @@
     "status": "defaults read /Library/Preferences/com.apple.loginwindow GuestEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/com.apple.loginwindow",
+        "key": "GuestEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_bonjour_multicast",
@@ -2897,7 +3649,18 @@
     "status": "defaults read /Library/Preferences/com.apple.mDNSResponder.plist NoMulticastAdvertisements",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/com.apple.mDNSResponder.plist",
+        "key": "NoMulticastAdvertisements",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sec_disable_quarantine_dialog",
@@ -2939,7 +3702,18 @@
     "status": "defaults read com.apple.LaunchServices LSQuarantine",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.LaunchServices",
+        "key": "LSQuarantine",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_power_disable_powernap",
@@ -2985,7 +3759,17 @@
       "streaming",
       "battery",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a powernap 0",
+        "undo": "pmset -a powernap 1",
+        "check": "pmset -g custom | grep -m1 powernap",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_disable_wake_on_lan",
@@ -3028,7 +3812,17 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a womp 0",
+        "undo": "pmset -a womp 1",
+        "check": "pmset -g custom | grep -m1 womp",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_disable_tcpkeepalive_battery",
@@ -3071,7 +3865,17 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -b tcpkeepalive 0",
+        "undo": "pmset -b tcpkeepalive 1",
+        "check": "pmset -g custom | grep -m1 tcpkeepalive",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_display_sleep_15m_ac",
@@ -3112,7 +3916,17 @@
     "status": "pmset -g custom | grep -m1 displaysleep",
     "status_expected": "15",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -c displaysleep 15",
+        "undo": "pmset -c displaysleep 10",
+        "check": "pmset -g custom | grep -m1 displaysleep",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_display_sleep_5m_battery",
@@ -3155,7 +3969,17 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -b displaysleep 5",
+        "undo": "pmset -b displaysleep 2",
+        "check": "pmset -g custom | grep -m1 displaysleep",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_prevent_disk_sleep_ac",
@@ -3200,7 +4024,17 @@
       "video",
       "streaming",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -c disksleep 0",
+        "undo": "pmset -c disksleep 10",
+        "check": "pmset -g custom | grep -m1 disksleep",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_disable_lidwake",
@@ -3241,7 +4075,17 @@
     "status": "pmset -g custom | grep -m1 lidwake",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a lidwake 0",
+        "undo": "pmset -a lidwake 1",
+        "check": "pmset -g custom | grep -m1 lidwake",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_standby_delay_high_24h",
@@ -3282,7 +4126,17 @@
     "status": "pmset -g custom | grep -m1 standbydelayhigh",
     "status_expected": "86400",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a standbydelayhigh 86400",
+        "undo": "pmset -a standbydelayhigh 10800",
+        "check": "pmset -g custom | grep -m1 standbydelayhigh",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_power_disable_proximity_wake",
@@ -3325,7 +4179,17 @@
     "control_type": "toggle",
     "presets": [
       "battery"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a proximitywake 0",
+        "undo": "pmset -a proximitywake 1",
+        "check": "pmset -g custom | grep -m1 proximitywake",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_net_airdrop_over_ethernet",
@@ -3366,7 +4230,18 @@
     "status": "defaults read com.apple.NetworkBrowser BrowseAllInterfaces",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.NetworkBrowser",
+        "key": "BrowseAllInterfaces",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_disable_captive_portal_assistant",
@@ -3407,7 +4282,18 @@
     "status": "defaults read /Library/Preferences/SystemConfiguration/com.apple.captive.control Active",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/SystemConfiguration/com.apple.captive.control",
+        "key": "Active",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_disable_tcp_delayed_ack",
@@ -3450,7 +4336,15 @@
     "control_type": "toggle",
     "presets": [
       "streaming"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.delayed_ack",
+        "value": "0"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_tcp_ecn_enable",
@@ -3491,7 +4385,15 @@
     "status": "sysctl -n net.inet.tcp.ecn_initiate_out",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.ecn_initiate_out",
+        "value": "1"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_disable_ipv6_redirects",
@@ -3532,7 +4434,15 @@
     "status": "sysctl -n net.inet6.ip6.redirect",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet6.ip6.redirect",
+        "value": "0"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_drop_icmp_redirects",
@@ -3573,7 +4483,15 @@
     "status": "sysctl -n net.inet.icmp.drop_redirect",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.icmp.drop_redirect",
+        "value": "1"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_net_flush_dns_cache",
@@ -3613,7 +4531,17 @@
     "status": "dscacheutil -statistics",
     "status_expected": null,
     "control_type": "action",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "dscacheutil -flushcache && killall -HUP mDNSResponder",
+        "undo": "",
+        "check": "dscacheutil -statistics",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_spot_disable_safari_suggestions",
@@ -3654,7 +4582,18 @@
     "status": "defaults read com.apple.Safari UniversalSearchEnabled",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "UniversalSearchEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spot_disable_lookup_suggestions",
@@ -3695,7 +4634,18 @@
     "status": "defaults read com.apple.lookup.shared LookupSuggestionsDisabled",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.lookup.shared",
+        "key": "LookupSuggestionsDisabled",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spot_disable_siri_suggestions",
@@ -3738,7 +4688,18 @@
     "control_type": "toggle",
     "presets": [
       "privacy"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Spotlight",
+        "key": "SuggestionsEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spot_hide_menubar_icon",
@@ -3779,7 +4740,18 @@
     "status": "defaults read com.apple.Spotlight MenuItemHidden",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Spotlight",
+        "key": "MenuItemHidden",
+        "type": "int",
+        "value": "1",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spot_disable_indexing_root",
@@ -3820,7 +4792,17 @@
     "status": "mdutil -s /",
     "status_expected": "Indexing disabled.",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mdutil -i off /",
+        "undo": "mdutil -i on /",
+        "check": "mdutil -s /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_spot_rebuild_index",
@@ -3860,7 +4842,17 @@
     "status": "mdutil -s /",
     "status_expected": null,
     "control_type": "action",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "mdutil -E /",
+        "undo": "",
+        "check": "mdutil -s /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_safari_show_full_url",
@@ -3901,7 +4893,18 @@
     "status": "defaults read com.apple.Safari ShowFullURLInSmartSearchField",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "ShowFullURLInSmartSearchField",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_enable_develop_menu",
@@ -3944,7 +4947,18 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "IncludeDevelopMenu",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_disable_auto_open_safe",
@@ -3985,7 +4999,18 @@
     "status": "defaults read com.apple.Safari AutoOpenSafeDownloads",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "AutoOpenSafeDownloads",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_show_status_bar",
@@ -4026,7 +5051,18 @@
     "status": "defaults read com.apple.Safari ShowOverlayStatusBar",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "ShowOverlayStatusBar",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_disable_preload_top_hit",
@@ -4067,7 +5103,18 @@
     "status": "defaults read com.apple.Safari PreloadTopHit",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "PreloadTopHit",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_textedit_plain_text_default",
@@ -4108,7 +5155,18 @@
     "status": "defaults read com.apple.TextEdit RichText",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.TextEdit",
+        "key": "RichText",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_textedit_utf8_encoding",
@@ -4149,7 +5207,18 @@
     "status": "defaults read com.apple.TextEdit PlainTextEncoding",
     "status_expected": "4",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.TextEdit",
+        "key": "PlainTextEncoding",
+        "type": "int",
+        "value": "4",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_activity_monitor_all_processes",
@@ -4190,7 +5259,18 @@
     "status": "defaults read com.apple.ActivityMonitor ShowCategory",
     "status_expected": "100",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ActivityMonitor",
+        "key": "ShowCategory",
+        "type": "int",
+        "value": "100",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_activity_monitor_sort_cpu",
@@ -4231,7 +5311,18 @@
     "status": "defaults read com.apple.ActivityMonitor SortColumn",
     "status_expected": "CPUUsage",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ActivityMonitor",
+        "key": "SortColumn",
+        "type": "string",
+        "value": "CPUUsage",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dev_terminal_utf8_only",
@@ -4274,7 +5365,17 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "defaults write com.apple.terminal StringEncodings -array 4",
+        "undo": "defaults delete com.apple.terminal StringEncodings",
+        "check": "defaults read com.apple.terminal StringEncodings",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_terminal_secure_keyboard",
@@ -4315,7 +5416,18 @@
     "status": "defaults read com.apple.terminal SecureKeyboardEntry",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.terminal",
+        "key": "SecureKeyboardEntry",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dev_terminal_disable_line_marks",
@@ -4356,7 +5468,18 @@
     "status": "defaults read com.apple.terminal ShowLineMarks",
     "status_expected": "0",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.terminal",
+        "key": "ShowLineMarks",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dev_xcode_show_build_duration",
@@ -4397,7 +5520,18 @@
     "status": "defaults read com.apple.dt.Xcode ShowBuildOperationDuration",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dt.Xcode",
+        "key": "ShowBuildOperationDuration",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dev_xcode_parallel_compile",
@@ -4438,7 +5572,18 @@
     "status": "defaults read com.apple.dt.Xcode IDEBuildOperationMaxNumberOfConcurrentCompileTasks",
     "status_expected": "8",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dt.Xcode",
+        "key": "IDEBuildOperationMaxNumberOfConcurrentCompileTasks",
+        "type": "int",
+        "value": "8",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dev_show_user_library",
@@ -4481,7 +5626,17 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "chflags nohidden \"$HOME/Library\"",
+        "undo": "chflags hidden \"$HOME/Library\"",
+        "check": "ls -ldO \"$HOME/Library\"",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_show_volumes_folder",
@@ -4524,7 +5679,17 @@
     "control_type": "toggle",
     "presets": [
       "dev"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "chflags nohidden /Volumes",
+        "undo": "chflags hidden /Volumes",
+        "check": "ls -ldO /Volumes",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_git_default_branch_main",
@@ -4565,7 +5730,17 @@
     "status": "git config --global --get init.defaultBranch",
     "status_expected": "main",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global init.defaultBranch main",
+        "undo": "git config --global --unset init.defaultBranch",
+        "check": "git config --global --get init.defaultBranch",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_git_pull_rebase",
@@ -4606,7 +5781,17 @@
     "status": "git config --global --get pull.rebase",
     "status_expected": "true",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global pull.rebase true",
+        "undo": "git config --global --unset pull.rebase",
+        "check": "git config --global --get pull.rebase",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_clean_timemachine_no_new_disk_prompt",
@@ -4647,7 +5832,18 @@
     "status": "defaults read com.apple.TimeMachine DoNotOfferNewDisksForBackup",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.TimeMachine",
+        "key": "DoNotOfferNewDisksForBackup",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_clean_auto_empty_trash_30d",
@@ -4688,7 +5884,18 @@
     "status": "defaults read com.apple.finder FXRemoveOldTrashItems",
     "status_expected": "1",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXRemoveOldTrashItems",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_clean_disable_app_nap_global",
@@ -4734,7 +5941,18 @@
       "gaming",
       "streaming",
       "audio"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAppSleepDisabled",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_clean_disable_startup_chime",
@@ -4775,7 +5993,17 @@
     "status": "nvram StartupMute",
     "status_expected": "%01",
     "control_type": "toggle",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "nvram StartupMute=%01",
+        "undo": "nvram StartupMute=%00",
+        "check": "nvram StartupMute",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_clean_homebrew_cleanup",
@@ -4815,7 +6043,17 @@
     "status": "brew --cache",
     "status_expected": null,
     "control_type": "action",
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "brew cleanup --prune=all",
+        "undo": "",
+        "check": "brew --cache",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_clean_user_caches_logs",
@@ -4857,7 +6095,17 @@
     "control_type": "action",
     "presets": [
       "clean"
-    ]
+    ],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "rm -rf \"$HOME/Library/Logs/\"*",
+        "undo": "",
+        "check": "du -sh \"$HOME/Library/Logs\"",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_finder_show_pathbar2",
@@ -4895,7 +6143,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowPathbar",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_statusbar2",
@@ -4933,7 +6194,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowStatusBar",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_new_window_target_home",
@@ -4971,7 +6245,20 @@
     "status_expected": "PfHm",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "NewWindowTarget",
+        "type": "string",
+        "value": "PfHm",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_new_window_target_computer",
@@ -5009,7 +6296,20 @@
     "status_expected": "PfCm",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "NewWindowTarget",
+        "type": "string",
+        "value": "PfCm",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_warn_empty_trash_off",
@@ -5047,7 +6347,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "WarnOnEmptyTrash",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_quit_menu",
@@ -5085,7 +6398,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "QuitMenuItem",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_preferred_list",
@@ -5123,7 +6449,20 @@
     "status_expected": "Nlsv",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXPreferredViewStyle",
+        "type": "string",
+        "value": "Nlsv",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_preferred_column",
@@ -5161,7 +6500,20 @@
     "status_expected": "clmv",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXPreferredViewStyle",
+        "type": "string",
+        "value": "clmv",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_preferred_gallery",
@@ -5199,7 +6551,20 @@
     "status_expected": "glyv",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXPreferredViewStyle",
+        "type": "string",
+        "value": "glyv",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_hard_drives_desktop",
@@ -5237,7 +6602,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowHardDrivesOnDesktop",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_mounted_servers",
@@ -5275,7 +6653,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowMountedServersOnDesktop",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_enable_extension_change_warning_off",
@@ -5313,7 +6704,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXEnableExtensionChangeWarning",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_default_search_scope_current",
@@ -5351,7 +6755,20 @@
     "status_expected": "SCcf",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXDefaultSearchScope",
+        "type": "string",
+        "value": "SCcf",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_remove_old_trash_off",
@@ -5389,7 +6806,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXRemoveOldTrashItems",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_apple_show_all_files",
@@ -5427,7 +6855,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleShowAllFiles",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_sidebar_show_home",
@@ -5465,7 +6906,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "SidebarShowingiCloudDesktop",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_orientation_left",
@@ -5503,7 +6957,20 @@
     "status_expected": "left",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "orientation",
+        "type": "string",
+        "value": "left",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_orientation_right",
@@ -5541,7 +7008,20 @@
     "status_expected": "right",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "orientation",
+        "type": "string",
+        "value": "right",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_magnification_on",
@@ -5579,7 +7059,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "magnification",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_largesize_64",
@@ -5617,7 +7110,20 @@
     "status_expected": "64",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "largesize",
+        "type": "int",
+        "value": "64",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_tilesize_36",
@@ -5655,7 +7161,20 @@
     "status_expected": "36",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "tilesize",
+        "type": "int",
+        "value": "36",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_mineffect_suck",
@@ -5693,7 +7212,20 @@
     "status_expected": "suck",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "mineffect",
+        "type": "string",
+        "value": "suck",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_mineffect_scale",
@@ -5731,7 +7263,20 @@
     "status_expected": "scale",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "mineffect",
+        "type": "string",
+        "value": "scale",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_process_indicators",
@@ -5769,7 +7314,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "show-process-indicators",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_static_only",
@@ -5807,7 +7365,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "static-only",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_expose_animation_fast",
@@ -5845,7 +7416,20 @@
     "status_expected": "0.1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "expose-animation-duration",
+        "type": "float",
+        "value": "0.1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_launchanim_off",
@@ -5883,7 +7467,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "launchanim",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_autohide_delay_0",
@@ -5921,7 +7518,20 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "autohide-delay",
+        "type": "float",
+        "value": "0",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_autohide_time_mod_fast",
@@ -5959,7 +7569,20 @@
     "status_expected": "0.15",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "autohide-time-modifier",
+        "type": "float",
+        "value": "0.15",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_recents_off",
@@ -5997,7 +7620,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "show-recents",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_mru_spaces_off",
@@ -6035,7 +7671,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "mru-spaces",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_scroll_to_open_on",
@@ -6073,7 +7722,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "scroll-to-open",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_ns_automatic_window_animations_off",
@@ -6111,7 +7773,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticWindowAnimationsEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_ns_scroll_anim_off",
@@ -6149,7 +7824,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSScrollAnimationEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_ql_disable_anim",
@@ -6187,7 +7873,18 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "QLPanelAnimationDuration",
+        "type": "float",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_always_scrollbars",
@@ -6225,7 +7922,18 @@
     "status_expected": "Always",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleShowScrollBars",
+        "type": "string",
+        "value": "Always",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_disable_smooth_scrolling",
@@ -6263,7 +7971,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSScrollViewRubberbanding",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_menu_bar_flash_off",
@@ -6301,7 +8020,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleMenuBarVisibleInFullscreen",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_crash_reporter_none",
@@ -6339,7 +8071,18 @@
     "status_expected": "none",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.CrashReporter",
+        "key": "DialogType",
+        "type": "string",
+        "value": "none",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_ui_help_viewer_nonfloating",
@@ -6377,7 +8120,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.helpviewer",
+        "key": "DevMode",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_fn_keys_standard",
@@ -6415,7 +8169,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.keyboard.fnState",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_disable_inline_predict",
@@ -6453,7 +8218,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticInlinePredictionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_kb_text_replacements_off",
@@ -6491,7 +8267,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "WebAutomaticTextReplacementEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tp_tap_click_on",
@@ -6529,7 +8316,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.driver.AppleBluetoothMultitouch.trackpad",
+        "key": "Clicking",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tp_force_click_off",
@@ -6567,7 +8365,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.trackpad.forceClick",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_mouse_linear",
@@ -6607,7 +8416,18 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.mouse.linear",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_type_png",
@@ -6645,7 +8465,18 @@
     "status_expected": "png",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "type",
+        "type": "string",
+        "value": "png",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_type_jpg",
@@ -6683,7 +8514,18 @@
     "status_expected": "jpg",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "type",
+        "type": "string",
+        "value": "jpg",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_type_pdf",
@@ -6721,7 +8563,18 @@
     "status_expected": "pdf",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "type",
+        "type": "string",
+        "value": "pdf",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_location_desktop",
@@ -6759,7 +8612,18 @@
     "status_expected": "~/Desktop",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "location",
+        "type": "string",
+        "value": "~/Desktop",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_location_screenshots",
@@ -6797,7 +8661,18 @@
     "status_expected": "~/Desktop/Screenshots",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "location",
+        "type": "string",
+        "value": "~/Desktop/Screenshots",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_shot_name_prefix",
@@ -6835,7 +8710,18 @@
     "status_expected": "ST",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "name",
+        "type": "string",
+        "value": "ST",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_website_tracking_off",
@@ -6873,7 +8759,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "SendDoNotTrackHTTPHeader",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_block_storage_always",
@@ -6911,7 +8808,18 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "BlockStoragePolicy",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_textedit_rich_off",
@@ -6949,7 +8857,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.TextEdit",
+        "key": "RichText",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_activity_all_procs",
@@ -6987,7 +8906,18 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ActivityMonitor",
+        "key": "ShowCategory",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_activity_sort_cpu",
@@ -7025,7 +8955,18 @@
     "status_expected": "CPUUsage",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ActivityMonitor",
+        "key": "SortColumn",
+        "type": "string",
+        "value": "CPUUsage",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_activity_update_freq_1",
@@ -7063,7 +9004,18 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ActivityMonitor",
+        "key": "UpdatePeriod",
+        "type": "int",
+        "value": "1",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_utf8",
@@ -7101,7 +9053,17 @@
     "status_expected": "4",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "defaults write com.apple.Terminal StringEncodings -array 4",
+        "undo": "supertweaker-baseline-restore",
+        "check": "defaults read com.apple.Terminal StringEncodings",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_terminal_secure_kb",
@@ -7139,7 +9101,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Terminal",
+        "key": "SecureKeyboardEntry",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_line_marks_off",
@@ -7177,7 +9150,18 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Terminal",
+        "key": "ShowLineMarks",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_mail_disable_inline_attach",
@@ -7215,7 +9199,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.mail",
+        "key": "DisableInlineAttachmentViewing",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_diskutil_disable_sudden_termination_warn",
@@ -7253,7 +9248,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.frameworks.diskimages",
+        "key": "skip-verify",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_appstore_auto_update_off",
@@ -7291,7 +9297,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.commerce",
+        "key": "AutoUpdate",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_appstore_auto_download_off",
@@ -7329,7 +9346,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.SoftwareUpdate",
+        "key": "AutomaticDownload",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_softwareupdate_critical_off",
@@ -7367,7 +9395,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.SoftwareUpdate",
+        "key": "CriticalUpdateInstall",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_softwareupdate_config_off",
@@ -7405,7 +9444,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.SoftwareUpdate",
+        "key": "ConfigDataInstall",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_guest_off",
@@ -7443,7 +9493,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "GuestEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_show_name",
@@ -7481,7 +9542,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "SHOWFULLNAME",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_disable_console",
@@ -7519,7 +9591,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "DisableConsoleAccess",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_metal_hud_off",
@@ -7557,7 +9640,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "MetalForceHudEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_metal_hud_on",
@@ -7595,7 +9689,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "MetalForceHudEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_coreaudio_hog_mode_hint",
@@ -7633,7 +9738,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.audio.SystemSettings",
+        "key": "DoneUsingAudioMidiSetup",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_info_panes_expanded",
@@ -7668,7 +9784,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "defaults write com.apple.finder FXInfoPanesExpanded -dict General -bool true OpenWith -bool true Privileges -bool true",
+        "undo": "defaults delete com.apple.finder FXInfoPanesExpanded",
+        "check": "defaults read com.apple.finder FXInfoPanesExpanded",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_sleep_0_ac",
@@ -7707,7 +9833,17 @@
       "video",
       "streaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -c sleep 0",
+        "undo": "pmset -c sleep 10",
+        "check": "pmset -g custom",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_displaysleep_0_ac",
@@ -7743,7 +9879,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -c displaysleep 0",
+        "undo": "pmset -c displaysleep 10",
+        "check": "pmset -g | grep displaysleep",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_disksleep_0",
@@ -7779,7 +9925,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a disksleep 0",
+        "undo": "pmset -a disksleep 10",
+        "check": "pmset -g | grep disksleep",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_tcpkeepalive_off",
@@ -7815,7 +9971,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a tcpkeepalive 0",
+        "undo": "pmset -a tcpkeepalive 1",
+        "check": "pmset -g | grep tcpkeepalive",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_standby_off",
@@ -7850,7 +10016,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a standby 0",
+        "undo": "pmset -a standby 1",
+        "check": "pmset -g | grep standby",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_hibernate_mode_0",
@@ -7885,7 +10061,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a hibernatemode 0",
+        "undo": "pmset -a hibernatemode 3",
+        "check": "pmset -g | grep hibernatemode",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_lowpowermode_on",
@@ -7923,7 +10109,17 @@
     "presets": [
       "battery"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a lowpowermode 1",
+        "undo": "pmset -a lowpowermode 0",
+        "check": "pmset -g | grep lowpowermode",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_gpuswitch_integrated",
@@ -7959,7 +10155,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a gpuswitch 0",
+        "undo": "pmset -a gpuswitch 2",
+        "check": "pmset -g | grep gpuswitch",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_gpuswitch_discrete",
@@ -7999,7 +10205,17 @@
       "video",
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -a gpuswitch 1",
+        "undo": "pmset -a gpuswitch 2",
+        "check": "pmset -g custom | grep gpuswitch",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_sysctl_tcp_blackhole_2",
@@ -8035,7 +10251,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.blackhole",
+        "value": "2"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_udp_blackhole_1",
@@ -8071,7 +10295,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.udp.blackhole",
+        "value": "1"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_ip_forwarding_off",
@@ -8106,7 +10338,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.ip.forwarding",
+        "value": "0"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_maxfiles_65536",
@@ -8141,7 +10381,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kern.maxfiles",
+        "value": "65536"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_maxfilesperproc_32768",
@@ -8178,7 +10426,15 @@
     "presets": [
       "dev"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kern.maxfilesperproc",
+        "value": "32768"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_somaxconn_1024",
@@ -8214,7 +10470,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "kern.ipc.somaxconn",
+        "value": "1024"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_tcp_sendspace",
@@ -8249,7 +10513,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.sendspace",
+        "value": "262144"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_tcp_recvspace",
@@ -8284,7 +10556,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.recvspace",
+        "value": "262144"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_tcp_autorcvbufmax",
@@ -8319,7 +10599,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.autorcvbufmax",
+        "value": "4194304"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_tcp_autosndbufmax",
@@ -8354,7 +10642,15 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "sysctl",
+        "key": "net.inet.tcp.autosndbufmax",
+        "value": "4194304"
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_tmutil_disable",
@@ -8390,7 +10686,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "tmutil disable",
+        "undo": "tmutil enable",
+        "check": "tmutil status",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_tmutil_disable_local",
@@ -8426,7 +10732,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "tmutil disablelocal",
+        "undo": "tmutil enablelocal",
+        "check": "tmutil listlocalsnapshots /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_tmutil_thin_snapshots",
@@ -8461,7 +10777,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "tmutil thinlocalsnapshots / 9999999999 4",
+        "undo": "",
+        "check": "tmutil listlocalsnapshots /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_nvram_boot_args_debug",
@@ -8497,7 +10823,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "nvram boot-args='-v'",
+        "undo": "nvram -d boot-args",
+        "check": "nvram boot-args",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_siri_agent",
@@ -8533,7 +10869,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.Siri.agent\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.Siri.agent\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.Siri.agent | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_photoanalysis",
@@ -8569,7 +10915,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.photoanalysisd\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.photoanalysisd\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.photoanalysisd | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_mediaanalysis",
@@ -8605,7 +10961,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.mediaanalysisd\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.mediaanalysisd\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.mediaanalysisd | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_helpd",
@@ -8640,7 +11006,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.helpd\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.helpd\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.helpd | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_assistant",
@@ -8676,7 +11052,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.assistantd\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.assistantd\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.assistantd | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_parsecd",
@@ -8714,7 +11100,17 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.parsecd\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.parsecd\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.parsecd | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_knowledge_agent",
@@ -8749,7 +11145,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.knowledge-agent\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.knowledge-agent\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.knowledge-agent | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_familycircled",
@@ -8784,7 +11190,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.familycircled\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.familycircled\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.familycircled | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_launchctl_disable_gamed",
@@ -8821,7 +11237,17 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "launchctl disable \"gui/$(id -u)/com.apple.gamed\"",
+        "undo": "launchctl enable \"gui/$(id -u)/com.apple.gamed\"",
+        "check": "launchctl print gui/$(id -u)/com.apple.gamed | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_audio_midi_sample_rate_48",
@@ -8859,7 +11285,18 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.coreaudiod",
+        "key": "DefaultSampleRate",
+        "type": "int",
+        "value": "48000",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_audio_disable_ui_sounds",
@@ -8896,7 +11333,18 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.systemsound",
+        "key": "com.apple.sound.uiaudio.enabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_audio_beep_volume_0",
@@ -8933,7 +11381,18 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.systemsound",
+        "key": "com.apple.sound.beep.volume",
+        "type": "float",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_video_disable_window_restore",
@@ -8969,7 +11428,18 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSQuitAlwaysKeepsWindows",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_video_fcp_background_render",
@@ -9007,7 +11477,18 @@
     "presets": [
       "video"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.FinalCut",
+        "key": "BGRenderDisablePauseOnIdle",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dns_flush",
@@ -9042,7 +11523,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "dscacheutil -flushcache; killall -HUP mDNSResponder",
+        "undo": "",
+        "check": "dscacheutil -statistics",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_purge_memory",
@@ -9077,7 +11568,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "purge",
+        "undo": "",
+        "check": "memory_pressure | head",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_periodic_daily",
@@ -9112,7 +11613,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "periodic daily",
+        "undo": "",
+        "check": "ls /var/log/daily.out 2>/dev/null || true",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_softwareupdate_list",
@@ -9147,7 +11658,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "softwareupdate -l",
+        "undo": "",
+        "check": "softwareupdate -l",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_diskutil_verify_root",
@@ -9182,7 +11703,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "diskutil verifyVolume /",
+        "undo": "",
+        "check": "diskutil info /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_bluetooth_off",
@@ -9218,7 +11749,18 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/com.apple.Bluetooth",
+        "key": "ControllerPowerState",
+        "type": "int",
+        "value": "0; killall -HUP blued",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_wifi_off",
@@ -9254,7 +11796,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "networksetup -setairportpower Wi-Fi off",
+        "undo": "networksetup -setairportpower Wi-Fi on",
+        "check": "networksetup -getairportpower Wi-Fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_git_credential_osxkeychain",
@@ -9292,7 +11844,17 @@
     "presets": [
       "dev"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "git config --global credential.helper osxkeychain",
+        "undo": "git config --global --unset credential.helper",
+        "check": "git config --global credential.helper",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_dev_dock_expose_group",
@@ -9328,7 +11890,20 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "expose-group-apps",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_privacy_disable_analytics",
@@ -9365,7 +11940,18 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.SubmitDiagInfo",
+        "key": "AutoSubmit",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_privacy_disable_siri",
@@ -9404,7 +11990,18 @@
       "privacy",
       "clean"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.assistant.support",
+        "key": "Assistant Enabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_privacy_disable_remote_login",
@@ -9440,7 +12037,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "systemsetup -setremotelogin off",
+        "undo": "systemsetup -setremotelogin on",
+        "check": "systemsetup -getremotelogin",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_privacy_disable_airdrop",
@@ -9475,7 +12082,18 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.sharingd",
+        "key": "DiscoverableMode",
+        "type": "string",
+        "value": "Off",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_privacy_disable_handoff",
@@ -9513,7 +12131,18 @@
       "streaming",
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "\"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\"",
+        "key": "ActivityAdvertisingAllowed",
+        "type": "bool",
+        "value": "false; defaults write \"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\" ActivityReceivingAllowed -bool false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spotlight_hide_icon",
@@ -9548,7 +12177,20 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Spotlight",
+        "key": "MenuItemHidden",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Spotlight"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_network_disable_ipv6_wifi",
@@ -9584,7 +12226,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "networksetup -setv6off Wi-Fi",
+        "undo": "networksetup -setv6automatic Wi-Fi",
+        "check": "networksetup -getinfo Wi-Fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_network_dns_cloudflare",
@@ -9620,7 +12272,17 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "networksetup -setdnsservers Wi-Fi 1.1.1.1 1.0.0.1",
+        "undo": "networksetup -setdnsservers Wi-Fi empty",
+        "check": "networksetup -getdnsservers Wi-Fi",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_apfs_disable_local_snapshots_boot",
@@ -9656,7 +12318,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "tmutil listlocalsnapshots / | awk -F. '/com.apple.TimeMachine/{print $4}' | while read s; do tmutil deletelocalsnapshots \"$s\"; done",
+        "undo": "",
+        "check": "tmutil listlocalsnapshots /",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_coreaudio_restart",
@@ -9691,7 +12363,17 @@
     "status_expected": null,
     "control_type": "action",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "killall coreaudiod",
+        "undo": "",
+        "check": "pgrep coreaudiod",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_windowserver_reduce_transparency",
@@ -9727,7 +12409,18 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.universalaccess",
+        "key": "reduceTransparency",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_windowserver_reduce_motion",
@@ -9764,7 +12457,18 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.universalaccess",
+        "key": "reduceMotion",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_metal_prefer_external_gpu",
@@ -9800,7 +12504,20 @@
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "GPUSelectionPolicy",
+        "type": "int",
+        "value": "1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_hidden_on",
@@ -9838,7 +12555,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showhidden",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_recents_off2",
@@ -9876,7 +12606,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showAppExposeGestureEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_enable_slow_keys_off",
@@ -9914,7 +12657,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXEnableSlowMotionAnimation",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_window_title_icon",
@@ -9952,7 +12708,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.universalaccess",
+        "key": "showWindowTitlebarIcons",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_disable_window_restore_crash",
@@ -9990,7 +12757,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSQuitAlwaysKeepsWindows",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_disable_resume",
@@ -10028,7 +12808,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSQuitAlwaysKeepsWindows",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_sidebar_icon_small",
@@ -10066,7 +12859,18 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSTableViewDefaultSizeMode",
+        "type": "int",
+        "value": "1",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_sidebar_icon_medium",
@@ -10104,7 +12908,18 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSTableViewDefaultSizeMode",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_sidebar_icon_large",
@@ -10142,7 +12957,18 @@
     "status_expected": "3",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSTableViewDefaultSizeMode",
+        "type": "int",
+        "value": "3",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_disable_autocorrect_web",
@@ -10180,7 +13006,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "WebAutomaticSpellingCorrectionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_disable_smart_insert",
@@ -10218,7 +13055,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSAutomaticTextCompletionEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_measure_units_metric",
@@ -10256,7 +13104,18 @@
     "status_expected": "Centimeters",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleMeasurementUnits",
+        "type": "string",
+        "value": "Centimeters",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_measure_units_imperial",
@@ -10294,7 +13153,18 @@
     "status_expected": "Inches",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleMeasurementUnits",
+        "type": "string",
+        "value": "Inches",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_temperature_celsius",
@@ -10332,7 +13202,18 @@
     "status_expected": "Celsius",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleTemperatureUnit",
+        "type": "string",
+        "value": "Celsius",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_temperature_fahrenheit",
@@ -10370,7 +13251,18 @@
     "status_expected": "Fahrenheit",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleTemperatureUnit",
+        "type": "string",
+        "value": "Fahrenheit",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_clock_24h",
@@ -10408,7 +13300,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleICUForce24HourTime",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_clock_12h",
@@ -10446,7 +13349,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleICUForce12HourTime",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_menubar_date_on",
@@ -10484,7 +13398,18 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.menuextra.clock",
+        "key": "ShowDate",
+        "type": "int",
+        "value": "1",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_menubar_day_on",
@@ -10522,7 +13447,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.menuextra.clock",
+        "key": "ShowDayOfWeek",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_menubar_flash_separators",
@@ -10560,7 +13496,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.menuextra.clock",
+        "key": "FlashDateSeparators",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spaces_spans_displays_off",
@@ -10598,7 +13545,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.spaces",
+        "key": "spans-displays",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spaces_spans_displays_on",
@@ -10636,7 +13596,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.spaces",
+        "key": "spans-displays",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_mission_control_on",
@@ -10674,7 +13647,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showMissionControlGestureEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_launchpad_gesture",
@@ -10712,7 +13698,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showLaunchpadGestureEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_desktop_gesture",
@@ -10750,7 +13749,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "showDesktopGestureEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_arrange_by_name",
@@ -10788,7 +13800,20 @@
     "status_expected": "Name",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXArrangeGroupViewBy",
+        "type": "string",
+        "value": "Name",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_arrange_by_kind",
@@ -10826,7 +13851,20 @@
     "status_expected": "Kind",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXArrangeGroupViewBy",
+        "type": "string",
+        "value": "Kind",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_fx_arrange_by_date",
@@ -10864,7 +13902,20 @@
     "status_expected": "Date Modified",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXArrangeGroupViewBy",
+        "type": "string",
+        "value": "Date Modified",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_show_preview_pane",
@@ -10902,7 +13953,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ShowPreviewPane",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_open_windows_in_tabs",
@@ -10940,7 +14004,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FinderSpawnTab",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_disable_open_zip",
@@ -10978,7 +14055,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "ProhibitGoToIDisk",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_home_blank",
@@ -11016,7 +14104,18 @@
     "status_expected": "about:blank",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "HomePage",
+        "type": "string",
+        "value": "about:blank",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_disable_favorites_bar",
@@ -11054,7 +14153,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "ShowFavoritesBar",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_enable_favorites_bar",
@@ -11092,7 +14202,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "ShowFavoritesBar-v2",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_disable_tab_preview",
@@ -11130,7 +14251,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "DebugDisableTabHoverPreview",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_reader_on_articles",
@@ -11168,7 +14300,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "AutoOpenReaderForURLs",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_mail_disable_spellcheck",
@@ -11206,7 +14349,18 @@
     "status_expected": "NoSpellChecking",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.mail",
+        "key": "SpellCheckingBehavior",
+        "type": "string",
+        "value": "NoSpellChecking",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_preview_open_pdf_sidebar",
@@ -11244,7 +14398,18 @@
     "status_expected": "2",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Preview",
+        "key": "PVSidebarViewModeForPDF",
+        "type": "int",
+        "value": "2",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_quicktime_autoplay_off",
@@ -11282,7 +14447,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.QuickTimePlayerX",
+        "key": "MGPlayMovieOnOpen",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_photos_disable_shared_albums_hint",
@@ -11320,7 +14496,18 @@
     "status_expected": "1.0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Photos",
+        "key": "IPXDefaultViewerMagnification",
+        "type": "float",
+        "value": "1.0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_messages_disable_read_receipts",
@@ -11358,7 +14545,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.messages",
+        "key": "EnableReadReceipts",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_facetime_disable_auto_answer_hint",
@@ -11396,7 +14594,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.FaceTime",
+        "key": "FaceTimeAudioNotifyOnRing",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_appstore_show_debug_menu",
@@ -11434,7 +14643,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.appstore",
+        "key": "ShowDebugMenu",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_xcode_show_extra_warnings",
@@ -11472,7 +14692,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dt.Xcode",
+        "key": "IDEIndexDisable",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_focus_follows_mouse",
@@ -11510,7 +14741,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Terminal",
+        "key": "FocusFollowsMouse",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_visual_bell",
@@ -11548,7 +14790,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Terminal",
+        "key": "VisualBell",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_option_as_meta",
@@ -11586,7 +14839,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Terminal",
+        "key": "OptionKeySendsMeta",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_diskimages_skip_verify_remote",
@@ -11624,7 +14888,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.frameworks.diskimages",
+        "key": "skip-verify-remote",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_diskimages_skip_verify_locked",
@@ -11662,7 +14937,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.frameworks.diskimages",
+        "key": "skip-verify-locked",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_desktop_picture_show_on_all_spaces",
@@ -11700,7 +14986,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.WindowManager",
+        "key": "StandardHideWidgets",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_control_center_battery_percent",
@@ -11738,7 +15037,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.controlcenter",
+        "key": "BatteryShowPercentage",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_screencapture_video_no_cursor",
@@ -11776,7 +15086,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "showsCursor",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_screencapture_video_with_cursor",
@@ -11814,7 +15135,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.screencapture",
+        "key": "showsCursor",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_retries_until_hint",
@@ -11852,7 +15184,18 @@
     "status_expected": "3",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "RetriesUntilHint",
+        "type": "int",
+        "value": "3",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_disable_fde_auto_login",
@@ -11890,7 +15233,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "DisableFDEAutoLogin",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_admin_host_info",
@@ -11928,7 +15282,18 @@
     "status_expected": "HostName",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "AdminHostInfo",
+        "type": "string",
+        "value": "HostName",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_crashreporter_dialog_developer",
@@ -11966,7 +15331,18 @@
     "status_expected": "developer",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.CrashReporter",
+        "key": "DialogType",
+        "type": "string",
+        "value": "developer",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_crashreporter_dialog_basic",
@@ -12004,7 +15380,18 @@
     "status_expected": "basic",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.CrashReporter",
+        "key": "DialogType",
+        "type": "string",
+        "value": "basic",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_bluetooth_menu_extra",
@@ -12042,7 +15429,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.systemuiserver",
+        "key": "menuExtrasBluetooth",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_volume_menu_extra",
@@ -12080,7 +15480,17 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
+        "undo": "supertweaker-baseline-restore",
+        "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_time_machine_menu_extra",
@@ -12118,7 +15528,17 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool true && killall Dock",
+        "undo": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool false && killall Dock",
+        "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_airplay_menu_extra",
@@ -12156,7 +15576,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.airplay",
+        "key": "showInMenuBarIfPresent",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_show_indicators_off",
@@ -12194,7 +15625,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "show-process-indicators",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dock_scroll_open_off",
@@ -12232,7 +15676,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "scroll-to-open",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_new_window_documents",
@@ -12270,7 +15727,20 @@
     "status_expected": "PfDo",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "NewWindowTarget",
+        "type": "string",
+        "value": "PfDo",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_new_window_desktop",
@@ -12308,7 +15778,20 @@
     "status_expected": "PfDe",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "NewWindowTarget",
+        "type": "string",
+        "value": "PfDe",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_expand_save_dialog_print_alias",
@@ -12346,7 +15829,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "PMPrintingExpandedStateForPrint2",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_use_icloud_desktop_off",
@@ -12384,7 +15878,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXICloudDriveDesktop",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_global_use_icloud_documents_off",
@@ -12422,7 +15929,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "FXICloudDriveDocuments",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_hot_corners_disable_all",
@@ -12460,7 +15980,20 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "wvous-tl-corner",
+        "type": "int",
+        "value": "1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_hot_corners_tr_off",
@@ -12498,7 +16031,20 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "wvous-tr-corner",
+        "type": "int",
+        "value": "1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_hot_corners_bl_off",
@@ -12536,7 +16082,20 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "wvous-bl-corner",
+        "type": "int",
+        "value": "1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_hot_corners_br_off",
@@ -12574,7 +16133,20 @@
     "status_expected": "1",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dock",
+        "key": "wvous-br-corner",
+        "type": "int",
+        "value": "1",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dashboard_off",
@@ -12612,7 +16184,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dashboard",
+        "key": "mcx-disabled",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dashboard_devmode",
@@ -12650,7 +16235,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.dashboard",
+        "key": "devmode",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spaces_switch_on_activate",
@@ -12688,7 +16286,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleSpacesSwitchOnActivate",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spaces_no_switch_on_activate",
@@ -12726,7 +16337,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleSpacesSwitchOnActivate",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_help_viewer_float_off",
@@ -12764,7 +16388,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.helpviewer",
+        "key": "NormalWindow",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_text_input_menu_on",
@@ -12802,7 +16437,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.HIToolbox",
+        "key": "AppleEnabledInputSourcesMenu",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_dictation_auto_punct_off",
@@ -12840,7 +16486,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.speech.recognition.AppleSpeechRecognition.prefs",
+        "key": "DictationIMMasterDictationEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_siri_voice_feedback_off",
@@ -12878,7 +16535,18 @@
     "status_expected": "0",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.assistant.backedup",
+        "key": "UseDeviceSpeakerForTTS",
+        "type": "int",
+        "value": "0",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spotlight_apps_only",
@@ -12916,7 +16584,18 @@
     "status_expected": "APPLICATIONS",
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Spotlight",
+        "key": "orderedItems",
+        "type": "string",
+        "value": "APPLICATIONS",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_maxfiles_launchdaemon",
@@ -12954,7 +16633,17 @@
     "presets": [
       "dev"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "cat > /Library/LaunchDaemons/com.supertweaker.maxfiles.plist <<'EOF'\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>com.supertweaker.maxfiles</string>\n<key>ProgramArguments</key><array>\n<string>/usr/sbin/sysctl</string><string>-w</string>\n<string>kern.maxfiles=65536</string><string>kern.maxfilesperproc=32768</string>\n</array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\nEOF\nchown root:wheel /Library/LaunchDaemons/com.supertweaker.maxfiles.plist\nchmod 0644 /Library/LaunchDaemons/com.supertweaker.maxfiles.plist\nlaunchctl bootstrap system /Library/LaunchDaemons/com.supertweaker.maxfiles.plist || launchctl load /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
+        "undo": "launchctl bootout system /Library/LaunchDaemons/com.supertweaker.maxfiles.plist || launchctl unload /Library/LaunchDaemons/com.supertweaker.maxfiles.plist; rm -f /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
+        "check": "sysctl kern.maxfiles kern.maxfilesperproc; ls /Library/LaunchDaemons/com.supertweaker.maxfiles.plist",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_cursor_shake_magnify_off",
@@ -12992,7 +16681,18 @@
     "presets": [
       "video"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "CGDisableCursorLocationMagnification",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_stage_manager_off",
@@ -13030,7 +16730,18 @@
     "presets": [
       "gaming"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.WindowManager",
+        "key": "GloballyEnabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_app_nap_logic_off",
@@ -13068,7 +16779,18 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.logic10",
+        "key": "NSAppSleepDisabled",
+        "type": "bool",
+        "value": "YES",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_pmset_audio_ac",
@@ -13106,7 +16828,17 @@
     "presets": [
       "audio"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -c powernap 0; pmset -c standby 0; pmset -c autopoweroff 0",
+        "undo": "pmset -c powernap 1; pmset -c standby 1; pmset -c autopoweroff 1",
+        "check": "pmset -g custom",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_pmset_battery_save",
@@ -13144,7 +16876,17 @@
     "presets": [
       "battery"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pmset -b powernap 0; pmset -b lowpowermode 1",
+        "undo": "pmset -b powernap 1; pmset -b lowpowermode 0",
+        "check": "pmset -g custom",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_game_mode_note",
@@ -13178,9 +16920,19 @@
     "restore": "",
     "status": "sw_vers -productVersion",
     "status_expected": null,
-    "control_type": "action",
+    "control_type": "info",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "sw_vers -productVersion",
+        "undo": "",
+        "check": "sw_vers -productVersion",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_coreaudiod_note",
@@ -13214,9 +16966,19 @@
     "restore": "",
     "status": "pgrep coreaudiod",
     "status_expected": null,
-    "control_type": "action",
+    "control_type": "info",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "pgrep coreaudiod",
+        "undo": "",
+        "check": "pgrep coreaudiod",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_hosts_telemetry_block",
@@ -13253,7 +17015,20 @@
     "presets": [
       "privacy"
     ],
-    "applies_to": []
+    "applies_to": [],
+    "ops": [
+      {
+        "kind": "marker_block",
+        "path": "/etc/hosts",
+        "start": "# >>> SuperTweaker v3 START",
+        "end": "# <<< SuperTweaker v3 END",
+        "lines": [
+          "0.0.0.0 vortex.data.microsoft.com",
+          "0.0.0.0 settings-win.data.microsoft.com"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_terminal_unlimited_scrollback",
@@ -13295,7 +17070,17 @@
     "status_expected": "0",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" ~/Library/Preferences/com.apple.Terminal.plist && /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" ~/Library/Preferences/com.apple.Terminal.plist",
+        "undo": "supertweaker-baseline-restore",
+        "check": "defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_sudo_touchid",
@@ -13336,7 +17121,17 @@
     "status_expected": "pam_tid.so",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "touch /etc/pam.d/sudo_local && grep -Fq 'SuperTweaker sudo_local START' /etc/pam.d/sudo_local || printf '%s\\n' '# >>> SuperTweaker sudo_local START' 'auth       sufficient     pam_tid.so' '# <<< SuperTweaker sudo_local END' >> /etc/pam.d/sudo_local",
+        "undo": "awk 'BEGIN{skip=0} $0==\"# >>> SuperTweaker sudo_local START\"{skip=1; next} $0==\"# <<< SuperTweaker sudo_local END\"{skip=0; next} skip==0{print}' /etc/pam.d/sudo_local > /etc/pam.d/sudo_local.sttmp && mv /etc/pam.d/sudo_local.sttmp /etc/pam.d/sudo_local",
+        "check": "grep -F 'SuperTweaker sudo_local' /etc/pam.d/sudo_local",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_font_smoothing_medium",
@@ -13379,7 +17174,20 @@
     "status_expected": "2",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "AppleFontSmoothing",
+        "type": "int",
+        "value": "2",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_disable_automatic_termination",
@@ -13422,7 +17230,20 @@
     "status_expected": "true",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "NSDisableAutomaticTermination",
+        "type": "bool",
+        "value": "true",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_menubar_show_bluetooth",
@@ -13465,7 +17286,20 @@
     "status_expected": "18",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.controlcenter",
+        "key": "Bluetooth",
+        "type": "int",
+        "value": "18",
+        "killall": [
+          "Dock"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_softwareupdate_disable_auto_download",
@@ -13507,7 +17341,18 @@
     "status_expected": "0",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/com.apple.SoftwareUpdate",
+        "key": "AutomaticDownload",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_hidpi_enable_scaled_resolutions",
@@ -13549,7 +17394,18 @@
     "status_expected": "1",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "/Library/Preferences/com.apple.windowserver",
+        "key": "DisplayResolutionEnabled",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_no_window_on_removable",
@@ -13592,7 +17448,20 @@
     "status_expected": "false",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "OpenWindowForNewRemovableDisk",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_spring_loaded_folders_off",
@@ -13635,7 +17504,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.springing.enabled",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_mouse_linear_scaling_v31",
@@ -13678,7 +17558,18 @@
     "status_expected": "-1",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "NSGlobalDomain",
+        "key": "com.apple.mouse.scaling",
+        "type": "float",
+        "value": "-1",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_find_word_starts",
@@ -13721,7 +17612,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "FindOnPageMatchesWordStartsOnly",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_safari_show_favorites_proxies",
@@ -13764,7 +17666,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.Safari",
+        "key": "ProxiesInBookmarksBar",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_image_capture_disable_hotplug",
@@ -13807,7 +17720,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.ImageCapture",
+        "key": "disableHotPlug",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_crashreporter_use_unc",
@@ -13850,7 +17774,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.CrashReporter",
+        "key": "UseUNC",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_sysctl_maxsockbuf_8m",
@@ -13892,7 +17827,17 @@
     "status_expected": "8388608",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "command",
+        "apply": "sysctl -w kern.ipc.maxsockbuf=8388608 && printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">' '<plist version=\"1.0\"><dict><key>Label</key><string>io.teamofcats.supertweaker.maxsockbuf</string><key>ProgramArguments</key><array><string>/usr/sbin/sysctl</string><string>-w</string><string>kern.ipc.maxsockbuf=8388608</string></array><key>RunAtLoad</key><true/></dict></plist>' > /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist && launchctl bootstrap system /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist",
+        "undo": "supertweaker-baseline-restore",
+        "check": "sysctl -n kern.ipc.maxsockbuf",
+        "raw": true
+      }
+    ],
+    "raw_fallback": true
   },
   {
     "id": "mac_simulator_hardware_keyboard",
@@ -13935,7 +17880,18 @@
     "status_expected": "true",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.iphonesimulator",
+        "key": "ConnectHardwareKeyboard",
+        "type": "bool",
+        "value": "true",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_loginwindow_disable_reopen",
@@ -13978,7 +17934,18 @@
     "status_expected": "false",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.loginwindow",
+        "key": "TALLogoutSavesState",
+        "type": "bool",
+        "value": "false",
+        "killall": []
+      }
+    ],
+    "raw_fallback": false
   },
   {
     "id": "mac_finder_create_desktop_off",
@@ -14020,6 +17987,19 @@
     "status_expected": "0",
     "control_type": "toggle",
     "conflicts_with": [],
-    "presets": []
+    "presets": [],
+    "ops": [
+      {
+        "kind": "defaults",
+        "domain": "com.apple.finder",
+        "key": "CreateDesktop",
+        "type": "bool",
+        "value": "false",
+        "killall": [
+          "Finder"
+        ]
+      }
+    ],
+    "raw_fallback": false
   }
 ]

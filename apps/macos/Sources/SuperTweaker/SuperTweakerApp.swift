@@ -28,7 +28,11 @@ enum CatalogLocator {
 struct SuperTweakerApp: App {
     init() {
         if CLI.wantsCLI(CommandLine.arguments) {
-            exit(CLI.run(args: CommandLine.arguments, catalog: CatalogLocator.find()))
+            let args = Array(CommandLine.arguments.dropFirst().filter { $0 != "--cli" })
+            let result = CoreClient.run(args: ["--os", "macos"] + args)
+            if !result.1.isEmpty { fputs(result.1, stdout) }
+            if !result.2.isEmpty { fputs(result.2, stderr) }
+            exit(result.0)
         }
         if geteuid() == 0 {
             fputs("SuperTweaker must not run as root.\n", stderr)
@@ -432,8 +436,33 @@ struct ContentView: View {
             }
             Button(lang == "ru" ? "Восстановить" : "Restore") {
                 let ids = applied.filter { engine?.tweaks[$0]?.reversible == true }
-                _ = engine?.applyMany(ids: Array(ids), op: "restore")
-                refreshVisibleStatus()
+                let adminIds = ids.filter { engine?.tweaks[$0]?.requires_admin == true }
+                let userIds = ids.filter { engine?.tweaks[$0]?.requires_admin != true }
+                if !adminIds.isEmpty {
+                    let alert = NSAlert()
+                    alert.messageText = lang == "ru" ? "Нужны права администратора" : "Administrator rights required"
+                    alert.informativeText = lang == "ru"
+                        ? "Откат системных твиков запросит пароль администратора."
+                        : "Restoring system tweaks will ask for an administrator password."
+                    alert.addButton(withTitle: lang == "ru" ? "Запросить права" : "Request rights")
+                    alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+                    if alert.runModal() != .alertFirstButtonReturn { return }
+                }
+                Task.detached {
+                    for id in userIds {
+                        let result = CoreClient.apply(id: id, op: "restore")
+                        if result.exitCode != 0 {
+                            await MainActor.run { errorText = result.stderr }
+                        }
+                    }
+                    if !adminIds.isEmpty {
+                        let result = CoreClient.elevate(ids: Array(adminIds), op: "restore")
+                        if result.exitCode != 0 {
+                            await MainActor.run { errorText = result.stderr.isEmpty ? "restore failed" : result.stderr }
+                        }
+                    }
+                    await MainActor.run { refreshVisibleStatus() }
+                }
             }
             Button(lang == "ru" ? "Удалить" : "Delete") {
                 let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker/baseline.json")
@@ -465,11 +494,11 @@ struct ContentView: View {
     private var about: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("SuperTweaker").font(.title2)
-            Text((lang == "ru" ? "Версия " : "Version ") + "3.1.0").foregroundStyle(.secondary)
+            Text((lang == "ru" ? "Версия " : "Version ") + "4.0.0").foregroundStyle(.secondary)
             Text(ProcessInfo.processInfo.operatingSystemVersionString).foregroundStyle(.secondary)
             Button(lang == "ru" ? "Копировать сведения о системе" : "Copy system info") {
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString("SuperTweaker 3.1.0\n\(ProcessInfo.processInfo.operatingSystemVersionString)\nlang=\(lang)", forType: .string)
+                NSPasteboard.general.setString("SuperTweaker 4.0.0\n\(ProcessInfo.processInfo.operatingSystemVersionString)\nlang=\(lang)", forType: .string)
             }
             Text(lang == "ru"
                  ? "Спасибо Марку Аддерли (Mark Adderly), автору MakuTweaker. SuperTweaker вдохновлён MakuTweaker. Марк лично разрешил использовать идеи и наработки MakuTweaker."
@@ -525,9 +554,19 @@ struct ContentView: View {
                 return
             }
         }
-        let result = engine.applyMany(ids: chosen.map(\.id), op: "apply")
-        if result.exitCode != 0 {
-            errorText = result.stderr.isEmpty ? "error" : result.stderr
+        let adminIds = chosen.filter { $0.requires_admin == true }.map(\.id)
+        let userIds = chosen.filter { $0.requires_admin != true }.map(\.id)
+        var failed = ""
+        for id in userIds {
+            let result = CoreClient.apply(id: id, op: "apply")
+            if result.exitCode != 0 { failed = result.stderr.isEmpty ? "error" : result.stderr }
+        }
+        if !adminIds.isEmpty {
+            let result = CoreClient.elevate(ids: adminIds, op: "apply")
+            if result.exitCode != 0 { failed = result.stderr.isEmpty ? "error" : result.stderr }
+        }
+        if !failed.isEmpty {
+            errorText = failed
         } else {
             errorText = ""
             refreshVisibleStatus()
@@ -548,7 +587,12 @@ struct ContentView: View {
             applyMany([tweak.id])
             return
         }
-        let result = engine.apply(id: tweak.id, op: op)
+        let result: CommandResult
+        if tweak.requires_admin == true {
+            result = CoreClient.elevate(ids: [tweak.id], op: op)
+        } else {
+            result = CoreClient.apply(id: tweak.id, op: op)
+        }
         if result.exitCode != 0 {
             errorText = result.stderr.isEmpty ? "error" : result.stderr
         } else {
@@ -561,8 +605,8 @@ struct ContentView: View {
     private func exportPreset(id: String, ids: [String]) {
         let dest = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/SuperTweaker/supertweaker-\(id).sh")
-        let code = CLI.run(args: ["SuperTweaker", "export", "--preset", id, "--out", dest.path], catalog: CatalogLocator.find())
-        errorText = code == 0 ? dest.path : "export failed"
+        let result = CoreClient.run(args: ["--os", "macos", "export", "--preset", id, "--out", dest.path])
+        errorText = result.0 == 0 ? dest.path : (result.2.isEmpty ? "export failed" : result.2)
     }
 
     private func load() {
@@ -579,13 +623,17 @@ struct ContentView: View {
 
     private func refreshVisibleStatus() {
         guard let engine else { return }
-        for tweak in filteredTweaks() {
-            guard let expected = tweak.check_applied, !expected.isEmpty else { continue }
-            let result = engine.apply(id: tweak.id, op: "status")
-            if result.stdout.localizedCaseInsensitiveContains(expected) {
-                applied.insert(tweak.id)
-            } else {
-                applied.remove(tweak.id)
+        let ids = filteredTweaks().map(\.id)
+        Task.detached {
+            let statuses = CoreClient.statusMany(ids: ids)
+            await MainActor.run {
+                for id in ids {
+                    if statuses[id] == "applied" {
+                        applied.insert(id)
+                    } else {
+                        applied.remove(id)
+                    }
+                }
             }
         }
     }

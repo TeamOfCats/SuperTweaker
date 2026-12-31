@@ -1,5 +1,25 @@
 # Changelog
 
+## 4.0.0 — unreleased
+
+### English
+- Replaced the three independent engines (C#, Swift, Python) with one shared Rust core and CLI binary `supertweaker`.
+- Native GUIs stay thin: WPF on Windows, SwiftUI on macOS, GTK4/Libadwaita on Linux. They call the core as a subprocess with JSON, which keeps elevation, packaging, and debugging the same on all three platforms.
+- Catalogs now carry declarative `ops` (registry, defaults, sysctl, gsettings, service, scheduled task, marker-block). Raw shell remains an explicit `raw_fallback`.
+- Baseline snapshots store `existed` plus the original value/type, so restore can delete a key that was missing instead of writing a guessed default.
+- `--dry-run` writes nothing. The elevated helper is `--helper apply id1,id2`, loads the catalog only from the install location, and accepts tweak ids only.
+- Script export writes PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, and bash/zsh LF, with quoting and `%1` escaping.
+- CI builds and tests the core on Windows, macOS, and Linux. This branch does not publish a release.
+
+### Русский
+- Три независимых движка (C#, Swift, Python) заменены одним общим ядром на Rust и CLI `supertweaker`.
+- Нативные GUI остаются тонкими: WPF, SwiftUI и GTK4/Libadwaita. Они вызывают ядро как процесс с JSON-выводом — так проще elevation, упаковка и отладка на всех ОС.
+- В каталогах появились декларативные `ops`. Сырые shell-команды остаются только с флагом `raw_fallback`.
+- Baseline хранит `existed` и исходное значение, поэтому откат удаляет ключ, которого не было, а не пишет выдуманный дефолт.
+- `--dry-run` ничего не пишет. Elevated helper: `--helper apply id1,id2`, каталог только из места установки, на вход только id твиков.
+- Экспорт скриптов: PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, bash/zsh LF.
+- CI собирает и тестирует ядро на трёх ОС. Релиз с этой ветки не публикуется.
+
 ## 3.1.0 — 2026-12-31
 
 ### English

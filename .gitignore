@@ -5,6 +5,8 @@ desktop/dist/
 .DS_Store
 desktop/state/
 **/bin/
+!core/src/bin/
+!core/src/bin/**
 **/obj/
 **/.build/
 **/__pycache__/
@@ -12,4 +14,5 @@ desktop/state/
 apps/linux/.venv/
 dist/
 publish/
+core/target/
 

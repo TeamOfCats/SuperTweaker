@@ -10,7 +10,7 @@ on:
       tag:
         description: Release tag to create or update (must start with v)
         required: true
-        default: v3.1.0
+        default: v4.0.0
         type: string
 
 permissions:
@@ -50,7 +50,7 @@ jobs:
             tag="${INPUT_TAG}"
             publish_release=true
           else
-            tag="v3.1.0"
+            tag="v4.0.0"
           fi
           if [[ ! "${tag}" =~ ^v[0-9]+([.][0-9A-Za-z._-]+)*$ ]]; then
             echo "Release tag must look like vX.Y.Z, got: ${tag}" >&2
@@ -65,7 +65,7 @@ jobs:
   validate:
     name: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -86,14 +86,39 @@ jobs:
         with:
           go-version: "1.22"
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.83.0"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: core
+
       - name: Validate catalogs
         run: python3 tests/validate_catalogs.py
+
+      - name: Format and lint shared core
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --manifest-path core/Cargo.toml --check
+          cargo clippy --manifest-path core/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Audit shared core dependencies
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo +1.88.0 install cargo-audit --locked --version 0.23.0
+          cargo audit --file core/Cargo.lock
+
+      - name: Test shared Rust core
+        run: cargo test --manifest-path core/Cargo.toml --locked
 
       - name: Run hosts and engine unit tests
         run: python3 tests/test_engine.py
 
       - name: Compile Linux Python sources
-        run: python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py tests/validate_catalogs.py tests/test_engine.py tests/test_cli.py
+        run: python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py apps/linux/core_client.py tests/validate_catalogs.py tests/test_engine.py tests/test_cli.py
 
       - name: Run CLI smoke tests
         run: python3 tests/test_cli.py
@@ -115,7 +140,7 @@ jobs:
     name: build-windows
     needs: [prepare]
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -127,20 +152,36 @@ jobs:
           cache: true
           cache-dependency-path: apps/windows/**/*.csproj
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.83.0"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: core
+
+      - name: Test shared Rust core
+        run: cargo test --manifest-path core/Cargo.toml --locked
+
+      - name: Build shared core
+        run: cargo build --manifest-path core/Cargo.toml --release --locked
+
       - name: CLI smoke test
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $core = Join-Path $PWD "core/target/release/supertweaker.exe"
+          if (-not (Test-Path $core)) { throw "supertweaker.exe missing" }
+          & $core --os windows --lang en
+          if ($LASTEXITCODE -ne 0) { throw "help failed" }
+          & $core version
+          if ($LASTEXITCODE -ne 0) { throw "version failed" }
+          & $core --os windows --fake apply --dry-run win_audio_disable_ducking
+          if ($LASTEXITCODE -ne 0) { throw "dry-run failed" }
           dotnet build apps/windows/SuperTweaker.Core/SuperTweaker.Core.csproj -c Release --nologo
           dotnet build apps/windows/SuperTweaker/SuperTweaker.csproj -c Release --nologo
-          $exe = Get-ChildItem -Recurse -Filter SuperTweaker.exe apps/windows/SuperTweaker/bin/Release | Select-Object -First 1
-          if (-not $exe) { throw "SuperTweaker.exe missing" }
-          & $exe.FullName --lang en
-          if ($LASTEXITCODE -ne 0) { throw "help failed" }
-          & $exe.FullName version
-          if ($LASTEXITCODE -ne 0) { throw "version failed" }
-          & $exe.FullName apply --dry-run win_audio_disable_ducking
-          if ($LASTEXITCODE -ne 0) { throw "dry-run failed" }
 
       - name: Restore and test
         shell: pwsh
@@ -182,6 +223,7 @@ jobs:
             throw "Publish did not produce SuperTweaker.exe"
           }
 
+          Copy-Item "core/target/release/supertweaker.exe" (Join-Path $publishDir "supertweaker.exe") -Force
           $catalogDir = Join-Path $publishDir "catalog"
           New-Item -ItemType Directory -Force -Path $catalogDir | Out-Null
           Copy-Item catalog/windows.json (Join-Path $catalogDir "windows.json") -Force
@@ -227,7 +269,7 @@ jobs:
     name: build-macos
     needs: [prepare]
     runs-on: macos-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -238,12 +280,29 @@ jobs:
           path: apps/macos/.build
           key: swift-${{ runner.os }}-${{ hashFiles('apps/macos/Package.swift', 'apps/macos/Sources/**', 'apps/macos/Tests/**') }}
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.83.0"
+          targets: "aarch64-apple-darwin,x86_64-apple-darwin"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: core
+
       - name: Show Swift toolchain
         run: |
           set -euo pipefail
           swift --version
           uname -m
           xcodebuild -version || true
+
+      - name: Test shared Rust core
+        run: cargo test --manifest-path core/Cargo.toml --locked
+
+      - name: Build shared core for client tests
+        run: cargo build --manifest-path core/Cargo.toml --locked
 
       - name: Run macOS engine unit tests
         working-directory: apps/macos
@@ -266,18 +325,31 @@ jobs:
             echo "universal=false" >> "$GITHUB_ENV"
           fi
 
+      - name: Build shared core
+        run: |
+          set -euo pipefail
+          mkdir -p core/target/release
+          if cargo build --manifest-path core/Cargo.toml --release --locked --target aarch64-apple-darwin \
+            && cargo build --manifest-path core/Cargo.toml --release --locked --target x86_64-apple-darwin; then
+            lipo -create \
+              core/target/aarch64-apple-darwin/release/supertweaker \
+              core/target/x86_64-apple-darwin/release/supertweaker \
+              -output core/target/release/supertweaker
+          else
+            echo "::warning title=macOS core universal build failed::Falling back to the runner architecture."
+            cargo build --manifest-path core/Cargo.toml --release --locked
+          fi
+          test -x core/target/release/supertweaker
+
       - name: CLI smoke test
         run: |
           set -euo pipefail
-          bin=""
-          for candidate in             "apps/macos/.build/apple/Products/Release/SuperTweaker"             "apps/macos/.build/release/SuperTweaker"             "apps/macos/.build/arm64-apple-macosx/release/SuperTweaker"             "apps/macos/.build/x86_64-apple-macosx/release/SuperTweaker"
-          do
-            if [[ -x "$candidate" ]]; then bin="$candidate"; break; fi
-          done
-          test -n "$bin"
-          "$bin" --lang en
+          bin="core/target/release/supertweaker"
+          test -x "$bin"
+          "$bin" --os macos --lang en
           "$bin" version
-          "$bin" apply --dry-run mac_sudo_touchid
+          "$bin" --os macos --fake apply --dry-run mac_finder_show_all_extensions
+          (cd apps/macos && swift test)
 
       - name: Package .app bundle
         env:
@@ -317,6 +389,11 @@ jobs:
           mkdir -p "$stage/Contents/MacOS" "$stage/Contents/Resources/catalog"
           cp "$binary" "$stage/Contents/MacOS/SuperTweaker"
           chmod +x "$stage/Contents/MacOS/SuperTweaker"
+          cp core/target/release/supertweaker "$stage/Contents/MacOS/supertweaker"
+          chmod +x "$stage/Contents/MacOS/supertweaker"
+          mkdir -p "$stage/Contents/MacOS/catalog"
+          cp catalog/macos.json "$stage/Contents/MacOS/catalog/macos.json"
+          cp catalog/presets.json "$stage/Contents/MacOS/catalog/presets.json"
           cp catalog/macos.json "$stage/Contents/Resources/catalog/macos.json"
           cp catalog/presets.json "$stage/Contents/Resources/catalog/presets.json"
           for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md CHANGELOG.md README_IF_NOT_STARTED.txt; do
@@ -419,7 +496,7 @@ jobs:
     name: build-linux
     needs: [prepare]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -432,22 +509,39 @@ jobs:
             python3 python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 \
             libgtk-4-1 libadwaita-1-0
 
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.83.0"
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: core
+
+      - name: Test and build shared core
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path core/Cargo.toml --locked
+          cargo build --manifest-path core/Cargo.toml --release --locked
+
       - name: Verify Python syntax and GTK4/Libadwaita structure
         run: |
           set -euo pipefail
           # Distro PyGObject lives on the system interpreter, not the hosted toolcache Python.
-          /usr/bin/python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py
+          /usr/bin/python3 -m py_compile apps/linux/engine.py apps/linux/helper.py apps/linux/supertweaker.py apps/linux/cli.py apps/linux/core_client.py
           test -x apps/linux/run.sh
           test -f apps/linux/engine.py
           test -f apps/linux/helper.py
           test -f apps/linux/supertweaker.py
+          test -f apps/linux/core_client.py
           test -f apps/linux/cli.py
           test -f apps/linux/supertweaker.png
           test -f apps/linux/themes/workshop.css
           grep -q 'gi.require_version("Gtk", "4.0")' apps/linux/supertweaker.py
           grep -q 'gi.require_version("Adw", "1")' apps/linux/supertweaker.py
           grep -q 'Adw.Application' apps/linux/supertweaker.py
-          grep -q 'from engine import' apps/linux/supertweaker.py
+          grep -q 'from core_client import' apps/linux/supertweaker.py
           /usr/bin/python3 - <<'PY'
           import ast
           from pathlib import Path
@@ -468,11 +562,14 @@ jobs:
           set -euo pipefail
           pkg="SuperTweaker-${VERSION}-linux-gtk4"
           rm -rf "dist/${pkg}" dist/*.tar.gz
-          mkdir -p "dist/${pkg}/apps/linux" "dist/${pkg}/catalog"
+          mkdir -p "dist/${pkg}/apps/linux" "dist/${pkg}/catalog" "dist/${pkg}/apps/linux/catalog"
           cp -a apps/linux/. "dist/${pkg}/apps/linux/"
           find "dist/${pkg}/apps/linux" -type d -name '__pycache__' -prune -exec rm -rf {} +
           find "dist/${pkg}/apps/linux" -type f -name '*.pyc' -delete
+          cp core/target/release/supertweaker "dist/${pkg}/apps/linux/supertweaker"
+          cp core/target/release/supertweaker "dist/${pkg}/supertweaker"
           cp catalog/linux.json catalog/presets.json "dist/${pkg}/catalog/"
+          cp catalog/linux.json catalog/presets.json "dist/${pkg}/apps/linux/catalog/"
           for doc in CREDITS.md LICENSE THIRD_PARTY_LICENSES.md README.md CHANGELOG.md; do
             if [[ -f "$doc" ]]; then
               cp "$doc" "dist/${pkg}/$doc"
@@ -483,16 +580,20 @@ jobs:
           chmod +x "dist/${pkg}/apps/linux/run.sh" \
             "dist/${pkg}/apps/linux/helper.py" \
             "dist/${pkg}/apps/linux/supertweaker.py" \
-            "dist/${pkg}/apps/linux/cli.py"
-          # engine.py resolves catalogs from parents[2], so keep apps/linux + catalog layout.
+            "dist/${pkg}/apps/linux/cli.py" \
+            "dist/${pkg}/apps/linux/supertweaker" \
+            "dist/${pkg}/supertweaker"
           /usr/bin/python3 - <<PY
           from pathlib import Path
           root = Path("dist/${pkg}")
-          engine = (root / "apps/linux/engine.py").read_text(encoding="utf-8")
-          assert 'parents[2]' in engine
           assert (root / "catalog/linux.json").is_file()
           assert (root / "catalog/presets.json").is_file()
+          assert (root / "apps/linux/supertweaker").is_file()
           PY
+          "dist/${pkg}/apps/linux/supertweaker" --os linux version
+          "dist/${pkg}/apps/linux/run.sh" version
+          "dist/${pkg}/apps/linux/run.sh" --cli version
+          python3 tests/test_cli.py
           tar -C dist -czf "dist/${pkg}.tar.gz" "$pkg"
           tar -tzf "dist/${pkg}.tar.gz"
           ls -lh "dist/${pkg}.tar.gz"
@@ -553,11 +654,11 @@ jobs:
 
           ## English
 
-          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,094 deep tweaks** (377 Windows / 359 Linux / 358 macOS).
+          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,094 deep tweaks** (377 Windows / 359 Linux / 358 macOS). Apply, rollback, CLI, and script export now live in one shared Rust core.
 
-          - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build
-          - **macOS:** SwiftUI / AppKit app bundle
-          - **Linux:** GTK4 / Libadwaita Python app
+          - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build plus `supertweaker.exe`
+          - **macOS:** SwiftUI / AppKit app bundle plus the shared `supertweaker` helper
+          - **Linux:** GTK4 / Libadwaita Python app plus the shared `supertweaker` binary
           - Data-driven catalogs and presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
           - CLI and script export on all three apps; optional Workshop / Terminal / High contrast themes
           - MIT License
@@ -582,11 +683,11 @@ jobs:
 
           ## Русский
 
-          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 094 глубоких твиков** (377 Windows / 359 Linux / 358 macOS).
+          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 094 глубоких твиков** (377 Windows / 359 Linux / 358 macOS). Применение, откат, CLI и экспорт скриптов теперь выполняет одно общее ядро на Rust.
 
-          - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64`
-          - **macOS:** приложение SwiftUI / AppKit
-          - **Linux:** GTK4 / Libadwaita
+          - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64` и `supertweaker.exe`
+          - **macOS:** приложение SwiftUI / AppKit и общее ядро `supertweaker`
+          - **Linux:** GTK4 / Libadwaita и общее ядро `supertweaker`
           - Каталоги и подборки: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
           - CLI и экспорт скриптов; необязательные темы «Мастерская», «Терминал» и «Контраст»
           - Лицензия MIT

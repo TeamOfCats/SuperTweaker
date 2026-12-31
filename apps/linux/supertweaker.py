@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""SuperTweaker v3.1 native Linux GUI (GTK4 + Libadwaita). Never run as root."""
+"""SuperTweaker v4.0 native Linux GUI (GTK4 + Libadwaita). Never run as root."""
 from __future__ import annotations
 
 import json
 import os
+import threading
 import platform
 import shutil
 import subprocess
@@ -24,10 +25,10 @@ def _wants_cli(argv: list[str]) -> bool:
 
 
 if _wants_cli(sys.argv):
-    from cli import main as cli_main
+    from core_client import find_binary
 
     cleaned = [a for a in sys.argv[1:] if a != "--cli"]
-    raise SystemExit(cli_main(cleaned))
+    os.execv(str(find_binary()), [str(find_binary()), "--os", "linux", *cleaned])
 
 import gi
 
@@ -37,18 +38,16 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 from engine import (  # noqa: E402
     DATA_DIR,
-    apply_tweak,
-    capture_baseline,
     export_preset,
     import_preset,
     load_catalog,
     load_presets,
     log_event,
 )
-from cli import render_script  # noqa: E402
+from core_client import apply_tweak, elevate, export_script, status_many  # noqa: E402
 
 APP_ID = "io.teamofcats.SuperTweaker"
-VERSION = "3.1.0"
+VERSION = "4.0.0"
 SETTINGS_PATH = DATA_DIR / "settings.json"
 
 STRINGS = {
@@ -81,7 +80,7 @@ STRINGS = {
         "applied": "Применён",
         "error": "Ошибка",
         "info": "Справка",
-        "cli_hint": "Терминал: python3 apps/linux/supertweaker.py list | apply | revert | preset | export",
+        "cli_hint": "Терминал: supertweaker list | apply | revert | preset | export",
         "cancel": "Отмена",
         "user_only": "Применить только без прав root ({k})",
         "request_root": "Запросить права root и применить все",
@@ -150,7 +149,7 @@ STRINGS = {
         "applied": "Applied",
         "error": "Error",
         "info": "Info",
-        "cli_hint": "Terminal: python3 apps/linux/supertweaker.py list | apply | revert | preset | export",
+        "cli_hint": "Terminal: supertweaker list | apply | revert | preset | export",
         "cancel": "Cancel",
         "user_only": "Apply only tweaks without root rights ({k})",
         "request_root": "Request root rights and apply all",
@@ -256,6 +255,8 @@ class SuperTweakerApp(Adw.Application):
         self.quick_apply_btn: Gtk.Button | None = None
         self.make_snapshot = True
         self.rights_banner = ""
+        self.core_banner = ""
+        self.busy = False
         self.skipped_admin: list[str] = []
         self.baseline_ready = False
         self.css_provider: Gtk.CssProvider | None = None
@@ -434,19 +435,27 @@ class SuperTweakerApp(Adw.Application):
         return [item for item in self.catalog if item.get("ui_category") == self.current]
 
     def refresh_visible_status(self) -> bool:
-        for item in self.visible_items():
-            if item.get("control_type") == "info":
-                continue
-            result = apply_tweak(item["id"], "status")
-            expected = item.get("check_applied") or item.get("status_expected")
-            stdout = result.get("stdout") or ""
-            if expected and str(expected) in stdout:
-                self.status[item["id"]] = "applied"
-            elif result.get("exitCode") not in (0, None) and item.get("requires_admin"):
-                self.status[item["id"]] = "unknown"
-            else:
-                self.status[item["id"]] = "idle"
-        self.rebuild()
+        visible = [item["id"] for item in self.visible_items() if item.get("control_type") != "info"]
+
+        def work() -> None:
+            try:
+                found = status_many(visible)
+                error = ""
+            except Exception as exc:  # noqa: BLE001
+                found, error = {}, str(exc)
+
+            def done() -> bool:
+                if error:
+                    self.core_banner = "Ядро не найдено / неверный ответ"
+                else:
+                    self.core_banner = ""
+                    self.status.update(found)
+                self.rebuild()
+                return False
+
+            GLib.idle_add(done)
+
+        threading.Thread(target=work, daemon=True).start()
         return False
 
     def rebuild(self) -> None:
@@ -458,6 +467,21 @@ class SuperTweakerApp(Adw.Application):
         self.stack.set_visible_child_name("page")
 
     def build_page(self) -> Gtk.Widget:
+        if self.core_banner:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            banner.set_margin_start(12)
+            banner.set_margin_end(12)
+            banner.set_margin_top(8)
+            label = Gtk.Label(label=self.core_banner, wrap=True, xalign=0)
+            label.set_hexpand(True)
+            retry = Gtk.Button(label=t("retry"))
+            retry.connect("clicked", lambda *_: self.refresh_visible_status())
+            banner.append(label)
+            banner.append(retry)
+            box.append(banner)
+            box.append(self.page_body())
+            return box
         if self.rights_banner:
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -714,9 +738,6 @@ class SuperTweakerApp(Adw.Application):
         selected = [catalog[i] for i in ids if i in catalog]
         admin = [item for item in selected if item.get("requires_admin")]
         user = [item for item in selected if not item.get("requires_admin")]
-        if not self.baseline_ready:
-            capture_baseline([item["id"] for item in selected] or [self.catalog[0]["id"]])
-            self.baseline_ready = True
         if admin:
             dialog = Adw.AlertDialog(
                 heading=t("need_root").format(n=len(admin), m=len(selected)),
@@ -751,6 +772,18 @@ class SuperTweakerApp(Adw.Application):
         self.run_batch(user, admin=admin)
 
     def run_batch(self, user: list[dict], admin: list[dict]) -> None:
+        if self.busy:
+            return
+        self.busy = True
+        total = len(user) + len(admin)
+        self.core_banner = f"0 / {total}"
+
+        def work() -> None:
+            self._run_batch_sync(user, admin)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _run_batch_sync(self, user: list[dict], admin: list[dict]) -> None:
         for item in user:
             result = apply_tweak(item["id"], "apply")
             if result.get("exitCode") != 0:
@@ -759,35 +792,24 @@ class SuperTweakerApp(Adw.Application):
                 self.errors.pop(item["id"], None)
                 self.status[item["id"]] = "applied"
         if admin:
-            helper = Path(__file__).resolve().parent / "helper.py"
-            pkexec = shutil.which("pkexec")
             ids = [item["id"] for item in admin]
-            if not pkexec:
-                for tweak_id in ids:
-                    self.errors[tweak_id] = "pkexec is not installed"
+            payload = elevate(ids, "apply")
+            if payload.get("exitCode") not in (0, None) and not payload.get("results"):
+                self.rights_banner = t("retry_rights").format(k=len(user), n=len(admin))
+                self.skipped_admin = ids
             else:
-                proc = subprocess.run(
-                    [pkexec, "/usr/bin/python3", str(helper), "apply", *ids],
-                    text=True,
-                    capture_output=True,
-                )
-                if proc.returncode != 0 and not (proc.stdout or "").strip():
-                    self.rights_banner = t("retry_rights").format(k=len(user), n=len(admin))
-                    self.skipped_admin = ids
-                else:
-                    try:
-                        payload = json.loads(proc.stdout or "{}")
-                    except json.JSONDecodeError as exc:
-                        payload = {"results": [], "stderr": str(exc)}
-                    by_result = {row.get("tweakId"): row for row in payload.get("results") or []}
-                    for tweak_id in ids:
-                        result = by_result.get(tweak_id) or {"exitCode": 1, "stderr": payload.get("stderr") or t("error")}
-                        if result.get("exitCode") != 0:
-                            self.errors[tweak_id] = result.get("stderr") or t("error")
-                        else:
-                            self.errors.pop(tweak_id, None)
-                            self.status[tweak_id] = "applied"
-        self.rebuild()
+                by_result = {row.get("tweakId"): row for row in payload.get("results") or []}
+                for tweak_id in ids:
+                    result = by_result.get(tweak_id) or {"exitCode": 1, "stderr": payload.get("stderr") or t("error")}
+                    if result.get("exitCode") != 0:
+                        self.errors[tweak_id] = result.get("stderr") or t("error")
+                    else:
+                        self.errors.pop(tweak_id, None)
+                        self.status[tweak_id] = "applied"
+        self.busy = False
+        if self.core_banner.endswith(str(len(user) + len(admin))) or " / " in self.core_banner:
+            self.core_banner = ""
+        GLib.idle_add(self.rebuild)
 
     def retry_rights(self) -> None:
         ids = list(self.skipped_admin)
@@ -801,20 +823,9 @@ class SuperTweakerApp(Adw.Application):
     def undo_id(self, tweak_id: str) -> None:
         item = next(tweak for tweak in self.catalog if tweak["id"] == tweak_id)
         if item.get("requires_admin"):
-            pkexec = shutil.which("pkexec")
-            if not pkexec:
-                self.errors[tweak_id] = "pkexec is not installed"
-                return
-            helper = Path(__file__).resolve().parent / "helper.py"
-            proc = subprocess.run(
-                [pkexec, "/usr/bin/python3", str(helper), "restore", tweak_id],
-                text=True,
-                capture_output=True,
-            )
-            try:
-                result = json.loads(proc.stdout or "{}")
-            except json.JSONDecodeError as exc:
-                result = {"exitCode": 1, "stderr": str(exc)}
+            payload = elevate([tweak_id], "restore")
+            rows = payload.get("results") or []
+            result = rows[0] if rows else {"exitCode": payload.get("exitCode") or 1, "stderr": payload.get("stderr") or t("error")}
         else:
             result = apply_tweak(tweak_id, "restore")
         if result.get("exitCode") != 0:
@@ -851,8 +862,7 @@ class SuperTweakerApp(Adw.Application):
     def export_preset_script(self, preset: dict) -> None:
         ids = preset["tweaks"]["linux"]
         dest = DATA_DIR / f"supertweaker-{preset['id']}.sh"
-        dest.write_text(render_script(ids, "linux", "bash"), encoding="utf-8")
-        dest.chmod(dest.stat().st_mode | 0o111)
+        export_script(ids, dest, "bash")
         dialog = Adw.AlertDialog(heading=t("export_script"), body=str(dest))
         dialog.add_response("ok", "OK")
         dialog.present(self.win)
@@ -1047,21 +1057,7 @@ class SuperTweakerApp(Adw.Application):
             self.undo_id(tweak_id)
         if not admin:
             return
-        pkexec = shutil.which("pkexec")
-        if not pkexec:
-            for tweak_id in admin:
-                self.errors[tweak_id] = "pkexec is not installed"
-            return
-        helper = Path(__file__).resolve().parent / "helper.py"
-        proc = subprocess.run(
-            [pkexec, "/usr/bin/python3", str(helper), "restore", *admin],
-            text=True,
-            capture_output=True,
-        )
-        try:
-            payload = json.loads(proc.stdout or "{}")
-        except json.JSONDecodeError as exc:
-            payload = {"results": [], "stderr": str(exc)}
+        payload = elevate(admin, "restore")
         by_result = {row.get("tweakId"): row for row in payload.get("results") or []}
         for tweak_id in admin:
             result = by_result.get(tweak_id) or {"exitCode": 1, "stderr": payload.get("stderr") or t("error")}

@@ -14,22 +14,22 @@ public partial class App : Application
     [DllImport("kernel32.dll")]
     private static extern bool AttachConsole(int dwProcessId);
 
+    [DllImport("kernel32.dll")]
+    private static extern bool FreeConsole();
+
     protected override void OnStartup(StartupEventArgs e)
     {
-        if (e.Args.Length >= 3 && e.Args[0] == "--helper")
+        if (e.Args.Length >= 1 && e.Args[0] == "--helper")
         {
-            var catalog = FindCatalog(privileged: true);
-            var engine = new Engine(catalog);
-            var op = e.Args[1] is "apply" or "restore" or "status" ? e.Args[1] : e.Args[2];
-            var ids = (e.Args[1] is "apply" or "restore" or "status" ? e.Args[2] : e.Args[1])
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var failed = 0;
-            foreach (var id in ids)
+            try
             {
-                var result = engine.Apply(id, op);
-                if (result.ExitCode != 0) failed++;
+                var code = CoreClient.RunCli(e.Args);
+                Shutdown(code);
             }
-            Shutdown(failed == 0 ? 0 : 1);
+            catch (Exception)
+            {
+                Shutdown(1);
+            }
             return;
         }
 
@@ -39,11 +39,18 @@ public partial class App : Application
             {
                 AllocConsole();
             }
-            var catalog = FindCatalog();
-            var engine = new Engine(catalog);
             var args = e.Args.Where(a => a != "--cli").ToArray();
-            var code = Cli.Run(engine, args, Console.Out, Console.Error);
-            Shutdown(code);
+            try
+            {
+                var code = CoreClient.RunCli(args);
+                FreeConsole();
+                Shutdown(code);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine(ex.Message);
+                Shutdown(1);
+            }
             return;
         }
 
@@ -56,7 +63,7 @@ public partial class App : Application
     {
         if (args.Length == 0) return false;
         var first = args[0] == "--cli" && args.Length > 1 ? args[1] : args[0];
-        return first is "--cli" or "list" or "show" or "apply" or "revert" or "status" or "preset" or "export" or "version" or "help" or "--help" or "-h" or "--lang";
+        return first is "--cli" or "list" or "show" or "apply" or "revert" or "status" or "preset" or "export" or "version" or "help" or "--help" or "-h" or "--lang" or "--json";
     }
 
     public static string FindCatalog(bool privileged = false)
@@ -85,24 +92,6 @@ public partial class App : Application
 
     public static void ElevateHelper(string tweakId, string op) => ElevateHelper(new[] { tweakId }, op);
 
-    public static void ElevateHelper(IEnumerable<string> tweakIds, string op)
-    {
-        var exe = Environment.ProcessPath ?? Process.GetCurrentProcess().MainModule?.FileName
-            ?? throw new InvalidOperationException("process path missing");
-        var psi = new ProcessStartInfo
-        {
-            FileName = exe,
-            UseShellExecute = true,
-            Verb = "runas",
-        };
-        psi.ArgumentList.Add("--helper");
-        psi.ArgumentList.Add(op);
-        psi.ArgumentList.Add(string.Join(",", tweakIds));
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("elevation cancelled");
-        proc.WaitForExit();
-        if (proc.ExitCode != 0)
-        {
-            throw new InvalidOperationException($"elevated helper exited with {proc.ExitCode}");
-        }
-    }
+    public static void ElevateHelper(IEnumerable<string> tweakIds, string op) =>
+        CoreClient.ElevateHelper(tweakIds, op);
 }
