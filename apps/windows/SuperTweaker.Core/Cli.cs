@@ -26,6 +26,10 @@ public static class Cli
             lang = rest[1];
             rest.RemoveRange(0, 2);
         }
+        if (rest.Count == 0)
+        {
+            return Run(engine, Array.Empty<string>(), stdout, stderr);
+        }
 
         try
         {
@@ -105,8 +109,18 @@ public static class Cli
     {
         if (args.Length == 0) return Fail(stderr, "preset list|apply|revert");
         var presets = engine.LoadPresets();
-        if (args[0] == "list")
+        var dry = false;
+        var positional = new List<string>();
+        foreach (var arg in args)
         {
+            if (arg == "--dry-run") dry = true;
+            else if (arg.StartsWith("-", StringComparison.Ordinal)) return Fail(stderr, "unknown flag: " + arg);
+            else positional.Add(arg);
+        }
+        if (positional.Count == 0) return Fail(stderr, "preset list|apply|revert");
+        if (positional[0] == "list")
+        {
+            if (positional.Count != 1) return Fail(stderr, "preset list");
             foreach (var (id, preset) in presets)
             {
                 var ids = preset.Tweaks.GetValueOrDefault("windows") ?? new List<string>();
@@ -114,11 +128,13 @@ public static class Cli
             }
             return 0;
         }
-        if (args.Length < 2) return Fail(stderr, "preset apply|revert <name>");
-        if (!presets.TryGetValue(args[1], out var chosen)) return Fail(stderr, "unknown preset");
+        if (positional[0] is not ("apply" or "revert") || positional.Count != 2)
+        {
+            return Fail(stderr, "preset apply|revert <name>");
+        }
+        if (!presets.TryGetValue(positional[1], out var chosen)) return Fail(stderr, "unknown preset");
         var tweakIds = chosen.Tweaks.GetValueOrDefault("windows") ?? new List<string>();
-        var dry = args.Contains("--dry-run");
-        var op = args[0] == "revert" ? "restore" : "apply";
+        var op = positional[0] == "revert" ? "restore" : "apply";
         return Mutate(engine, tweakIds.Concat(dry ? new[] { "--dry-run" } : Array.Empty<string>()).ToArray(), op, stdout, stderr);
     }
 
@@ -151,8 +167,24 @@ public static class Cli
         }
         var text = ScriptExport.Render(tweaks, "windows", shell);
         output ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SuperTweaker", shell is "bat" or "cmd" ? "supertweaker-export.bat" : "supertweaker-export.ps1");
-        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
-        File.WriteAllText(output, text);
+        output = Path.GetFullPath(output);
+        var folder = Path.GetDirectoryName(output);
+        if (!string.IsNullOrEmpty(folder))
+        {
+            Directory.CreateDirectory(folder);
+        }
+        if (output.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
+        {
+            File.WriteAllText(output, text.Replace("\r\n", "\n").Replace("\n", "\r\n"), new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        }
+        else if (output.EndsWith(".bat", StringComparison.OrdinalIgnoreCase))
+        {
+            File.WriteAllText(output, text.Replace("\r\n", "\n").Replace("\n", "\r\n"));
+        }
+        else
+        {
+            File.WriteAllText(output, text.Replace("\r\n", "\n"));
+        }
         stdout.WriteLine(output);
         return 0;
     }

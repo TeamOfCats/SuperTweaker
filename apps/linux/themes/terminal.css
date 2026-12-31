@@ -15,7 +15,7 @@ headerbar, .toolbar {
   background-color: #24302b;
   color: #f0c14b;
 }
-label, button, entry, searchbar {
+.monospace {
   font-family: "Liberation Mono", "DejaVu Sans Mono", monospace;
 }
 button.suggested-action, switch:checked {

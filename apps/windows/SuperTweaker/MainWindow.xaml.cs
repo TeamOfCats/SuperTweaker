@@ -17,8 +17,10 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private string _theme = "native";
     private string _page = "quick";
     private string _query = "";
-    private Tweak? _selected;
+    private string _filter = "all";
     private bool _syncing;
+    private bool _showApplied;
+    private readonly HashSet<string> _quickSelected = new();
 
     private static readonly (string Key, string Ru, string En)[] Nav =
     {
@@ -34,7 +36,6 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         ("cleanup", "Очистка", "Cleanup"),
         ("security-update", "Безопасность", "Security"),
         ("tools", "Каталог инструментов", "Tools catalog"),
-        ("tools-page", "Инструменты", "Tools"),
         ("backups", "Резервные копии и откат", "Backups & Restore"),
         ("settings", "Настройки", "Settings"),
         ("about", "О программе", "About"),
@@ -69,9 +70,10 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             if (doc.RootElement.TryGetProperty("lang", out var lang)) _lang = lang.GetString() ?? "ru";
             if (doc.RootElement.TryGetProperty("theme", out var theme)) _theme = theme.GetString() ?? "native";
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            StatusText.Text = ex.Message;
+            _lang = "ru";
+            _theme = "native";
         }
     }
 
@@ -92,6 +94,12 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         };
         Resources.MergedDictionaries.Clear();
         Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(source, UriKind.Relative) });
+        if (_theme == "native")
+        {
+            TryBrush("StInk", "TextFillColorPrimary");
+            TryBrush("StMuted", "TextFillColorSecondary");
+            TryBrush("StLine", "CardStrokeColorDefault");
+        }
         Background = (Brush)FindResource("StPanel");
     }
 
@@ -100,6 +108,11 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         NavList.Items.Clear();
         foreach (var item in Nav)
         {
+            if (item.Key is "system" or "privacy" or "ui-explorer" or "network" or "gaming" or "services" or "power" or "cleanup" or "security-update" or "tools"
+                && !_engine.Tweaks.Values.Any(t => t.UiCategory == item.Key))
+            {
+                continue;
+            }
             NavList.Items.Add(_lang == "ru" ? item.Ru : item.En);
         }
     }
@@ -107,7 +120,8 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private void NavList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (NavList.SelectedIndex < 0) return;
-        _page = Nav[NavList.SelectedIndex].Key;
+        var label = NavList.SelectedItem as string ?? "";
+        _page = Nav.First(item => (_lang == "ru" ? item.Ru : item.En) == label).Key;
         Render();
         RefreshVisibleStatus();
     }
@@ -121,10 +135,8 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     private void Render()
     {
         ContentPanel.Children.Clear();
-        InspectorPanel.Children.Clear();
         if (_page == "about") { RenderAbout(); return; }
         if (_page == "presets") { RenderPresets(); return; }
-        if (_page == "tools-page") { RenderTools(); return; }
         if (_page == "settings") { RenderSettings(); return; }
         if (_page == "backups") { RenderBackups(); return; }
 
@@ -136,11 +148,29 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         else if (_page == "quick" && _presets.TryGetValue("quick", out var quick))
         {
             var ids = quick.Tweaks.GetValueOrDefault("windows") ?? new List<string>();
-            items = items.Where(t => ids.Contains(t.Id) && _status.GetValueOrDefault(t.Id) != "applied");
+            items = items.Where(t => ids.Contains(t.Id));
         }
         else
         {
             items = items.Where(t => t.UiCategory == _page);
+        }
+
+        if (!string.IsNullOrEmpty(_query))
+        {
+            items = items.Where(PassesFilter);
+            var filters = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+            foreach (var (key, ru, en) in new[] { ("all", "Все", "All"), ("safe", "Безопасные", "Safe"), ("restart", "Нужна перезагрузка", "Needs reboot"), ("idle", "Ещё не применено", "Not applied") })
+            {
+                var btn = new Button { Content = _lang == "ru" ? ru : en, Margin = new Thickness(0, 0, 6, 0), Tag = key };
+                btn.Click += (_, _) => { _filter = key; Render(); };
+                filters.Children.Add(btn);
+            }
+            ContentPanel.Children.Add(filters);
+        }
+        else if (_page == "quick")
+        {
+            RenderQuick(items);
+            return;
         }
 
         var list = items.OrderBy(t => t.Id).ToList();
@@ -150,16 +180,62 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             Foreground = (Brush)FindResource("StMuted"),
             Margin = new Thickness(0, 0, 0, 8),
         });
+        if (list.Count == 0 && !string.IsNullOrEmpty(_query))
+        {
+            ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Ничего не найдено" : "Nothing found", Margin = new Thickness(0, 8, 0, 8) });
+            var reset = new Button { Content = _lang == "ru" ? "Сбросить поиск" : "Reset search", HorizontalAlignment = HorizontalAlignment.Left };
+            reset.Click += (_, _) => { SearchBox.Text = ""; };
+            ContentPanel.Children.Add(reset);
+            return;
+        }
         foreach (var tweak in list)
         {
             ContentPanel.Children.Add(BuildRow(tweak));
         }
-        if (_selected != null) ShowInspector(_selected);
+    }
+
+    private bool PassesFilter(Tweak tweak) => _filter switch
+    {
+        "safe" => tweak.Risk == "safe",
+        "restart" => tweak.RequiresRestart != "none",
+        "idle" => _status.GetValueOrDefault(tweak.Id) != "applied",
+        _ => true,
+    };
+
+    private void RenderQuick(IEnumerable<Tweak> items)
+    {
+        var all = items.ToList();
+        var applied = all.Where(t => _status.GetValueOrDefault(t.Id) == "applied").ToList();
+        var visible = _showApplied ? all : all.Where(t => _status.GetValueOrDefault(t.Id) != "applied").ToList();
+        var show = new CheckBox { Content = (_lang == "ru" ? "Показать применённые (" : "Show applied (") + applied.Count + ")", IsChecked = _showApplied, Margin = new Thickness(0, 0, 0, 8) };
+        show.Checked += (_, _) => { _showApplied = true; Render(); };
+        show.Unchecked += (_, _) => { _showApplied = false; Render(); };
+        ContentPanel.Children.Add(show);
+        if (visible.Count == 0)
+        {
+            ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Все пункты быстрой настройки уже применены" : "Every quick-setup item is already applied", TextWrapping = TextWrapping.Wrap });
+            return;
+        }
+        foreach (var tweak in visible)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            var appliedNow = _status.GetValueOrDefault(tweak.Id) == "applied";
+            var check = new CheckBox { IsChecked = _quickSelected.Contains(tweak.Id) && !appliedNow, IsEnabled = !appliedNow, VerticalAlignment = VerticalAlignment.Center };
+            check.Checked += (_, _) => _quickSelected.Add(tweak.Id);
+            check.Unchecked += (_, _) => _quickSelected.Remove(tweak.Id);
+            DockPanel.SetDock(check, Dock.Left);
+            row.Children.Add(check);
+            row.Children.Add(new TextBlock { Text = tweak.Title.For(_lang), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) });
+            ContentPanel.Children.Add(row);
+        }
+        var apply = new Button { Content = (_lang == "ru" ? "Применить выбранные (" : "Apply selected (") + _quickSelected.Count + ")", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), IsEnabled = _quickSelected.Count > 0 };
+        apply.Click += (_, _) => ApplyMany(_quickSelected.ToList());
+        ContentPanel.Children.Add(apply);
     }
 
     private bool Matches(Tweak tweak)
     {
-        var blob = $"{tweak.Id} {tweak.Title.For(_lang)} {tweak.Description.For(_lang)} {tweak.Apply} {string.Join(' ', tweak.Tags)} {string.Join(' ', tweak.AppliesTo)}";
+        var blob = $"{tweak.Id} {tweak.Title.Ru} {tweak.Title.En} {tweak.Description.Ru} {tweak.Description.En} {tweak.Apply} {string.Join(' ', tweak.Tags)}";
         return blob.Contains(_query, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -184,25 +260,18 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             Foreground = (Brush)FindResource("StInk"),
             FontFamily = (FontFamily)FindResource("StFont"),
         });
-        text.Children.Add(new TextBlock
-        {
-            Text = tweak.Description.For(_lang),
-            FontSize = 11,
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = (Brush)FindResource("StMuted"),
-            Margin = new Thickness(0, 2, 0, 0),
-        });
         Grid.SetColumn(text, 0);
         grid.Children.Add(text);
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         FrameworkElement control;
         if (tweak.ControlType == "info")
         {
             control = new TextBlock { Text = _lang == "ru" ? "Справка" : "Info", VerticalAlignment = VerticalAlignment.Center, Foreground = (Brush)FindResource("StMuted") };
         }
-        else if (tweak.ControlType == "action" || !tweak.Reversible)
+        else if (tweak.ManualOnly || tweak.ControlType == "action" || !tweak.Reversible)
         {
-            var btn = new Button { Content = _lang == "ru" ? "Выполнить" : "Run", MinWidth = 88 };
+            var btn = new Button { Content = tweak.ManualOnly ? (_lang == "ru" ? "Вручную" : "Manual") : (_lang == "ru" ? "Выполнить" : "Run"), MinWidth = 88 };
             btn.Click += (_, _) => ApplyTweak(tweak);
             control = btn;
         }
@@ -218,28 +287,89 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         }
         Grid.SetColumn(control, 1);
         grid.Children.Add(control);
+        var help = new Button { Content = "?", Width = 24, Height = 24, Margin = new Thickness(6, 0, 0, 0), ToolTip = tweak.Description.For(_lang) };
+        System.Windows.Automation.AutomationProperties.SetName(help, _lang == "ru" ? "Подробнее" : "Details");
+        help.Click += (_, _) => ShowDetails(tweak);
+        Grid.SetColumn(help, 2);
+        grid.Children.Add(help);
         border.Child = grid;
-        border.MouseLeftButtonUp += (_, _) => { _selected = tweak; ShowInspector(tweak); };
+        border.Focusable = true;
         return border;
     }
 
-    private void ShowInspector(Tweak tweak)
+    private void ShowDetails(Tweak tweak)
     {
-        InspectorPanel.Children.Clear();
-        InspectorPanel.Children.Add(new TextBlock { Text = tweak.Title.For(_lang), FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("StInk") });
-        InspectorPanel.Children.Add(new TextBlock { Text = tweak.Id, FontSize = 11, Margin = new Thickness(0, 4, 0, 8), Foreground = (Brush)FindResource("StMuted") });
-        InspectorPanel.Children.Add(new TextBlock { Text = tweak.Description.For(_lang), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
-        InspectorPanel.Children.Add(new TextBlock { Text = $"{tweak.Risk} · {(tweak.RequiresAdmin ? "admin" : "user")} · {tweak.RequiresRestart}", FontSize = 12, Foreground = (Brush)FindResource("StMuted") });
-        if (tweak.AppliesTo.Count > 0)
+        MessageBox.Show(
+            tweak.Description.For(_lang) + "\n\n" + tweak.Apply + "\n" + tweak.Risk,
+            tweak.Title.For(_lang));
+    }
+
+    private void TryBrush(string key, string micaKey)
+    {
+        try
         {
-            InspectorPanel.Children.Add(new TextBlock { Text = string.Join(", ", tweak.AppliesTo), FontSize = 12, Margin = new Thickness(0, 4, 0, 8) });
+            var found = TryFindResource(micaKey);
+            if (found is Brush brush) Resources[key] = brush;
+            else if (found is Color color) Resources[key] = new SolidColorBrush(color);
         }
-        InspectorPanel.Children.Add(new TextBlock { Text = tweak.Apply, TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Consolas"), FontSize = 11, Margin = new Thickness(0, 8, 0, 0) });
+        catch (Exception)
+        {
+            // Keep the fallback brush from the native dictionary.
+        }
+    }
+
+    private void Window_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if ((System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Control) != 0
+            && (e.Key == System.Windows.Input.Key.F || e.Key == System.Windows.Input.Key.K))
+        {
+            SearchBox.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == System.Windows.Input.Key.Escape)
+        {
+            SearchBox.Text = "";
+            e.Handled = true;
+        }
+    }
+
+    private void ApplyMany(List<string> ids)
+    {
+        var tweaks = ids.Where(id => _engine.Tweaks.ContainsKey(id)).Select(id => _engine.Tweaks[id]).ToList();
+        var admin = tweaks.Where(t => t.RequiresAdmin).Select(t => t.Id).ToList();
+        var user = tweaks.Where(t => !t.RequiresAdmin).ToList();
+        if (admin.Count > 0)
+        {
+            var names = string.Join("\n", admin.Select(id => _engine.Tweaks[id].Title.For(_lang)));
+            var commands = string.Join("\n", admin.Select(id => _engine.Tweaks[id].Apply));
+            var body = (_lang == "ru"
+                ? $"Нужны права администратора для {admin.Count} из {tweaks.Count} выбранных твиков. Они меняют системные параметры.\n\n"
+                : $"Administrator rights are needed for {admin.Count} of {tweaks.Count} selected tweaks. They change system-wide settings.\n\n")
+                + names + "\n\n" + commands;
+            var choice = MessageBox.Show(body, "SuperTweaker", MessageBoxButton.YesNoCancel);
+            if (choice == MessageBoxResult.Cancel) return;
+            if (choice == MessageBoxResult.Yes)
+            {
+                try { App.ElevateHelper(admin, "apply"); }
+                catch (Exception ex) { MessageBox.Show(ex.Message); }
+            }
+        }
+        foreach (var tweak in user) ApplyTweak(tweak);
+        Render();
     }
 
     private void ApplyTweak(Tweak tweak)
     {
-        _engine.EnsureBaseline(new[] { tweak.Id });
+        if (tweak.ManualOnly)
+        {
+            var confirm = MessageBox.Show(tweak.Description.For(_lang) + "\n\n" + tweak.Apply, tweak.Title.For(_lang), MessageBoxButton.OKCancel);
+            if (confirm != MessageBoxResult.OK) return;
+        }
+        if (tweak.RequiresAdmin && !_engine.IsAdministrator())
+        {
+            ApplyMany(new List<string> { tweak.Id });
+            return;
+        }
         CommandResult result;
         if (tweak.RequiresAdmin && !_engine.IsAdministrator())
         {
@@ -326,24 +456,22 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
 
     private void RenderPresets()
     {
-        foreach (var id in new[] { "video", "gaming", "streaming", "audio", "dev", "privacy", "battery", "clean" })
+        foreach (var id in new[] { "video", "gaming", "streaming", "dev", "privacy", "battery", "audio" })
         {
             if (!_presets.TryGetValue(id, out var preset)) continue;
             var ids = preset.Tweaks.GetValueOrDefault("windows") ?? new List<string>();
             var panel = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
             panel.Children.Add(new TextBlock { Text = preset.Title.For(_lang), FontSize = 15, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("StInk") });
-            panel.Children.Add(new TextBlock { Text = $"{preset.Summary.For(_lang)} · {ids.Count}", FontSize = 12, Foreground = (Brush)FindResource("StMuted"), TextWrapping = TextWrapping.Wrap });
+            var appliedCount = ids.Count(tid => _status.GetValueOrDefault(tid) == "applied");
+            panel.Children.Add(new TextBlock { Text = $"{preset.Summary.For(_lang)} · {ids.Count} · {appliedCount} {(_lang == "ru" ? "уже применено" : "already applied")}", FontSize = 12, Foreground = (Brush)FindResource("StMuted"), TextWrapping = TextWrapping.Wrap });
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
             var apply = new Button { Content = _lang == "ru" ? "Применить" : "Apply", Margin = new Thickness(0, 0, 8, 0) };
             apply.Click += (_, _) =>
             {
                 var preview = string.Join("\n", ids.Select(tid => _engine.Tweaks.TryGetValue(tid, out var tw) ? tw.Apply : tid));
-                if (MessageBox.Show(preview, preset.Title.For(_lang), MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+                if (MessageBox.Show(preview, preset.Title.For(_lang) + (_lang == "ru" ? " — состав" : " — details"), MessageBoxButton.OKCancel) == MessageBoxResult.OK)
                 {
-                    foreach (var tid in ids)
-                    {
-                        if (_engine.Tweaks.TryGetValue(tid, out var tw)) ApplyTweak(tw);
-                    }
+                    ApplyMany(ids.Where(tid => _status.GetValueOrDefault(tid) != "applied" && _engine.Tweaks.TryGetValue(tid, out var tw) && tw.Risk != "experimental").ToList());
                 }
             };
             var export = new Button { Content = _lang == "ru" ? "Экспорт скрипта" : "Export script" };
@@ -360,14 +488,18 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         var tweaks = ids.Where(id => _engine.Tweaks.ContainsKey(id)).Select(id => _engine.Tweaks[id]);
         var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SuperTweaker", $"supertweaker-{presetId}.ps1");
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-        File.WriteAllText(dest, ScriptExport.Render(tweaks, "windows", "ps1"));
+        File.WriteAllText(dest, ScriptExport.Render(tweaks, "windows", "ps1").Replace("\r\n", "\n").Replace("\n", "\r\n"), new System.Text.UTF8Encoding(true));
         MessageBox.Show(dest, _lang == "ru" ? "Скрипт записан" : "Script written");
     }
 
     private void RenderAbout()
     {
         ContentPanel.Children.Add(new TextBlock { Text = "SuperTweaker", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("StInk") });
-        ContentPanel.Children.Add(new TextBlock { Text = "Version 3.1.0", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
+        ContentPanel.Children.Add(new TextBlock { Text = (_lang == "ru" ? "Версия " : "Version ") + "3.1.0", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
+        ContentPanel.Children.Add(new TextBlock { Text = Environment.OSVersion + " · " + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture, Foreground = (Brush)FindResource("StMuted") });
+        var copy = new Button { Content = _lang == "ru" ? "Копировать сведения о системе" : "Copy system info", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 8) };
+        copy.Click += (_, _) => Clipboard.SetText($"SuperTweaker 3.1.0\n{Environment.OSVersion}\n{System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\nlang={_lang}");
+        ContentPanel.Children.Add(copy);
         ContentPanel.Children.Add(new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
@@ -378,20 +510,27 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         var link = new Button { Content = "https://github.com/MarkAdderly/MakuTweaker", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
         link.Click += (_, _) => Process.Start(new ProcessStartInfo("https://github.com/MarkAdderly/MakuTweaker") { UseShellExecute = true });
         ContentPanel.Children.Add(link);
+        var mit = new Button { Content = _lang == "ru" ? "Текст лицензии MIT" : "MIT license text", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        mit.Click += (_, _) => MessageBox.Show("MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction.", "MIT");
+        ContentPanel.Children.Add(mit);
+        ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Проект" : "Project", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) });
+        ContentPanel.Children.Add(new TextBlock { Text = "github.com/TeamOfCats/SuperTweaker · MIT" });
+        ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Используемые библиотеки" : "Libraries", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 12, 0, 4) });
+        ContentPanel.Children.Add(new TextBlock { Text = "MicaWPF · MIT\n.NET 8 · MIT" });
     }
 
     private void RenderSettings()
     {
         ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Язык" : "Language", FontWeight = FontWeights.SemiBold });
         var lang = new ComboBox { Width = 160, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
-        lang.Items.Add("ru");
-        lang.Items.Add("en");
-        lang.SelectedItem = _lang;
+        lang.Items.Add(_lang == "ru" ? "Русский" : "Russian");
+        lang.Items.Add("English");
+        lang.SelectedIndex = _lang == "en" ? 1 : 0;
         lang.SelectionChanged += (_, _) =>
         {
-            if (lang.SelectedItem is string value)
+            if (lang.SelectedIndex >= 0)
             {
-                _lang = value;
+                _lang = lang.SelectedIndex == 1 ? "en" : "ru";
                 SaveSettings();
                 RebuildNav();
                 NavList.SelectedIndex = Math.Max(0, Array.FindIndex(Nav, n => n.Key == "settings"));
@@ -400,19 +539,41 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         ContentPanel.Children.Add(lang);
         ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Оформление" : "Appearance", FontWeight = FontWeights.SemiBold });
         var theme = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
-        foreach (var name in new[] { "native", "workshop", "terminal", "contrast" }) theme.Items.Add(name);
-        theme.SelectedItem = _theme;
+        var themeNames = _lang == "ru"
+            ? new[] { "Как в системе", "Мастерская", "Терминал", "Контраст" }
+            : new[] { "Match the system", "Workshop", "Terminal", "High contrast" };
+        foreach (var name in themeNames) theme.Items.Add(name);
+        theme.SelectedIndex = Array.IndexOf(new[] { "native", "workshop", "terminal", "contrast" }, _theme);
         theme.SelectionChanged += (_, _) =>
         {
-            if (theme.SelectedItem is string value)
+            if (theme.SelectedIndex >= 0)
             {
-                _theme = value;
+                _theme = new[] { "native", "workshop", "terminal", "contrast" }[theme.SelectedIndex];
                 SaveSettings();
                 ApplyTheme();
                 Render();
             }
         };
         ContentPanel.Children.Add(theme);
+        ContentPanel.Children.Add(new TextBlock { Text = _lang == "ru" ? "Тема Windows" : "Windows theme", FontWeight = FontWeights.SemiBold });
+        var scheme = new ComboBox { Width = 220, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 12) };
+        scheme.Items.Add(_lang == "ru" ? "Системная" : "System");
+        scheme.Items.Add(_lang == "ru" ? "Светлая" : "Light");
+        scheme.Items.Add(_lang == "ru" ? "Тёмная" : "Dark");
+        scheme.SelectedIndex = 0;
+        scheme.SelectionChanged += (_, _) =>
+        {
+            var chosen = scheme.SelectedIndex switch
+            {
+                1 => MicaWPF.Core.Enums.WindowsTheme.Light,
+                2 => MicaWPF.Core.Enums.WindowsTheme.Dark,
+                _ => MicaWPF.Core.Helpers.WindowsThemeHelper.GetCurrentWindowsTheme(),
+            };
+            MicaWPF.Core.Services.MicaWPFServiceUtility.ThemeService.ChangeTheme(chosen);
+            ApplyTheme();
+        };
+        ContentPanel.Children.Add(scheme);
+        ContentPanel.Children.Add(new TextBlock { Text = "CLI: SuperTweaker.exe list | apply | revert | preset | export", Foreground = (Brush)FindResource("StMuted"), Margin = new Thickness(0, 8, 0, 0) });
         ContentPanel.Children.Add(new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
@@ -427,10 +588,41 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
     {
         var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SuperTweaker");
         Directory.CreateDirectory(data);
-        ContentPanel.Children.Add(new TextBlock { Text = data, TextWrapping = TextWrapping.Wrap });
-        var open = new Button { Content = _lang == "ru" ? "Открыть папку данных" : "Open data folder", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
-        open.Click += (_, _) => Process.Start(new ProcessStartInfo(data) { UseShellExecute = true });
-        ContentPanel.Children.Add(open);
+        var baseline = Path.Combine(data, "baseline.json");
+        ContentPanel.Children.Add(new TextBlock { Text = baseline, TextWrapping = TextWrapping.Wrap });
+        var restore = new Button { Content = _lang == "ru" ? "Восстановить" : "Restore", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        restore.Click += (_, _) =>
+        {
+            var applied = _engine.Tweaks.Values.Where(tw => tw.Reversible && _status.GetValueOrDefault(tw.Id) == "applied").ToList();
+            var admin = applied.Where(tw => tw.RequiresAdmin && !_engine.IsAdministrator()).Select(tw => tw.Id).ToList();
+            if (admin.Count > 0)
+            {
+                try { App.ElevateHelper(admin, "restore"); }
+                catch (Exception ex) { MessageBox.Show(ex.Message); }
+            }
+            foreach (var tweak in applied.Where(tw => !admin.Contains(tw.Id)))
+            {
+                UndoTweak(tweak);
+            }
+        };
+        var delete = new Button { Content = _lang == "ru" ? "Удалить" : "Delete", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        delete.Click += (_, _) =>
+        {
+            var protectedSnap = true;
+            if (File.Exists(baseline))
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(baseline));
+                protectedSnap = !doc.RootElement.TryGetProperty("protected", out var flag) || flag.GetBoolean();
+            }
+            if (protectedSnap)
+            {
+                MessageBox.Show(_lang == "ru" ? "Защищённый снимок нельзя удалить" : "The protected snapshot cannot be deleted");
+                return;
+            }
+            File.Delete(baseline);
+        };
+        ContentPanel.Children.Add(restore);
+        ContentPanel.Children.Add(delete);
     }
 
     private void RenderTools()

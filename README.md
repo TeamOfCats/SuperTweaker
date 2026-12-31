@@ -68,7 +68,7 @@ python3 tests/test_engine.py
 python3 tests/test_cli.py
 ```
 
-Each OS catalog has at least 305 unique tweaks. v3.1 ships 378 Windows / 360 Linux / 358 macOS. Presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`.
+Each OS catalog has at least 305 unique tweaks. v3.1 ships 377 Windows / 359 Linux / 358 macOS. Presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`.
 
 ## Appearance
 

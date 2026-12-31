@@ -3,7 +3,6 @@
   <SolidColorBrush x:Key="StInk" Color="#1B1B1B"/>
   <SolidColorBrush x:Key="StMuted" Color="#5C5C5C"/>
   <SolidColorBrush x:Key="StLine" Color="#D0D0D0"/>
-  <SolidColorBrush x:Key="StAccent" Color="#C45C26"/>
   <SolidColorBrush x:Key="StPanel" Color="#00FFFFFF"/>
   <FontFamily x:Key="StFont">Segoe UI</FontFamily>
 </ResourceDictionary>

@@ -27,6 +27,8 @@ public sealed class Tweak
     [JsonPropertyName("control_type")] public string ControlType { get; set; } = "toggle";
     [JsonPropertyName("tags")] public List<string> Tags { get; set; } = new();
     [JsonPropertyName("applies_to")] public List<string> AppliesTo { get; set; } = new();
+    [JsonPropertyName("manual_only")] public bool ManualOnly { get; set; }
+    [JsonPropertyName("conflicts_with")] public List<string> ConflictsWith { get; set; } = new();
 }
 
 public sealed class Preset

@@ -9,7 +9,7 @@ quarantined. The app is ad-hoc signed, not notarized with an Apple Developer ID.
 1. Move SuperTweaker.app to Applications (or any folder you trust).
 2. In Terminal, run:
 
-     xattr -cr /Applications/SuperTweaker.app
+     xattr -dr com.apple.quarantine /Applications/SuperTweaker.app
 
    If the app is not in Applications, use the real path instead.
 
@@ -27,7 +27,7 @@ on this one app.
 1. Переместите SuperTweaker.app в «Программы» или другую свою папку.
 2. В Терминале выполните:
 
-     xattr -cr /Applications/SuperTweaker.app
+     xattr -dr com.apple.quarantine /Applications/SuperTweaker.app
 
    Если приложение лежит в другом месте, подставьте настоящий путь.
 

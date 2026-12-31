@@ -79,7 +79,7 @@ def run_ids(ids: list[str], op: str, dry_run: bool) -> int:
     if missing:
         print("unknown ids: " + ", ".join(missing), file=sys.stderr)
         return 2
-    if op != "status":
+    if op == "apply" and not dry_run:
         capture_baseline(ids, "linux")
     rc = 0
     for tid in ids:
@@ -145,86 +145,316 @@ def collect_export_ids(args: argparse.Namespace) -> list[str]:
     return out
 
 
+HOSTS_START = "# >>> SuperTweaker v3 START"
+HOSTS_END = "# <<< SuperTweaker v3 END"
+HOSTS_LINES = (
+    HOSTS_START,
+    "0.0.0.0 vortex.data.microsoft.com",
+    "0.0.0.0 settings-win.data.microsoft.com",
+    HOSTS_END,
+)
+
+
+def escape_cmd_percents(command: str) -> str:
+    """Double a lone % so cmd.exe does not treat %1 or %% as a batch argument."""
+    out: list[str] = []
+    i = 0
+    while i < len(command):
+        if command[i] == "%":
+            if i + 1 < len(command) and command[i + 1] == "%":
+                out.append("%%")
+                i += 2
+            else:
+                out.append("%%")
+                i += 1
+        else:
+            out.append(command[i])
+            i += 1
+    return "".join(out)
+
+
+def bash_hosts_helpers() -> list[str]:
+    block = "\\n".join(HOSTS_LINES)
+    return [
+        "hosts_file=\"${SUPERTWEAKER_HOSTS:-/etc/hosts}\"",
+        "hosts_apply() {",
+        f"  if grep -Fq '{HOSTS_START}' \"$hosts_file\"; then return 0; fi",
+        f"  printf '\\n{block}\\n' >> \"$hosts_file\"",
+        "}",
+        "hosts_undo() {",
+        f"  if ! grep -Fq '{HOSTS_START}' \"$hosts_file\"; then return 0; fi",
+        "  local tmp",
+        "  tmp=\"$(mktemp)\"",
+        f"  awk 'BEGIN{{skip=0}} $0==\"{HOSTS_START}\"{{skip=1; next}} $0==\"{HOSTS_END}\"{{skip=0; next}} skip==0{{print}}' \"$hosts_file\" > \"$tmp\"",
+        "  cat \"$tmp\" > \"$hosts_file\"",
+        "  rm -f \"$tmp\"",
+        "}",
+        "restore_nvme_scheduler() {",
+        "  local base=\"${SUPERTWEAKER_HOME:-$HOME/.local/share/supertweaker}/baseline.json\"",
+        "  if [[ ! -f \"$base\" ]]; then",
+        "    echo \"baseline missing; cannot restore NVMe scheduler\" >&2",
+        "    return 1",
+        "  fi",
+        "  local sched",
+        "  sched=\"$(python3 - \"$base\" <<'PY'",
+        "import json, sys",
+        "data = json.load(open(sys.argv[1], encoding='utf-8'))",
+        "stdout = ((data.get('tweaks') or {}).get('linux_io_scheduler_none_all_nvme') or {}).get('check') or ''",
+        "for token in stdout.replace('[', ' [').replace(']', '] ').split():",
+        "    if token.startswith('[') and token.endswith(']'):",
+        "        name = token[1:-1]",
+        "        if name.replace('-', '').replace('_', '').isalnum():",
+        "            print(name)",
+        "            raise SystemExit(0)",
+        "raise SystemExit(1)",
+        "PY",
+        ")\" || return 1",
+        "  local d",
+        "  for d in /sys/block/nvme*n*/queue/scheduler; do",
+        "    [ -e \"$d\" ] && echo \"$sched\" > \"$d\"",
+        "  done",
+        "}",
+        "restore_dirty_background() {",
+        "  local base=\"${SUPERTWEAKER_HOME:-$HOME/.local/share/supertweaker}/baseline.json\"",
+        "  if [[ ! -f \"$base\" ]]; then",
+        "    echo \"baseline missing; cannot restore dirty page settings\" >&2",
+        "    return 1",
+        "  fi",
+        "  python3 - \"$base\" <<'PY'",
+        "import json, subprocess, sys",
+        "data = json.load(open(sys.argv[1], encoding='utf-8'))",
+        "stdout = ((data.get('tweaks') or {}).get('linux_sysctl_vm_dirty_background_bytes') or {}).get('check') or ''",
+        "lines = [line.strip() for line in stdout.splitlines() if line.strip()]",
+        "if len(lines) < 2 or not lines[0].isdigit() or not lines[1].isdigit():",
+        "    raise SystemExit('baseline dirty page values missing')",
+        "subprocess.check_call(['rm', '-f', '/etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf'])",
+        "subprocess.check_call(['sysctl', '-w', 'vm.dirty_background_bytes=' + lines[0]])",
+        "subprocess.check_call(['sysctl', '-w', 'vm.dirty_background_ratio=' + lines[1]])",
+        "PY",
+        "}",
+        "",
+    ]
+
+
+def exported_command(item: dict, op: str) -> str:
+    command = (item.get("apply") if op == "apply" else (item.get("undo") or item.get("restore"))) or "true"
+    if command == "supertweaker-hosts-apply":
+        return "hosts_apply"
+    if command == "supertweaker-hosts-undo":
+        return "hosts_undo"
+    if command == "supertweaker-baseline-restore" and item.get("id") == "linux_io_scheduler_none_all_nvme":
+        return "restore_nvme_scheduler"
+    if command == "supertweaker-baseline-restore" and item.get("id") == "linux_sysctl_vm_dirty_background_bytes":
+        return "restore_dirty_background"
+    if command == "supertweaker-baseline-restore":
+        return "echo 'baseline restore needs SuperTweaker baseline.json' >&2; false"
+    return command
+
+
 def render_script(ids: list[str], os_name: str, shell: str) -> str:
     catalog = by_id(os_name)
     missing = [tid for tid in ids if tid not in catalog]
     if missing:
         raise SystemExit("unknown ids: " + ", ".join(missing))
+    needs_root = any(catalog[tid].get("requires_admin") for tid in ids)
     if shell in {"bash", "zsh"}:
+        interpreter = "zsh" if shell == "zsh" else "bash"
         lines = [
-            "#!/usr/bin/env bash",
+            f"#!/usr/bin/env {interpreter}",
             f"# SuperTweaker {VERSION} export for {os_name}",
-            "# Usage: ./supertweaker-export.sh apply|revert",
-            "set -euo pipefail",
-            'op="${1:-apply}"',
+            "# Usage: ./supertweaker-export.sh apply|revert [--dry-run]",
+            "# This script does not create a snapshot. Save current values before applying.",
+            "set -uo pipefail",
+            'op="apply"',
+            "dry=0",
+            'for arg in "$@"; do',
+            '  case "$arg" in',
+            "    apply|revert) op=\"$arg\" ;;",
+            "    --dry-run) dry=1 ;;",
+            '    *) echo "usage: $0 apply|revert [--dry-run]" >&2; exit 2 ;;',
+            "  esac",
+            "done",
             'if [[ "$op" != "apply" && "$op" != "revert" ]]; then',
-            '  echo "usage: $0 apply|revert" >&2',
+            '  echo "usage: $0 apply|revert [--dry-run]" >&2',
             "  exit 2",
             "fi",
-            "",
         ]
+        if needs_root:
+            lines.append('echo "Warning: some commands need root. This script does not call sudo or pkexec." >&2')
+            lines.append('if [[ "$dry" != "1" && "${EUID}" -ne 0 ]]; then echo "Re-run as root: some selected tweaks need administrator rights." >&2; exit 1; fi')
+        lines.append("errors=0")
+        lines.append("run_cmd() {")
+        lines.append('  if [[ "$dry" == "1" ]]; then echo "$1"; return 0; fi')
+        lines.append('  bash -lc "$1" || errors=$((errors + 1))')
+        lines.append("}")
+        lines.append("")
+        lines.extend(bash_hosts_helpers())
+        lines.append('if [[ "$op" == "apply" ]]; then')
         for tid in ids:
             item = catalog[tid]
-            title = loc(item.get("title"), "en")
-            lines.append(f"# {tid}: {title}")
-            apply = item.get("apply") or "true"
-            undo = item.get("undo") or item.get("restore") or "true"
-            if apply.startswith("supertweaker-"):
-                lines.append(f'echo "skip engine-only tweak {tid}" >&2')
+            lines.append(f"  # {tid}: {loc(item.get('title'), 'en')}")
+            lines.append(f"  run_cmd {json.dumps(exported_command(item, 'apply'))}")
+        lines.append("else")
+        for tid in reversed(ids):
+            item = catalog[tid]
+            if item.get("reversible") is False:
+                lines.append(f"  echo 'skip irreversible {tid}' >&2")
                 continue
-            lines.append('if [[ "$op" == "apply" ]]; then')
-            lines.append(f"  {apply}")
-            lines.append("else")
-            lines.append(f"  {undo}")
-            lines.append("fi")
-            lines.append("")
+            lines.append(f"  # {tid}: {loc(item.get('title'), 'en')}")
+            lines.append(f"  run_cmd {json.dumps(exported_command(item, 'restore'))}")
+        lines.append("fi")
+        lines.append("")
+        lines.append('if [[ "$dry" == "1" ]]; then exit 0; fi')
+        lines.append('echo "Finished with $errors error(s)."')
+        lines.append('if [[ "$errors" -ne 0 ]]; then exit 1; fi')
         return "\n".join(lines) + "\n"
     if shell in {"ps1", "powershell"}:
         lines = [
             f"# SuperTweaker {VERSION} export for {os_name}",
-            "# Usage: powershell -File .\\supertweaker-export.ps1 [-Revert]",
-            "param([switch]$Revert)",
-            "$ErrorActionPreference = 'Stop'",
+            "# Usage: powershell -File .\\supertweaker-export.ps1 [-Revert] [-DryRun]",
+            "# This script does not create a snapshot. Run it from an elevated prompt when a tweak needs administrator rights.",
+            "param([switch]$Revert, [switch]$DryRun)",
+            "$ErrorActionPreference = 'Continue'",
+            "$errors = 0",
+            "function Invoke-St([string]$Command) {",
+            "  if ($DryRun) { Write-Output $Command; return }",
+            "  if ($Command -like 'powershell*') { Invoke-Expression $Command } else { cmd.exe /c $Command }",
+            "  if ($LASTEXITCODE -ne 0) { $script:errors++ }",
+            "}",
             "",
         ]
+        if needs_root:
+            lines.insert(0, "#Requires -RunAsAdministrator")
+        lines.append("if (-not $Revert) {")
         for tid in ids:
             item = catalog[tid]
-            title = loc(item.get("title"), "en")
-            apply = item.get("apply") or ""
-            undo = item.get("undo") or item.get("restore") or ""
-            lines.append(f"# {tid}: {title}")
-            lines.append("if (-not $Revert) {")
-            lines.append(f"  cmd.exe /c {json.dumps(apply)}")
-            lines.append("} else {")
-            lines.append(f"  cmd.exe /c {json.dumps(undo)}")
-            lines.append("}")
-            lines.append("")
+            lines.append(f"  # {tid}: {loc(item.get('title'), 'en')}")
+            lines.append(f"  Invoke-St {ps_quote(windows_export_command(item, 'apply'))}")
+        lines.append("} else {")
+        for tid in reversed(ids):
+            item = catalog[tid]
+            if item.get("reversible") is False:
+                lines.append(f"  Write-Output 'skip irreversible {tid}'")
+                continue
+            lines.append(f"  # {tid}: {loc(item.get('title'), 'en')}")
+            lines.append(f"  Invoke-St {ps_quote(windows_export_command(item, 'restore'))}")
+        lines.append("}")
+        lines.append("")
+        lines.append("if (-not $DryRun) { Write-Output \"Finished with $errors error(s).\" }")
+        lines.append("if ($errors -ne 0) { exit 1 }")
         return "\n".join(lines) + "\n"
-    # bat
     lines = [
         "@echo off",
         f"rem SuperTweaker {VERSION} export for {os_name}",
-        "rem Usage: supertweaker-export.bat apply|revert",
-        "setlocal",
-        'if "%~1"=="" goto :apply',
-        'if /i "%~1"=="apply" goto :apply',
-        'if /i "%~1"=="revert" goto :revert',
-        "echo usage: %~nx0 apply^|revert",
-        "exit /b 2",
+        "rem Usage: supertweaker-export.bat apply|revert [--dry-run]",
+        "rem This script does not create a snapshot. Run it as administrator when a tweak needs it.",
+        "setlocal EnableDelayedExpansion",
+        "set OP=apply",
+        "set DRY=0",
+        "set ERR=0",
+        'if /i "%~1"=="revert" set OP=revert',
+        'if /i "%~1"=="--dry-run" set DRY=1',
+        'if /i "%~2"=="--dry-run" set DRY=1',
+        'if /i "%~2"=="revert" set OP=revert',
+        "net session >nul 2>&1",
+        'if errorlevel 1 if "%DRY%"=="0" echo Warning: not running as administrator.>&2',
+        'if /i not "%~1"=="" if /i not "%~1"=="apply" if /i not "%~1"=="revert" if /i not "%~1"=="--dry-run" (',
+        "  echo usage: %~nx0 apply^|revert [--dry-run]",
+        "  exit /b 2",
+        ")",
         "",
-        ":apply",
     ]
+    lines.append('if /i "%OP%"=="apply" (')
     for tid in ids:
         item = catalog[tid]
-        lines.append(f"rem {tid}")
-        lines.append(item.get("apply") or "rem missing apply")
-    lines += ["exit /b %errorlevel%", "", ":revert"]
-    for tid in ids:
+        apply = escape_cmd_percents(windows_export_command(item, "apply"))
+        lines.append(f"  rem {tid}")
+        lines.append('  if "%DRY%"=="1" (echo ' + bat_echo(apply) + ") else (")
+        lines.append("    " + apply)
+        lines.append("    if errorlevel 1 set /a ERR+=1")
+        lines.append("  )")
+    lines.append(") else (")
+    for tid in reversed(ids):
         item = catalog[tid]
-        lines.append(f"rem {tid}")
-        lines.append(item.get("undo") or item.get("restore") or "rem missing undo")
-    lines.append("exit /b %errorlevel%")
+        if item.get("reversible") is False:
+            lines.append(f"  rem skip irreversible {tid}")
+            continue
+        undo = escape_cmd_percents(windows_export_command(item, "restore"))
+        lines.append(f"  rem {tid}")
+        lines.append('  if "%DRY%"=="1" (echo ' + bat_echo(undo) + ") else (")
+        lines.append("    " + undo)
+        lines.append("    if errorlevel 1 set /a ERR+=1")
+        lines.append("  )")
+    lines.append(")")
+    lines.append("")
+    lines.append('if "%DRY%"=="0" echo Finished with %ERR% error(s).')
+    lines.append("if not \"%ERR%\"==\"0\" exit /b 1")
+    lines.append("exit /b 0")
     return "\n".join(lines) + "\n"
+
+
+def ps_quote(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def bat_echo(command: str) -> str:
+    return command.replace("^", "^^").replace("&", "^&").replace("|", "^|").replace("<", "^<").replace(">", "^>")
+
+
+def windows_export_command(item: dict, op: str) -> str:
+    command = (item.get("apply") if op == "apply" else (item.get("undo") or item.get("restore"))) or "rem missing"
+    tweak_id = item.get("id") or ""
+    if command == "supertweaker-hosts-apply":
+        return (
+            "powershell -NoProfile -Command \""
+            "$p=Join-Path $env:SystemRoot 'System32\\drivers\\etc\\hosts'; "
+            "$t=Get-Content -Raw $p; "
+            f"if ($t -notmatch 'SuperTweaker v3 START') {{ Add-Content $p \\\"`r`n{HOSTS_START}`r`n0.0.0.0 vortex.data.microsoft.com`r`n0.0.0.0 settings-win.data.microsoft.com`r`n{HOSTS_END}\\\" }}\""
+        )
+    if command == "supertweaker-hosts-undo":
+        return (
+            "powershell -NoProfile -Command \""
+            "$p=Join-Path $env:SystemRoot 'System32\\drivers\\etc\\hosts'; "
+            "$lines=Get-Content $p; $skip=$false; $out=@(); "
+            f"foreach ($line in $lines) {{ if ($line.Trim() -eq '{HOSTS_START}') {{ $skip=$true; continue }}; "
+            f"if ($line.Trim() -eq '{HOSTS_END}') {{ $skip=$false; continue }}; if (-not $skip) {{ $out += $line }} }}; "
+            "Set-Content -Path $p -Value $out\""
+        )
+    if command == "supertweaker-baseline-restore":
+        return windows_baseline_restore(tweak_id, item.get("apply") or "")
+    return command
+
+
+def windows_baseline_restore(tweak_id: str, apply: str) -> str:
+    base = "%LOCALAPPDATA%\\SuperTweaker\\baseline.json"
+    if tweak_id == "win_perf_disable_ntfs_last_access":
+        return (
+            "powershell -NoProfile -Command \""
+            f"$b=Get-Content -Raw '{base}' | ConvertFrom-Json; "
+            f"$s=[string]$b.tweaks.'{tweak_id}'.stdout; "
+            "$v=2; if ($s -match 'DisableLastAccess\\s*=\\s*(\\d+)') {{ $v=[int]$Matches[1] }}; "
+            "fsutil behavior set disablelastaccess $v\""
+        )
+    if tweak_id == "win_perf_disable_8dot3_names":
+        return (
+            "powershell -NoProfile -Command \""
+            f"$b=Get-Content -Raw '{base}' | ConvertFrom-Json; "
+            f"$s=[string]$b.tweaks.'{tweak_id}'.stdout; "
+            "$v=2; if ($s -match 'Disable8dot3\\s*=\\s*(\\d+)') {{ $v=[int]$Matches[1] }}; "
+            "fsutil behavior set disable8dot3 $v\""
+        )
+    if tweak_id in {"win_power_usb_selective_suspend_off", "win_power_pci_aspm_off"}:
+        return (
+            "powershell -NoProfile -Command \""
+            f"$b=Get-Content -Raw '{base}' | ConvertFrom-Json; "
+            f"$s=[string]$b.tweaks.'{tweak_id}'.stdout; "
+            "$ac=1; $dc=1; "
+            "if ($s -match 'Current AC Power Setting Index:\\s*(0x[0-9a-fA-F]+|\\d+)') {{ $ac=[Convert]::ToInt32($Matches[1], $(if ($Matches[1] -like '0x*') {{16}} else {{10}})) }}; "
+            "if ($s -match 'Current DC Power Setting Index:\\s*(0x[0-9a-fA-F]+|\\d+)') {{ $dc=[Convert]::ToInt32($Matches[1], $(if ($Matches[1] -like '0x*') {{16}} else {{10}})) }}; "
+            f"$cmd='{apply}'.Replace(' 0 && powercfg /setdcvalueindex', (' ' + $ac + ' && powercfg /setdcvalueindex')).Replace(' 0 && powercfg /setactive', (' ' + $dc + ' && powercfg /setactive')); "
+            "cmd.exe /c $cmd\""
+        )
+    return "echo baseline restore is not implemented for this tweak & exit /b 1"
 
 
 def cmd_export(args: argparse.Namespace) -> int:
@@ -236,7 +466,12 @@ def cmd_export(args: argparse.Namespace) -> int:
     text = render_script(ids, "linux", shell)
     dest = Path(args.out) if args.out else DATA_DIR / f"supertweaker-export.{ 'ps1' if shell in {'ps1','powershell'} else 'bat' if shell=='bat' else 'sh'}"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text(text, encoding="utf-8")
+    if dest.suffix.lower() == ".ps1":
+        dest.write_bytes(b"\xef\xbb\xbf" + text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+    elif dest.suffix.lower() == ".bat":
+        dest.write_bytes(text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+    else:
+        dest.write_bytes(text.replace("\r\n", "\n").encode("utf-8"))
     if dest.suffix == ".sh":
         dest.chmod(dest.stat().st_mode | 0o111)
     log_event({"op": "export-script", "exitCode": 0, "stdout": str(dest), "count": len(ids)})

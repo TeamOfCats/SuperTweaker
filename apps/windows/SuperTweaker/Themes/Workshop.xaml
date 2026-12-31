@@ -5,5 +5,5 @@
   <SolidColorBrush x:Key="StLine" Color="#CFC4B0"/>
   <SolidColorBrush x:Key="StAccent" Color="#9A5B2E"/>
   <SolidColorBrush x:Key="StPanel" Color="#F3EFE6"/>
-  <FontFamily x:Key="StFont">Georgia</FontFamily>
+  <FontFamily x:Key="StFont">Segoe UI</FontFamily>
 </ResourceDictionary>

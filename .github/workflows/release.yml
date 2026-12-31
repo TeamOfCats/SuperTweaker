@@ -29,6 +29,7 @@ jobs:
   prepare:
     name: prepare
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       version: ${{ steps.vars.outputs.version }}
       tag: ${{ steps.vars.outputs.tag }}
@@ -45,7 +46,7 @@ jobs:
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             tag="${GITHUB_REF_NAME}"
             publish_release=true
-          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
             tag="${INPUT_TAG}"
             publish_release=true
           else
@@ -64,17 +65,24 @@ jobs:
   validate:
     name: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
+      - name: Cache pip downloads
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('tests/*.py', 'apps/linux/*.py') }}
+
       - name: Set up Go
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.22"
 
@@ -107,24 +115,44 @@ jobs:
     name: build-windows
     needs: [prepare]
     runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup .NET 8 SDK
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: "8.0.x"
+          cache: true
+          cache-dependency-path: apps/windows/**/*.csproj
+
+      - name: CLI smoke test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          dotnet build apps/windows/SuperTweaker.Core/SuperTweaker.Core.csproj -c Release --nologo
+          dotnet build apps/windows/SuperTweaker/SuperTweaker.csproj -c Release --nologo
+          $exe = Get-ChildItem -Recurse -Filter SuperTweaker.exe apps/windows/SuperTweaker/bin/Release | Select-Object -First 1
+          if (-not $exe) { throw "SuperTweaker.exe missing" }
+          & $exe.FullName --lang en
+          if ($LASTEXITCODE -ne 0) { throw "help failed" }
+          & $exe.FullName version
+          if ($LASTEXITCODE -ne 0) { throw "version failed" }
+          & $exe.FullName apply --dry-run win_audio_disable_ducking
+          if ($LASTEXITCODE -ne 0) { throw "dry-run failed" }
 
       - name: Restore and test
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
           $testProjects = @(Get-ChildItem -Path apps/windows -Recurse -Filter *.csproj |
             Where-Object { $_.Name -match 'Test' })
           if ($testProjects.Count -gt 0) {
             foreach ($proj in $testProjects) {
               dotnet test $proj.FullName -c Release --nologo
+              if ($LASTEXITCODE -ne 0) { throw "tests failed: $($proj.Name)" }
             }
           } else {
             Write-Host "No .NET test projects found; building SuperTweaker.Core and the WPF app instead."
@@ -188,7 +216,7 @@ jobs:
           Write-Host "Created $zipPath ($((Get-Item $zipPath).Length) bytes)"
 
       - name: Upload Windows artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: SuperTweaker-windows-x64
           path: dist/SuperTweaker-${{ needs.prepare.outputs.version }}-windows-x64.zip
@@ -199,9 +227,16 @@ jobs:
     name: build-macos
     needs: [prepare]
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Cache Swift build
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: apps/macos/.build
+          key: swift-${{ runner.os }}-${{ hashFiles('apps/macos/Package.swift', 'apps/macos/Sources/**', 'apps/macos/Tests/**') }}
 
       - name: Show Swift toolchain
         run: |
@@ -210,6 +245,10 @@ jobs:
           uname -m
           xcodebuild -version || true
 
+      - name: Run macOS engine unit tests
+        working-directory: apps/macos
+        run: swift test
+
       - name: Build SuperTweaker (universal if possible)
         working-directory: apps/macos
         run: |
@@ -217,10 +256,28 @@ jobs:
           if swift build -c release --arch arm64 --arch x86_64; then
             echo "universal=true" >> "$GITHUB_ENV"
           else
+            echo "::warning title=macOS universal build failed::Universal build failed; falling back to the runner architecture only."
             echo "Universal build failed; falling back to the runner architecture."
+            {
+              echo "### macOS universal build"
+              echo "Universal build failed. This job fell back to a single architecture."
+            } >> "$GITHUB_STEP_SUMMARY"
             swift build -c release
             echo "universal=false" >> "$GITHUB_ENV"
           fi
+
+      - name: CLI smoke test
+        run: |
+          set -euo pipefail
+          bin=""
+          for candidate in             "apps/macos/.build/apple/Products/Release/SuperTweaker"             "apps/macos/.build/release/SuperTweaker"             "apps/macos/.build/arm64-apple-macosx/release/SuperTweaker"             "apps/macos/.build/x86_64-apple-macosx/release/SuperTweaker"
+          do
+            if [[ -x "$candidate" ]]; then bin="$candidate"; break; fi
+          done
+          test -n "$bin"
+          "$bin" --lang en
+          "$bin" version
+          "$bin" apply --dry-run mac_sudo_touchid
 
       - name: Package .app bundle
         env:
@@ -336,14 +393,14 @@ jobs:
           # quarantine flag is what stops Gatekeeper from calling the app damaged.
           codesign --force --deep --sign - "$stage"
           codesign --verify --verbose "$stage"
-          xattr -cr "$stage" || true
+          xattr -dr com.apple.quarantine "$stage" || true
 
           pkg="dist/SuperTweaker-${VERSION}-macos"
           rm -rf "$pkg"
           mkdir -p "$pkg"
           cp -R "$stage" "$pkg/SuperTweaker.app"
           cp README_IF_NOT_STARTED.txt "$pkg/README_IF_NOT_STARTED.txt"
-          xattr -cr "$pkg" || true
+          xattr -dr com.apple.quarantine "$pkg" || true
 
           zip_name="SuperTweaker-${VERSION}-${arch_label}.zip"
           ditto -c -k --keepParent "$pkg" "dist/${zip_name}"
@@ -351,7 +408,7 @@ jobs:
           ls -lh dist
 
       - name: Upload macOS artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: SuperTweaker-macos
           path: dist/SuperTweaker-${{ needs.prepare.outputs.version }}-macos-*.zip
@@ -362,9 +419,10 @@ jobs:
     name: build-linux
     needs: [prepare]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Install GTK4 and Libadwaita introspection data
         run: |
@@ -440,7 +498,7 @@ jobs:
           ls -lh "dist/${pkg}.tar.gz"
 
       - name: Upload Linux artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: SuperTweaker-linux-gtk4
           path: dist/SuperTweaker-${{ needs.prepare.outputs.version }}-linux-gtk4.tar.gz
@@ -452,14 +510,15 @@ jobs:
     needs: [prepare, validate, build-windows, build-macos, build-linux]
     if: needs.prepare.outputs.publish_release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Download native build artifacts
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           path: dist
           merge-multiple: true
@@ -494,7 +553,7 @@ jobs:
 
           ## English
 
-          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,096 deep tweaks** (378 Windows / 360 Linux / 358 macOS).
+          SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,094 deep tweaks** (377 Windows / 359 Linux / 358 macOS).
 
           - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build
           - **macOS:** SwiftUI / AppKit app bundle
@@ -514,7 +573,7 @@ jobs:
           | `SHA256SUMS.txt` | SHA-256 checksums |
 
           **Windows:** extract the zip and run `SuperTweaker.exe`. Keep the `catalog` folder next to the executable.
-          **macOS:** extract the zip and open `SuperTweaker.app`. If Gatekeeper says the app is damaged, follow `README_IF_NOT_STARTED.txt` (`xattr -cr`, right-click Open, or Privacy & Security).
+          **macOS:** extract the zip and open `SuperTweaker.app`. If Gatekeeper says the app is damaged, follow `README_IF_NOT_STARTED.txt` (`xattr -dr com.apple.quarantine`, right-click Open, or Privacy & Security).
           **Linux:** extract the tarball and run `./apps/linux/run.sh` from the extracted folder. The GUI refuses to start as root.
 
           Verify downloads with `SHA256SUMS.txt`.
@@ -523,7 +582,7 @@ jobs:
 
           ## Русский
 
-          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 096 глубоких твиков** (378 Windows / 360 Linux / 358 macOS).
+          SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 094 глубоких твиков** (377 Windows / 359 Linux / 358 macOS).
 
           - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64`
           - **macOS:** приложение SwiftUI / AppKit
@@ -543,7 +602,7 @@ jobs:
           | `SHA256SUMS.txt` | контрольные суммы SHA-256 |
 
           **Windows:** распакуйте архив и запустите `SuperTweaker.exe`. Папка `catalog` должна лежать рядом с программой.
-          **macOS:** распакуйте архив и откройте `SuperTweaker.app`. Если Gatekeeper пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt` (`xattr -cr`, «Открыть» через правый клик или «Конфиденциальность и безопасность»).
+          **macOS:** распакуйте архив и откройте `SuperTweaker.app`. Если Gatekeeper пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt` (`xattr -dr com.apple.quarantine`, «Открыть» через правый клик или «Конфиденциальность и безопасность»).
           **Linux:** распакуйте архив и запустите `./apps/linux/run.sh`. GUI нельзя запускать от root.
 
           Целостность файлов проверяйте по `SHA256SUMS.txt`.
@@ -560,7 +619,7 @@ jobs:
           cat RELEASE_NOTES.md
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
           name: SuperTweaker ${{ needs.prepare.outputs.tag }}

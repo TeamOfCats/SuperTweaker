@@ -1779,14 +1779,14 @@
   },
   {
     "id": "win_privacy_disable_advertising_id",
-    "category": "privacy_telemetry",
+    "category": "privacy",
     "title": {
       "ru": "Отключить рекламный идентификатор",
-      "en": "Disable Windows Advertising ID"
+      "en": "Disable the advertising ID"
     },
     "description": {
-      "ru": "Запрещает приложениям использовать рекламный идентификатор для персонализации рекламы.",
-      "en": "Prevents apps from using your Advertising ID for personalized ads."
+      "ru": "AdvertisingInfo Enabled=0. Приложения перестают получать стабильный рекламный ID текущего пользователя.",
+      "en": "Sets AdvertisingInfo Enabled=0 so apps stop receiving a stable per-user advertising ID."
     },
     "risk": "safe",
     "reversible": true,
@@ -1796,7 +1796,6 @@
     "apply": "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\" /v \"Enabled\" /t REG_DWORD /d 0 /f",
     "undo": "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\" /v \"Enabled\" /t REG_DWORD /d 1 /f",
     "tags": [
-      "privacy_telemetry",
       "privacy"
     ],
     "control": "toggle",
@@ -1806,18 +1805,16 @@
       "win11"
     ],
     "ui_category": "privacy",
-    "conflicts_with": [],
     "name": {
       "ru": "Отключить рекламный идентификатор",
-      "en": "Disable Windows Advertising ID"
+      "en": "Disable the advertising ID"
     },
     "restore": "reg add \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\" /v \"Enabled\" /t REG_DWORD /d 1 /f",
     "status": "reg query \"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\" /v \"Enabled\"",
     "status_expected": "0x0",
     "control_type": "toggle",
-    "presets": [
-      "privacy"
-    ]
+    "conflicts_with": [],
+    "presets": []
   },
   {
     "id": "win_privacy_disable_tailored_experiences",
@@ -2908,7 +2905,7 @@
     "risk": "safe",
     "reversible": true,
     "requires_restart": "none",
-    "requires_admin": false,
+    "requires_admin": true,
     "check": "powercfg /getactivescheme",
     "apply": "powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
     "undo": "powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
@@ -3624,7 +3621,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\" /v \"GPU Priority\"",
     "apply": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\" /v \"GPU Priority\" /t REG_DWORD /d 8 /f",
-    "undo": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\" /v \"GPU Priority\" /t REG_DWORD /d 8 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "gaming",
       "gaming"
@@ -3641,7 +3638,7 @@
       "ru": "Высокий приоритет GPU для игровых задач",
       "en": "Set high GPU priority for Games profile"
     },
-    "restore": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\" /v \"GPU Priority\" /t REG_DWORD /d 8 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\" /v \"GPU Priority\"",
     "status_expected": "0x8",
     "control_type": "toggle",
@@ -6329,7 +6326,7 @@
     "risk": "safe",
     "reversible": false,
     "requires_restart": "none",
-    "requires_admin": false,
+    "requires_admin": true,
     "check": "cmd /c if exist \"%USERPROFILE%\\battery-report.html\" (echo present) else (echo missing)",
     "apply": "powercfg /batteryreport /output \"%USERPROFILE%\\battery-report.html\"",
     "undo": "",
@@ -10866,7 +10863,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"SackOpts\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"SackOpts\" /t REG_DWORD /d 1 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"SackOpts\" /t REG_DWORD /d 1 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "tcp"
@@ -10879,7 +10876,7 @@
       "ru": "Включить TCP SACK",
       "en": "Enable TCP SACK"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"SackOpts\" /t REG_DWORD /d 1 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"SackOpts\"",
     "status_expected": "0x1",
     "control_type": "toggle",
@@ -10940,7 +10937,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"EnablePMTUDiscovery\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"EnablePMTUDiscovery\" /t REG_DWORD /d 1 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"EnablePMTUDiscovery\" /t REG_DWORD /d 1 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "tcp"
@@ -10953,7 +10950,7 @@
       "ru": "Включить Path MTU Discovery",
       "en": "Enable Path MTU Discovery"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"EnablePMTUDiscovery\" /t REG_DWORD /d 1 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"EnablePMTUDiscovery\"",
     "status_expected": "0x1",
     "control_type": "toggle",
@@ -10977,7 +10974,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"TcpNumConnections\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"TcpNumConnections\" /t REG_DWORD /d 16777214 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"TcpNumConnections\" /t REG_DWORD /d 16777214 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "tcp"
@@ -10990,7 +10987,7 @@
       "ru": "Максимум TCP-соединений",
       "en": "Raise TcpNumConnections"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"TcpNumConnections\" /t REG_DWORD /d 16777214 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"TcpNumConnections\"",
     "status_expected": "0xfffffe",
     "control_type": "toggle",
@@ -13014,7 +13011,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\" /v \"DisabledComponents\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\" /v \"DisabledComponents\" /t REG_DWORD /d 0 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\" /v \"DisabledComponents\" /t REG_DWORD /d 0 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "ipv6"
@@ -13027,7 +13024,7 @@
       "ru": "Отключить случайные IPv6-адреса (privacy extensions)",
       "en": "Disable IPv6 privacy/temporary addresses"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\" /v \"DisabledComponents\" /t REG_DWORD /d 0 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\" /v \"DisabledComponents\"",
     "status_expected": "0x0",
     "control_type": "toggle",
@@ -13195,7 +13192,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableTaskOffload\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableTaskOffload\" /t REG_DWORD /d 0 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableTaskOffload\" /t REG_DWORD /d 0 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "nic"
@@ -13208,7 +13205,7 @@
       "ru": "Отключить энергосбережение сетевого адаптера (PnPCapabilities)",
       "en": "Disable NIC power saving (PnPCapabilities)"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableTaskOffload\" /t REG_DWORD /d 0 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableTaskOffload\"",
     "status_expected": "0x0",
     "control_type": "toggle",
@@ -13268,7 +13265,7 @@
     "requires_admin": false,
     "check": "reg query \"HKCU\\Control Panel\\Keyboard\" /v \"KeyboardSpeed\"",
     "apply": "reg add \"HKCU\\Control Panel\\Keyboard\" /v \"KeyboardSpeed\" /t REG_SZ /d 31 /f",
-    "undo": "reg add \"HKCU\\Control Panel\\Keyboard\" /v \"KeyboardSpeed\" /t REG_SZ /d 31 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "input"
     ],
@@ -13280,7 +13277,7 @@
       "ru": "Максимальная скорость повтора клавиш",
       "en": "Maximum keyboard repeat speed"
     },
-    "restore": "reg add \"HKCU\\Control Panel\\Keyboard\" /v \"KeyboardSpeed\" /t REG_SZ /d 31 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKCU\\Control Panel\\Keyboard\" /v \"KeyboardSpeed\"",
     "status_expected": "31",
     "control_type": "toggle",
@@ -13704,7 +13701,7 @@
     "requires_restart": "none",
     "requires_admin": true,
     "check": "reg query \"HKCR\\*\\shell\\TakeOwnership\"",
-    "apply": "reg add \"HKCR\\*\\shell\\TakeOwnership\" /ve /t REG_SZ /d \"Take Ownership\" /f & reg add \"HKCR\\*\\shell\\TakeOwnership\" /v HasLUAShield /t REG_SZ /d \"\" /f & reg add \"HKCR\\*\\shell\\TakeOwnership\\command\" /ve /t REG_SZ /d \"cmd.exe /c takeown /f \\\"%1\\\" && icacls \\\"%1\\\" /grant administrators:F\" /f",
+    "apply": "reg add \"HKCR\\*\\shell\\TakeOwnership\" /ve /t REG_SZ /d \"Take Ownership\" /f & reg add \"HKCR\\*\\shell\\TakeOwnership\" /v HasLUAShield /t REG_SZ /d \"\" /f & reg add \"HKCR\\*\\shell\\TakeOwnership\\command\" /ve /t REG_SZ /d \"cmd.exe /d /c takeown.exe /f \\\"%1\\\" && icacls.exe \\\"%1\\\" /grant *S-1-5-32-544:F\" /f",
     "undo": "reg delete \"HKCR\\*\\shell\\TakeOwnership\" /f",
     "tags": [
       "context_menu"
@@ -13998,7 +13995,7 @@
     "requires_admin": false,
     "check": "reg query \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\"",
     "apply": "reg add \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\" /t REG_DWORD /d 3 /f",
-    "undo": "reg add \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\" /t REG_DWORD /d 0 /f",
+    "undo": "reg add \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\" /t REG_DWORD /d 1 /f",
     "tags": [
       "audio",
       "communications"
@@ -14014,7 +14011,7 @@
       "ru": "Не приглушать звук при звонках",
       "en": "Do not duck audio during communications"
     },
-    "restore": "reg add \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\" /t REG_DWORD /d 0 /f",
+    "restore": "reg add \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\" /t REG_DWORD /d 1 /f",
     "status": "reg query \"HKCU\\Software\\Microsoft\\Multimedia\\Audio\" /v \"UserDuckingPreference\"",
     "status_expected": "0x3",
     "control_type": "toggle",
@@ -14029,22 +14026,22 @@
       "en": "Disable Receive Segment Coalescing"
     },
     "description": {
-      "ru": "Отключает склейку входящих TCP-сегментов. Полезно для низкой задержки в играх и стриминге; может чуть снизить пропускную способность.",
-      "en": "Turns off coalescing of inbound TCP segments. Helps latency for games and streaming; throughput can drop slightly."
+      "ru": "Disable-NetAdapterRsc отключает склейку входящих TCP-сегментов на адаптерах. Полезно для низкой задержки; пропускная способность может чуть снизиться.",
+      "en": "Runs Disable-NetAdapterRsc so adapters stop coalescing inbound TCP segments. Helps latency; throughput can drop slightly."
     },
     "risk": "advanced",
     "reversible": true,
-    "requires_restart": "reboot",
+    "requires_restart": "none",
     "requires_admin": true,
-    "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableRSC\"",
-    "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableRSC\" /t REG_DWORD /d 1 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableRSC\" /t REG_DWORD /d 0 /f",
+    "check": "powershell -NoProfile -Command \"(Get-NetAdapterRsc | Select-Object -ExpandProperty IPv4Enabled) -join ','\"",
+    "apply": "powershell -NoProfile -Command \"Disable-NetAdapterRsc -Name '*'\"",
+    "undo": "powershell -NoProfile -Command \"Enable-NetAdapterRsc -Name '*'\"",
     "tags": [
       "network",
       "latency"
     ],
     "control": "toggle",
-    "check_applied": "0x1",
+    "check_applied": "False",
     "applies_to": [
       "win10",
       "win11"
@@ -14054,9 +14051,9 @@
       "ru": "Отключить Receive Segment Coalescing",
       "en": "Disable Receive Segment Coalescing"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableRSC\" /t REG_DWORD /d 0 /f",
-    "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\" /v \"DisableRSC\"",
-    "status_expected": "0x1",
+    "restore": "powershell -NoProfile -Command \"Enable-NetAdapterRsc -Name '*'\"",
+    "status": "powershell -NoProfile -Command \"(Get-NetAdapterRsc | Select-Object -ExpandProperty IPv4Enabled) -join ','\"",
+    "status_expected": "False",
     "control_type": "toggle",
     "conflicts_with": [],
     "presets": []
@@ -14109,8 +14106,8 @@
       "en": "Disable raw mouse input throttling"
     },
     "description": {
-      "ru": "RawMouseThrottleEnabled=0. Windows 10/11 иначе может прореживать события мыши при высокой частоте опроса.",
-      "en": "Sets RawMouseThrottleEnabled=0. Windows 10/11 can otherwise thin out high-polling mouse reports."
+      "ru": "RawMouseThrottleEnabled=0. Windows 11 иначе может прореживать события мыши при высокой частоте опроса.",
+      "en": "Sets RawMouseThrottleEnabled=0. Windows 11 can otherwise thin out high-polling mouse reports."
     },
     "risk": "safe",
     "reversible": true,
@@ -14126,7 +14123,6 @@
     "control": "toggle",
     "check_applied": "0x0",
     "applies_to": [
-      "win10",
       "win11"
     ],
     "ui_category": "ui-explorer",
@@ -14136,46 +14132,6 @@
     },
     "restore": "reg add \"HKCU\\Control Panel\\Mouse\" /v \"RawMouseThrottleEnabled\" /t REG_DWORD /d 1 /f",
     "status": "reg query \"HKCU\\Control Panel\\Mouse\" /v \"RawMouseThrottleEnabled\"",
-    "status_expected": "0x0",
-    "control_type": "toggle",
-    "conflicts_with": [],
-    "presets": []
-  },
-  {
-    "id": "win_mm_large_system_cache_off",
-    "category": "performance",
-    "title": {
-      "ru": "Не раздувать системный файловый кэш",
-      "en": "Do not enlarge the system file cache"
-    },
-    "description": {
-      "ru": "LargeSystemCache=0 оставляет приоритет памяти приложениям, а не файловому кэшу. На рабочих станциях это обычно правильнее серверного режима.",
-      "en": "LargeSystemCache=0 keeps RAM priority on applications rather than the file cache. Usually the right choice on workstations."
-    },
-    "risk": "advanced",
-    "reversible": true,
-    "requires_restart": "reboot",
-    "requires_admin": true,
-    "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v \"LargeSystemCache\"",
-    "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v \"LargeSystemCache\" /t REG_DWORD /d 0 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v \"LargeSystemCache\" /t REG_DWORD /d 0 /f",
-    "tags": [
-      "performance",
-      "memory"
-    ],
-    "control": "toggle",
-    "check_applied": "0x0",
-    "applies_to": [
-      "win10",
-      "win11"
-    ],
-    "ui_category": "system",
-    "name": {
-      "ru": "Не раздувать системный файловый кэш",
-      "en": "Do not enlarge the system file cache"
-    },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v \"LargeSystemCache\" /t REG_DWORD /d 0 /f",
-    "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\" /v \"LargeSystemCache\"",
     "status_expected": "0x0",
     "control_type": "toggle",
     "conflicts_with": [],
@@ -14236,7 +14192,7 @@
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo\" /v \"Enabled\"",
+    "check": "powershell -NoProfile -Command \"if ([Environment]::OSVersion.Version.Build -lt 26100) { exit 2 }; reg query 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo' /v Enabled\"",
     "apply": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo\" /v \"Enabled\" /t REG_DWORD /d 1 /f",
     "undo": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo\" /v \"Enabled\" /t REG_DWORD /d 0 /f",
     "tags": [
@@ -14254,7 +14210,7 @@
       "en": "Enable sudo on Windows 11"
     },
     "restore": "reg add \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo\" /v \"Enabled\" /t REG_DWORD /d 0 /f",
-    "status": "reg query \"HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo\" /v \"Enabled\"",
+    "status": "powershell -NoProfile -Command \"if ([Environment]::OSVersion.Version.Build -lt 26100) { exit 2 }; reg query 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo' /v Enabled\"",
     "status_expected": "0x1",
     "control_type": "toggle",
     "conflicts_with": [],
@@ -14271,13 +14227,13 @@
       "ru": "PlatformAoAcOverride=0 заставляет систему использовать классический сон S3, если прошивка его умеет. На части ноутбуков Modern Standby иначе не даёт машине нормально спать.",
       "en": "PlatformAoAcOverride=0 asks Windows to use classic S3 sleep when firmware supports it. Some laptops otherwise stay half-awake in Modern Standby."
     },
-    "risk": "advanced",
+    "risk": "experimental",
     "reversible": true,
     "requires_restart": "reboot",
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v \"PlatformAoAcOverride\"",
     "apply": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v \"PlatformAoAcOverride\" /t REG_DWORD /d 0 /f",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v \"PlatformAoAcOverride\" /t REG_DWORD /d 1 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "power",
       "standby"
@@ -14293,7 +14249,7 @@
       "ru": "Отключить Connected Standby / Modern Standby",
       "en": "Disable Connected Standby / Modern Standby"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v \"PlatformAoAcOverride\" /t REG_DWORD /d 1 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v \"PlatformAoAcOverride\"",
     "status_expected": "0x0",
     "control_type": "toggle",
@@ -14437,8 +14393,8 @@
     "requires_restart": "none",
     "requires_admin": false,
     "check": "reg query \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings",
-    "apply": "reg add \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /t REG_SZ /d SwapEffectUpgradeEnable=0; /f",
-    "undo": "reg delete \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /f",
+    "apply": "powershell -NoProfile -Command \"$p='HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences'; if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }; $v=[string](Get-ItemProperty -Path $p -Name DirectXUserGlobalSettings -ErrorAction SilentlyContinue).DirectXUserGlobalSettings; $parts=@($v -split ';' | Where-Object { $_ -and $_ -notlike 'SwapEffectUpgradeEnable=*' }); $parts += 'SwapEffectUpgradeEnable=0'; Set-ItemProperty -Path $p -Name DirectXUserGlobalSettings -Value (($parts -join ';') + ';')\"",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "gaming",
       "gpu",
@@ -14454,11 +14410,14 @@
       "ru": "Не повышать swap effect до flip-модели",
       "en": "Do not upgrade swap effects to flip model"
     },
-    "restore": "reg delete \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings",
     "status_expected": "SwapEffectUpgradeEnable=0",
     "control_type": "toggle",
-    "conflicts_with": [],
+    "conflicts_with": [
+      "win_directx_disable_vsync_dwm",
+      "win_video_gpu_preference_high"
+    ],
     "presets": []
   },
   {
@@ -14549,16 +14508,16 @@
       "en": "Split svchost less aggressively"
     },
     "description": {
-      "ru": "Ставит SvcHostSplitThresholdInKB равным объёму RAM в КБ. На машинах с большой памятью Windows иначе плодит сотни svchost. Откат возвращает 3670016.",
-      "en": "Sets SvcHostSplitThresholdInKB to installed RAM in KB. On high-memory PCs Windows otherwise spawns hundreds of svchost processes. Undo restores 3670016."
+      "ru": "Ставит SvcHostSplitThresholdInKB равным объёму RAM в КБ. Это снижает изоляцию служб и помечено как экспериментальное. Откат возвращает значение, сохранённое до применения.",
+      "en": "Sets SvcHostSplitThresholdInKB to installed RAM in KB. This reduces service isolation and is experimental. Undo restores the value saved before apply."
     },
-    "risk": "advanced",
+    "risk": "experimental",
     "reversible": true,
     "requires_restart": "reboot",
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v \"SvcHostSplitThresholdInKB\"",
     "apply": "powershell -NoProfile -Command \"$kb=[int]((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1KB); New-ItemProperty -Path 'HKLM:\\SYSTEM\\CurrentControlSet\\Control' -Name SvcHostSplitThresholdInKB -PropertyType DWord -Value $kb -Force | Out-Null\"",
-    "undo": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v \"SvcHostSplitThresholdInKB\" /t REG_DWORD /d 3670016 /f",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "performance",
       "services"
@@ -14573,7 +14532,7 @@
       "ru": "Реже дробить svchost на отдельные процессы",
       "en": "Split svchost less aggressively"
     },
-    "restore": "reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v \"SvcHostSplitThresholdInKB\" /t REG_DWORD /d 3670016 /f",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v \"SvcHostSplitThresholdInKB\"",
     "status_expected": null,
     "control_type": "toggle",

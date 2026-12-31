@@ -30,14 +30,28 @@ public sealed class Engine
     public Engine(string catalogDir, string? dataDir = null)
     {
         _catalogDir = catalogDir;
-        _dataDir = dataDir ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "SuperTweaker");
+        _dataDir = dataDir ?? DefaultDataDir();
         Directory.CreateDirectory(_dataDir);
         Directory.CreateDirectory(Path.Combine(_dataDir, "logs"));
         var json = File.ReadAllText(Path.Combine(_catalogDir, "windows.json"));
         var list = JsonSerializer.Deserialize<List<Tweak>>(json) ?? new List<Tweak>();
         _tweaks = list.ToDictionary(t => t.Id, StringComparer.Ordinal);
+    }
+
+    public static string DefaultDataDir()
+    {
+        if (OperatingSystem.IsWindows() && IsAdministratorStatic())
+        {
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "SuperTweaker");
+        }
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SuperTweaker");
+    }
+
+    private static bool IsAdministratorStatic()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        using var identity = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
     }
 
     public IReadOnlyDictionary<string, Tweak> Tweaks => _tweaks;
@@ -60,19 +74,34 @@ public sealed class Engine
 
     public void EnsureBaseline(IEnumerable<string> tweakIds)
     {
+        var lockPath = Path.Combine(_dataDir, "baseline.lock");
+        using var baselineLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         var path = Path.Combine(_dataDir, "baseline.json");
         Dictionary<string, JsonElement>? existingTweaks = null;
         var created = DateTimeOffset.Now.ToString("o");
         if (File.Exists(path))
         {
-            using var doc = JsonDocument.Parse(File.ReadAllText(path));
-            if (doc.RootElement.TryGetProperty("created", out var createdEl))
+            JsonDocument doc;
+            try
             {
-                created = createdEl.GetString() ?? created;
+                doc = JsonDocument.Parse(File.ReadAllText(path));
             }
-            if (doc.RootElement.TryGetProperty("tweaks", out var tweaksEl) && tweaksEl.ValueKind == JsonValueKind.Object)
+            catch (JsonException)
             {
-                existingTweaks = tweaksEl.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+                var corrupt = path + ".corrupt-" + DateTime.Now.ToString("yyyyMMddHHmmss");
+                File.Copy(path, corrupt, overwrite: false);
+                throw new InvalidOperationException("baseline.json is corrupt; copy saved to " + corrupt);
+            }
+            using (doc)
+            {
+                if (doc.RootElement.TryGetProperty("created", out var createdEl))
+                {
+                    created = createdEl.GetString() ?? created;
+                }
+                if (doc.RootElement.TryGetProperty("tweaks", out var tweaksEl) && tweaksEl.ValueKind == JsonValueKind.Object)
+                {
+                    existingTweaks = tweaksEl.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+                }
             }
         }
         var snapshot = new Dictionary<string, object?>
@@ -131,9 +160,24 @@ public sealed class Engine
             Log(denied);
             return denied;
         }
-        if (op != "status")
+        if (op == "restore" && !tweak.Reversible)
         {
-            EnsureBaseline(new[] { tweakId });
+            var blocked = new CommandResult { TweakId = tweakId, Op = op, ExitCode = 4, Stderr = "tweak is not reversible" };
+            Log(blocked);
+            return blocked;
+        }
+        if (op == "apply" && !dryRun)
+        {
+            try
+            {
+                EnsureBaseline(new[] { tweakId });
+            }
+            catch (Exception ex)
+            {
+                var baselineFail = new CommandResult { TweakId = tweakId, Op = op, ExitCode = 1, Stderr = ex.Message, ExceptionType = ex.GetType().Name };
+                Log(baselineFail);
+                return baselineFail;
+            }
         }
         try
         {
@@ -193,6 +237,14 @@ public sealed class Engine
             return tweak.Check;
         }
         var command = op == "restore" ? tweak.Undo : tweak.Apply;
+        if (op == "restore" && command != "supertweaker-baseline-restore" && command != "supertweaker-hosts-undo")
+        {
+            var fromBaseline = RestoreRegistryFromBaseline(tweak);
+            if (fromBaseline != null)
+            {
+                return fromBaseline;
+            }
+        }
         if (command == "supertweaker-hosts-apply")
         {
             return "__hosts_apply__";
@@ -206,6 +258,58 @@ public sealed class Engine
             return RestoreFromBaseline(tweak);
         }
         return command;
+    }
+
+    private string? RestoreRegistryFromBaseline(Tweak tweak)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(
+            tweak.Apply,
+            "reg add \"([^\"]+)\" /v \"([^\"]+)\" /t (REG_\\w+)");
+        if (!match.Success)
+        {
+            return null;
+        }
+        var path = Path.Combine(_dataDir, "baseline.json");
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        if (!doc.RootElement.GetProperty("tweaks").TryGetProperty(tweak.Id, out var saved))
+        {
+            return null;
+        }
+        var key = match.Groups[1].Value;
+        var name = match.Groups[2].Value;
+        var type = match.Groups[3].Value;
+        if (saved.TryGetProperty("existed", out var existed) && existed.ValueKind == JsonValueKind.False)
+        {
+            return $"reg delete \"{key}\" /v \"{name}\" /f";
+        }
+        var stdout = saved.TryGetProperty("stdout", out var stdoutEl) ? stdoutEl.GetString() ?? "" : "";
+        foreach (var raw in stdout.Split('\n'))
+        {
+            var line = raw.Trim();
+            if (!line.StartsWith(name, StringComparison.OrdinalIgnoreCase) || !line.Contains("REG_", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            var parts = System.Text.RegularExpressions.Regex.Split(line, "\\s+");
+            var typeIndex = Array.FindIndex(parts, part => part.StartsWith("REG_", StringComparison.OrdinalIgnoreCase));
+            if (typeIndex < 1 || typeIndex + 1 >= parts.Length)
+            {
+                continue;
+            }
+            var savedType = parts[typeIndex];
+            var savedValue = string.Join(" ", parts.Skip(typeIndex + 1));
+            if (savedType.Equals("REG_DWORD", StringComparison.OrdinalIgnoreCase) && savedValue.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                && uint.TryParse(savedValue[2..], System.Globalization.NumberStyles.HexNumber, null, out var number))
+            {
+                savedValue = number.ToString();
+            }
+            return $"reg add \"{key}\" /v \"{name}\" /t {savedType} /d \"{savedValue.Replace("\"", "")}\" /f";
+        }
+        return null;
     }
 
     private string RestoreFromBaseline(Tweak tweak)
@@ -233,17 +337,70 @@ public sealed class Engine
         }
         if (tweak.Id is "win_power_usb_selective_suspend_off" or "win_power_pci_aspm_off")
         {
-            var ac = ParsePowerIndex(stdout, "Current AC Power Setting Index", fallback: 1);
-            var dc = ParsePowerIndex(stdout, "Current DC Power Setting Index", fallback: 1);
+            var (ac, dc) = ParsePowerIndexes(stdout);
             return tweak.Apply
                 .Replace(" 0 && powercfg /setdcvalueindex", $" {ac} && powercfg /setdcvalueindex", StringComparison.Ordinal)
                 .Replace(" 0 && powercfg /setactive", $" {dc} && powercfg /setactive", StringComparison.Ordinal);
         }
+        if (tweak.Id == "win_svchost_raise_split_threshold")
+        {
+            if (saved.TryGetProperty("existed", out var existedFlag) && existedFlag.ValueKind == JsonValueKind.False)
+            {
+                return "reg delete \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v SvcHostSplitThresholdInKB /f";
+            }
+            var value = 3670016;
+            foreach (var token in stdout.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (token.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+                    && int.TryParse(token[2..], System.Globalization.NumberStyles.HexNumber, null, out var hex))
+                {
+                    value = hex;
+                }
+                else if (int.TryParse(token, out var parsed) && parsed > 0)
+                {
+                    value = parsed;
+                }
+            }
+            return $"reg add \"HKLM\\SYSTEM\\CurrentControlSet\\Control\" /v SvcHostSplitThresholdInKB /t REG_DWORD /d {value} /f";
+        }
+        if (tweak.Id == "win_dwm_disable_flip_model_upgrade")
+        {
+            if (saved.TryGetProperty("existed", out var existedFlag) && existedFlag.ValueKind == JsonValueKind.False)
+            {
+                return "reg delete \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /f";
+            }
+            var previous = stdout.Split('\n').Select(line => line.Trim()).LastOrDefault(line => line.Contains("DirectXUserGlobalSettings", StringComparison.OrdinalIgnoreCase)) ?? "";
+            var value = previous.Contains("REG_SZ", StringComparison.OrdinalIgnoreCase)
+                ? previous.Split("REG_SZ", 2, StringSplitOptions.None)[1].Trim()
+                : "";
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return "reg delete \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /f";
+            }
+            return $"reg add \"HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences\" /v DirectXUserGlobalSettings /t REG_SZ /d \"{value.Replace("\"", "")}\" /f";
+        }
         if (tweak.Undo == "supertweaker-baseline-restore")
         {
+            var registry = RestoreRegistryFromBaseline(tweak);
+            if (registry != null)
+            {
+                return registry;
+            }
             throw new InvalidOperationException("baseline restore is not implemented for this tweak");
         }
         return tweak.Undo;
+    }
+
+    public static (int Ac, int Dc) ParsePowerIndexes(string stdout, int fallback = 1)
+    {
+        var hex = System.Text.RegularExpressions.Regex.Matches(stdout, @"0x[0-9a-fA-F]+")
+            .Select(match => Convert.ToInt32(match.Value, 16))
+            .ToList();
+        if (hex.Count >= 2)
+        {
+            return (hex[^2], hex[^1]);
+        }
+        return (ParsePowerIndex(stdout, "Current AC Power Setting Index", fallback), ParsePowerIndex(stdout, "Current DC Power Setting Index", fallback));
     }
 
     private static int ParsePowerIndex(string stdout, string label, int fallback)
@@ -330,16 +487,18 @@ public sealed class Engine
             lines.Add("0.0.0.0 settings-win.data.microsoft.com");
             lines.Add(HostsEnd);
         }
-        var backup = hosts + $".supertweaker-{DateTime.Now:yyyyMMddHHmmss}.bak";
+        var backup = hosts + $".supertweaker-{DateTime.Now:yyyyMMddHHmmss}-{Guid.NewGuid():N}.bak";
         if (File.Exists(hosts))
         {
             File.Copy(hosts, backup, overwrite: false);
         }
-        var tmp = hosts + ".supertweaker.tmp";
+        var tmp = hosts + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllText(tmp, string.Join(newline, lines) + newline, new UTF8Encoding(false));
-        File.Copy(tmp, hosts, overwrite: true);
-        File.Delete(tmp);
-        RunShell("ipconfig /flushdns");
+        File.Move(tmp, hosts, overwrite: true);
+        var ipconfig = OperatingSystem.IsWindows()
+            ? Path.Combine(Environment.SystemDirectory, "ipconfig.exe")
+            : "ipconfig";
+        RunShell(ipconfig + " /flushdns");
         return new CommandResult { ExitCode = 0, Stdout = add ? "hosts block applied" : "hosts block removed" };
     }
 
@@ -353,28 +512,40 @@ public sealed class Engine
         Log(result);
     }
 
-    public CommandResult RunShell(string command)
+    public CommandResult RunShell(string command, int timeoutMs = 60000)
     {
         try
         {
             var psi = new ProcessStartInfo
             {
-                FileName = OperatingSystem.IsWindows() ? "cmd.exe" : "/bin/bash",
-                Arguments = OperatingSystem.IsWindows() ? "/c " + command : "-lc " + Quote(command),
+                FileName = OperatingSystem.IsWindows() ? Path.Combine(Environment.SystemDirectory, "cmd.exe") : "/bin/bash",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
+            psi.ArgumentList.Add(OperatingSystem.IsWindows() ? "/c" : "-c");
+            psi.ArgumentList.Add(command);
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
-            var stdout = proc.StandardOutput.ReadToEnd();
-            var stderr = proc.StandardError.ReadToEnd();
-            proc.WaitForExit(60000);
+            var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+            var stderrTask = proc.StandardError.ReadToEndAsync();
+            if (!proc.WaitForExit(timeoutMs))
+            {
+                try { proc.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                proc.WaitForExit(5000);
+                return new CommandResult
+                {
+                    ExitCode = 124,
+                    Stdout = stdoutTask.IsCompleted ? stdoutTask.Result : "",
+                    Stderr = "timeout",
+                };
+            }
+            Task.WaitAll(stdoutTask, stderrTask);
             return new CommandResult
             {
-                ExitCode = proc.HasExited ? proc.ExitCode : 124,
-                Stdout = stdout,
-                Stderr = proc.HasExited ? stderr : "timeout",
+                ExitCode = proc.ExitCode,
+                Stdout = stdoutTask.Result,
+                Stderr = stderrTask.Result,
             };
         }
         catch (Exception ex)
@@ -389,13 +560,11 @@ public sealed class Engine
         File.AppendAllText(path, JsonSerializer.Serialize(result) + Environment.NewLine);
     }
 
-    private static void WriteAtomic(string path, string contents)
+    internal static void WriteAtomic(string path, string contents)
     {
-        var tmp = path + ".tmp";
+        var tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllText(tmp, contents);
-        File.Copy(tmp, path, overwrite: true);
-        File.Delete(tmp);
+        File.Move(tmp, path, overwrite: true);
     }
 
-    private static string Quote(string command) => "'" + command.Replace("'", "'\"'\"'") + "'";
 }

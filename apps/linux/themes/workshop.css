@@ -18,6 +18,3 @@ headerbar, .toolbar {
 button.suggested-action, switch:checked {
   background-color: #9a5b2e;
 }
-.title-2, .heading {
-  font-family: "Liberation Serif", "Nimbus Roman", serif;
-}

@@ -5,5 +5,5 @@
   <SolidColorBrush x:Key="StLine" Color="#2A3330"/>
   <SolidColorBrush x:Key="StAccent" Color="#C4922A"/>
   <SolidColorBrush x:Key="StPanel" Color="#0E1110"/>
-  <FontFamily x:Key="StFont">Consolas</FontFamily>
+  <FontFamily x:Key="StFont">Segoe UI</FontFamily>
 </ResourceDictionary>

@@ -19,7 +19,7 @@ def windows() -> list[dict]:
             r"HKCU\Software\Microsoft\Multimedia\Audio",
             "UserDuckingPreference",
             3,
-            0,
+            1,
             admin=False,
             hive_user=True,
             restart="none",
@@ -27,20 +27,22 @@ def windows() -> list[dict]:
             desc_ru="Ставит UserDuckingPreference=3: Windows не снижает громкость остальных приложений, когда начинается звонок или голосовой чат. Обычные Параметры это почти не показывают.",
             desc_en="Sets UserDuckingPreference=3 so Windows does not lower other apps when a call or voice chat starts. Standard Settings barely expose this.",
         ),
-        win_reg(
-            "win_net_disable_rsc",
-            "network",
-            "Отключить Receive Segment Coalescing",
-            "Disable Receive Segment Coalescing",
-            r"HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters",
-            "DisableRSC",
-            1,
-            0,
+        tweak(
+            id="win_net_disable_rsc",
+            category="network",
+            title_ru="Отключить Receive Segment Coalescing",
+            title_en="Disable Receive Segment Coalescing",
+            desc_ru="Disable-NetAdapterRsc отключает склейку входящих TCP-сегментов на адаптерах. Полезно для низкой задержки; пропускная способность может чуть снизиться.",
+            desc_en="Runs Disable-NetAdapterRsc so adapters stop coalescing inbound TCP segments. Helps latency; throughput can drop slightly.",
             risk="advanced",
-            restart="reboot",
+            reversible=True,
+            requires_restart="none",
+            check="powershell -NoProfile -Command \"(Get-NetAdapterRsc | Select-Object -ExpandProperty IPv4Enabled) -join ','\"",
+            apply="powershell -NoProfile -Command \"Disable-NetAdapterRsc -Name '*'\"",
+            undo="powershell -NoProfile -Command \"Enable-NetAdapterRsc -Name '*'\"",
             tags=["network", "latency"],
-            desc_ru="Отключает склейку входящих TCP-сегментов. Полезно для низкой задержки в играх и стриминге; может чуть снизить пропускную способность.",
-            desc_en="Turns off coalescing of inbound TCP segments. Helps latency for games and streaming; throughput can drop slightly.",
+            requires_admin=True,
+            check_applied="False",
         ),
         win_reg(
             "win_shutdown_service_timeout_5s",
@@ -70,23 +72,8 @@ def windows() -> list[dict]:
             admin=False,
             hive_user=True,
             tags=["gaming", "mouse"],
-            desc_ru="RawMouseThrottleEnabled=0. Windows 10/11 иначе может прореживать события мыши при высокой частоте опроса.",
-            desc_en="Sets RawMouseThrottleEnabled=0. Windows 10/11 can otherwise thin out high-polling mouse reports.",
-        ),
-        win_reg(
-            "win_mm_large_system_cache_off",
-            "performance",
-            "Не раздувать системный файловый кэш",
-            "Do not enlarge the system file cache",
-            r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management",
-            "LargeSystemCache",
-            0,
-            0,
-            risk="advanced",
-            restart="reboot",
-            tags=["performance", "memory"],
-            desc_ru="LargeSystemCache=0 оставляет приоритет памяти приложениям, а не файловому кэшу. На рабочих станциях это обычно правильнее серверного режима.",
-            desc_en="LargeSystemCache=0 keeps RAM priority on applications rather than the file cache. Usually the right choice on workstations.",
+            desc_ru="RawMouseThrottleEnabled=0. Windows 11 иначе может прореживать события мыши при высокой частоте опроса.",
+            desc_en="Sets RawMouseThrottleEnabled=0. Windows 11 can otherwise thin out high-polling mouse reports.",
         ),
         tweak(
             id="win_mm_disable_memory_compression",
@@ -128,7 +115,7 @@ def windows() -> list[dict]:
             "PlatformAoAcOverride",
             0,
             1,
-            risk="advanced",
+            risk="experimental",
             restart="reboot",
             tags=["power", "standby"],
             desc_ru="PlatformAoAcOverride=0 заставляет систему использовать классический сон S3, если прошивка его умеет. На части ноутбуков Modern Standby иначе не даёт машине нормально спать.",
@@ -193,8 +180,8 @@ def windows() -> list[dict]:
             reversible=True,
             requires_restart="none",
             check=r'reg query "HKCU\Software\Microsoft\DirectX\UserGpuPreferences" /v DirectXUserGlobalSettings',
-            apply=r'reg add "HKCU\Software\Microsoft\DirectX\UserGpuPreferences" /v DirectXUserGlobalSettings /t REG_SZ /d SwapEffectUpgradeEnable=0; /f',
-            undo=r'reg delete "HKCU\Software\Microsoft\DirectX\UserGpuPreferences" /v DirectXUserGlobalSettings /f',
+            apply="powershell -NoProfile -Command \"$p='HKCU:\\Software\\Microsoft\\DirectX\\UserGpuPreferences'; if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }; $v=[string](Get-ItemProperty -Path $p -Name DirectXUserGlobalSettings -ErrorAction SilentlyContinue).DirectXUserGlobalSettings; $parts=@($v -split ';' | Where-Object { $_ -and $_ -notlike 'SwapEffectUpgradeEnable=*' }); $parts += 'SwapEffectUpgradeEnable=0'; Set-ItemProperty -Path $p -Name DirectXUserGlobalSettings -Value (($parts -join ';') + ';')\"",
+            undo="supertweaker-baseline-restore",
             tags=["gaming", "gpu", "win11"],
             requires_admin=False,
             check_applied="SwapEffectUpgradeEnable=0",
@@ -294,8 +281,10 @@ def windows() -> list[dict]:
     ]
     for item in items:
         item.setdefault("applies_to", ["win10", "win11"] if "win11" not in item.get("tags", []) else ["win11"])
-        if item["id"] in {"win_dev_enable_sudo", "win_timer_global_resolution_requests", "win_dwm_disable_flip_model_upgrade"}:
+        if item["id"] in {"win_dev_enable_sudo", "win_timer_global_resolution_requests", "win_dwm_disable_flip_model_upgrade", "win_input_raw_mouse_throttle_off"}:
             item["applies_to"] = ["win11"]
+        if item["id"] == "win_dev_enable_sudo":
+            item["check"] = "powershell -NoProfile -Command \"if ([Environment]::OSVersion.Version.Build -lt 26100) { exit 2 }; reg query 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Sudo' /v Enabled\""
         item.setdefault("ui_category", {
             "audio": "gaming",
             "network": "network",
@@ -352,8 +341,8 @@ def linux() -> list[dict]:
             risk="advanced",
             reversible=True,
             requires_restart="none",
-            check="resolvectl llmnr || systemd-resolve --status | grep LLMNR || true",
-            apply="mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+            check="systemctl is-active systemd-resolved >/dev/null && resolvectl llmnr",
+            apply="systemctl is-active systemd-resolved >/dev/null && mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
             undo="rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
             tags=["network", "privacy"],
             requires_admin=True,
@@ -386,9 +375,9 @@ def linux() -> list[dict]:
             risk="advanced",
             reversible=True,
             requires_restart="reboot",
-            check="cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
-            apply="printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
-            undo="rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
+            check="grep -qi AuthenticAMD /proc/cpuinfo && cat /sys/devices/system/cpu/amd_pstate/status",
+            apply="grep -qi AuthenticAMD /proc/cpuinfo && printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
+            undo="rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
             tags=["power", "amd"],
             requires_admin=True,
         ),
@@ -510,7 +499,7 @@ def linux() -> list[dict]:
             tags=["system", "io"],
         ),
         tweak(
-            id="linux_disable_wifi_ipv6_privacy_tempaddr",
+            id="linux_enable_ipv6_privacy_tempaddr",
             category="privacy",
             title_ru="Включить временные IPv6-адреса",
             title_en="Enable IPv6 privacy temporary addresses",
@@ -521,7 +510,7 @@ def linux() -> list[dict]:
             requires_restart="none",
             check="sysctl net.ipv6.conf.all.use_tempaddr",
             apply="printf '%s\\n' 'net.ipv6.conf.all.use_tempaddr = 2' 'net.ipv6.conf.default.use_tempaddr = 2' > /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=2 && sysctl -w net.ipv6.conf.default.use_tempaddr=2",
-            undo="rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=0 && sysctl -w net.ipv6.conf.default.use_tempaddr=0",
+            undo="rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl --system",
             tags=["privacy", "network"],
             requires_admin=True,
             check_applied="2",
@@ -537,8 +526,8 @@ def linux() -> list[dict]:
             reversible=True,
             requires_restart="none",
             check="cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
-            apply="echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/supertweaker-thp-shmem.conf",
-            undo="rm -f /etc/tmpfiles.d/supertweaker-thp-shmem.conf && echo never > /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+            apply="echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/99-supertweaker-thp-shmem.conf",
+            undo="supertweaker-baseline-restore",
             tags=["memory", "thp"],
             requires_admin=True,
             check_applied="advise",
@@ -573,23 +562,6 @@ def linux() -> list[dict]:
             category="privacy",
             risk="safe",
         ),
-        tweak(
-            id="linux_limits_rtprio_audio",
-            category="audio",
-            title_ru="Выдать группе audio realtime-приоритет 95",
-            title_en="Give the audio group realtime priority 95",
-            desc_ru="limits.d: @audio rtprio 95 и memlock unlimited. Без этого PipeWire/JACK не получают RT даже при установленном пакете realtime.",
-            desc_en="limits.d: @audio rtprio 95 and memlock unlimited. Without this, PipeWire/JACK never get RT even if realtime packages are installed.",
-            risk="advanced",
-            reversible=True,
-            requires_restart="session",
-            check="grep -R '@audio' /etc/security/limits.d || true",
-            apply="printf '%s\\n' '@audio - rtprio 95' '@audio - memlock unlimited' '@audio - nice -19' > /etc/security/limits.d/99-supertweaker-audio.conf",
-            undo="rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
-            tags=["audio", "realtime"],
-            requires_admin=True,
-            check_applied="@audio - rtprio 95",
-        ),
     ]
     # Drop the GNOME weekday duplicate if the catalog already has clock weekday.
     items = [i for i in items if i["id"] != "linux_gnome_show_weekday_battery_menu"]
@@ -607,38 +579,43 @@ def linux() -> list[dict]:
             "privacy": "privacy",
         }.get(item["category"], "system"))
         item.setdefault("applies_to", ["ubuntu", "debian", "fedora", "arch"])
+        if item["id"] == "linux_amd_pstate_active":
+            item["applies_to"] = ["ubuntu", "debian"]
     return items
 
 
 def macos() -> list[dict]:
     items = [
-        mac_defaults(
-            "mac_terminal_unlimited_scrollback",
-            "com.apple.Terminal",
-            "ScrollbackLines",
-            "int",
-            "0",
-            "10000",
-            "Безлимитный буфер Terminal",
-            "Unlimited Terminal scrollback",
-            "ScrollbackLines=0 снимает лимит истории Terminal.app. В Settings этого нет.",
-            "ScrollbackLines=0 removes the Terminal.app history cap. Settings does not expose this.",
+        tweak(
+            id="mac_terminal_unlimited_scrollback",
             category="developer",
-            restart="none",
+            title_ru="Безлимитный буфер Terminal",
+            title_en="Unlimited Terminal scrollback",
+            desc_ru="Пишет ScrollbackLines=0 в профиль Terminal по умолчанию, а не в корень домена. После смены профиля Terminal нужно открыть заново.",
+            desc_en="Writes ScrollbackLines=0 into the default Terminal profile, not the domain root. Reopen Terminal after the change.",
+            risk="safe",
+            reversible=True,
+            requires_restart="none",
+            check="defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
+            apply="/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" ~/Library/Preferences/com.apple.Terminal.plist && /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" ~/Library/Preferences/com.apple.Terminal.plist",
+            undo="supertweaker-baseline-restore",
+            tags=["developer", "terminal"],
+            requires_admin=False,
+            check_applied="0",
         ),
         tweak(
             id="mac_sudo_touchid",
             category="security",
             title_ru="Разрешить Touch ID для sudo",
             title_en="Allow Touch ID for sudo",
-            desc_ru="Добавляет pam_tid.so в /etc/pam.d/sudo_local, не ломая системный sudo. Откат удаляет только этот файл.",
-            desc_en="Adds pam_tid.so to /etc/pam.d/sudo_local without rewriting the system sudo PAM stack. Undo removes only that file.",
+            desc_ru="Добавляет маркерный блок pam_tid.so в /etc/pam.d/sudo_local и не трогает остальные строки. Нужна macOS 14 или новее.",
+            desc_en="Adds a marked pam_tid.so block to /etc/pam.d/sudo_local and leaves other lines alone. Requires macOS 14 or later.",
             risk="advanced",
             reversible=True,
             requires_restart="none",
-            check="grep pam_tid /etc/pam.d/sudo_local 2>/dev/null || true",
-            apply="printf '%s\\n' 'auth       sufficient     pam_tid.so' > /etc/pam.d/sudo_local",
-            undo="rm -f /etc/pam.d/sudo_local",
+            check="grep -F 'SuperTweaker sudo_local' /etc/pam.d/sudo_local",
+            apply="touch /etc/pam.d/sudo_local && grep -Fq 'SuperTweaker sudo_local START' /etc/pam.d/sudo_local || printf '%s\\n' '# >>> SuperTweaker sudo_local START' 'auth       sufficient     pam_tid.so' '# <<< SuperTweaker sudo_local END' >> /etc/pam.d/sudo_local",
+            undo="awk 'BEGIN{skip=0} $0==\"# >>> SuperTweaker sudo_local START\"{skip=1; next} $0==\"# <<< SuperTweaker sudo_local END\"{skip=0; next} skip==0{print}' /etc/pam.d/sudo_local > /etc/pam.d/sudo_local.sttmp && mv /etc/pam.d/sudo_local.sttmp /etc/pam.d/sudo_local",
             tags=["security", "sudo"],
             requires_admin=True,
             check_applied="pam_tid.so",
@@ -770,8 +747,8 @@ def macos() -> list[dict]:
             "true",
             "Safari: искать совпадения внутри слова",
             "Safari: match inside words when finding",
-            "FindOnPageMatchesWordStartsOnly=false. Поиск по странице находит фрагменты внутри слов, а не только с начала.",
-            "Sets FindOnPageMatchesWordStartsOnly=false so Find on Page matches inside words.",
+            "FindOnPageMatchesWordStartsOnly=false. Поиск по странице находит фрагменты внутри слов. Домен Safari защищён TCC: без Full Disk Access команда defaults может завершиться ошибкой.",
+            "Sets FindOnPageMatchesWordStartsOnly=false so Find on Page matches inside words. The Safari domain is TCC-protected; defaults can fail without Full Disk Access.",
             category="tools",
         ),
         mac_defaults(
@@ -783,8 +760,8 @@ def macos() -> list[dict]:
             "false",
             "Safari: иконки сайтов в панели избранного",
             "Safari: show site icons in the Favorites bar",
-            "ProxiesInBookmarksBar=true показывает favicon рядом с закладками.",
-            "Sets ProxiesInBookmarksBar=true so bookmarks show favicons.",
+            "ProxiesInBookmarksBar=true показывает favicon рядом с закладками. Домен Safari защищён TCC: без Full Disk Access команда defaults может завершиться ошибкой.",
+            "Sets ProxiesInBookmarksBar=true so bookmarks show favicons. The Safari domain is TCC-protected; defaults can fail without Full Disk Access.",
             category="ui",
         ),
         mac_defaults(
@@ -824,11 +801,11 @@ def macos() -> list[dict]:
             reversible=True,
             requires_restart="none",
             check="sysctl -n kern.ipc.maxsockbuf",
-            apply="sysctl -w kern.ipc.maxsockbuf=16777216",
-            undo="sysctl -w kern.ipc.maxsockbuf=8388608",
+            apply="sysctl -w kern.ipc.maxsockbuf=8388608 && printf '%s\\n' '<?xml version=\"1.0\" encoding=\"UTF-8\"?>' '<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">' '<plist version=\"1.0\"><dict><key>Label</key><string>io.teamofcats.supertweaker.maxsockbuf</string><key>ProgramArguments</key><array><string>/usr/sbin/sysctl</string><string>-w</string><string>kern.ipc.maxsockbuf=8388608</string></array><key>RunAtLoad</key><true/></dict></plist>' > /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist && launchctl bootstrap system /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist",
+            undo="launchctl bootout system /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist; rm -f /Library/LaunchDaemons/io.teamofcats.supertweaker.maxsockbuf.plist; sysctl -w kern.ipc.maxsockbuf=8388608",
             tags=["network", "performance"],
             requires_admin=True,
-            check_applied="16777216",
+            check_applied="8388608",
         ),
         mac_defaults(
             "mac_simulator_hardware_keyboard",
@@ -887,6 +864,8 @@ def macos() -> list[dict]:
             "network": "network",
         }.get(item["category"], "system"))
         item.setdefault("applies_to", ["macos13", "macos14", "macos15", "macos16"])
+        if item["id"] == "mac_sudo_touchid":
+            item["applies_to"] = ["macos14", "macos15", "macos16"]
     return items
 
 

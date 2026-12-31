@@ -3877,8 +3877,8 @@
     "requires_restart": "none",
     "requires_admin": true,
     "check": "grep -h '^PermitRootLogin no' /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf",
-    "apply": "mkdir -p /etc/ssh/sshd_config.d && printf '%b' 'PermitRootLogin no\\n' > /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && systemctl reload sshd 2>/dev/null || systemctl reload ssh 2>/dev/null || true",
-    "undo": "rm -f /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && systemctl reload sshd 2>/dev/null || systemctl reload ssh 2>/dev/null || true",
+    "apply": "mkdir -p /etc/ssh/sshd_config.d && printf '%b' 'PermitRootLogin no\\n' > /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && (systemctl reload sshd || systemctl reload ssh)",
+    "undo": "rm -f /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && (systemctl reload sshd || systemctl reload ssh)",
     "tags": [
       "privacy_security",
       "privacy"
@@ -3898,7 +3898,7 @@
       "ru": "Запретить вход по SSH под пользователем root",
       "en": "Disable SSH root login via sshd_config.d"
     },
-    "restore": "rm -f /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && systemctl reload sshd 2>/dev/null || systemctl reload ssh 2>/dev/null || true",
+    "restore": "rm -f /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf && (systemctl reload sshd || systemctl reload ssh)",
     "status": "grep -h '^PermitRootLogin no' /etc/ssh/sshd_config.d/99-supertweaker-no-root.conf",
     "status_expected": "PermitRootLogin no",
     "control_type": "toggle",
@@ -4393,8 +4393,8 @@
     "requires_restart": "none",
     "requires_admin": false,
     "check": "test -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && echo enabled",
-    "apply": "mkdir -p $HOME/.config/wireplumber/wireplumber.conf.d && printf '%b' 'monitor.alsa.rules = [\\n  { matches = [ { node.name = \"~alsa_output.*\" } ], actions = { update-props = { session.suspend-timeout-seconds = 0 } } }\\n]\\n' > $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber 2>/dev/null || true",
-    "undo": "rm -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber 2>/dev/null || true",
+    "apply": "mkdir -p $HOME/.config/wireplumber/wireplumber.conf.d && printf '%b' 'monitor.alsa.rules = [\\n  { matches = [ { node.name = \"~alsa_output.*\" } ], actions = { update-props = { session.suspend-timeout-seconds = 0 } } }\\n]\\n' > $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber",
+    "undo": "rm -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber",
     "tags": [
       "audio_media",
       "system"
@@ -4414,7 +4414,7 @@
       "ru": "Отключить засыпание аудиоузлов PipeWire/WirePlumber",
       "en": "Disable PipeWire/WirePlumber node auto-suspend"
     },
-    "restore": "rm -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber 2>/dev/null || true",
+    "restore": "rm -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && systemctl --user restart wireplumber",
     "status": "test -f $HOME/.config/wireplumber/wireplumber.conf.d/99-supertweaker-no-suspend.conf && echo enabled",
     "status_expected": "enabled",
     "control_type": "toggle",
@@ -4776,7 +4776,7 @@
       "ru": "Удаляет накопленный кэш превью изображений и видео текущего пользователя.",
       "en": "Removes cached image and video thumbnails for the current user."
     },
-    "risk": "safe",
+    "risk": "advanced",
     "reversible": false,
     "requires_restart": "none",
     "requires_admin": false,
@@ -10373,7 +10373,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.interface cursor-size",
     "apply": "gsettings set org.gnome.desktop.interface cursor-size 24",
-    "undo": "gsettings set org.gnome.desktop.interface cursor-size 24",
+    "undo": "gsettings reset org.gnome.desktop.interface cursor-size",
     "tags": [
       "gnome",
       "gsettings",
@@ -10387,7 +10387,7 @@
       "ru": "Размер курсора 24",
       "en": "Cursor size 24"
     },
-    "restore": "gsettings set org.gnome.desktop.interface cursor-size 24",
+    "restore": "gsettings reset org.gnome.desktop.interface cursor-size",
     "status": "gsettings get org.gnome.desktop.interface cursor-size",
     "status_expected": "24",
     "control_type": "toggle",
@@ -10601,7 +10601,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.wm.preferences focus-mode",
     "apply": "gsettings set org.gnome.desktop.wm.preferences focus-mode 'click'",
-    "undo": "gsettings set org.gnome.desktop.wm.preferences focus-mode 'click'",
+    "undo": "gsettings reset org.gnome.desktop.wm.preferences focus-mode",
     "tags": [
       "gnome",
       "gsettings",
@@ -10615,7 +10615,7 @@
       "ru": "Фокус по клику",
       "en": "Click-to-focus"
     },
-    "restore": "gsettings set org.gnome.desktop.wm.preferences focus-mode 'click'",
+    "restore": "gsettings reset org.gnome.desktop.wm.preferences focus-mode",
     "status": "gsettings get org.gnome.desktop.wm.preferences focus-mode",
     "status_expected": "click",
     "control_type": "toggle",
@@ -10677,7 +10677,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.wm.preferences raise-on-click",
     "apply": "gsettings set org.gnome.desktop.wm.preferences raise-on-click true",
-    "undo": "gsettings set org.gnome.desktop.wm.preferences raise-on-click true",
+    "undo": "gsettings reset org.gnome.desktop.wm.preferences raise-on-click",
     "tags": [
       "gnome",
       "gsettings",
@@ -10691,7 +10691,7 @@
       "ru": "Поднимать окно по клику",
       "en": "Raise windows on click"
     },
-    "restore": "gsettings set org.gnome.desktop.wm.preferences raise-on-click true",
+    "restore": "gsettings reset org.gnome.desktop.wm.preferences raise-on-click",
     "status": "gsettings get org.gnome.desktop.wm.preferences raise-on-click",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10791,7 +10791,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.wm.preferences num-workspaces",
     "apply": "gsettings set org.gnome.desktop.wm.preferences num-workspaces 4",
-    "undo": "gsettings set org.gnome.desktop.wm.preferences num-workspaces 4",
+    "undo": "gsettings reset org.gnome.desktop.wm.preferences num-workspaces",
     "tags": [
       "gnome",
       "gsettings",
@@ -10805,7 +10805,7 @@
       "ru": "Четыре рабочих стола (legacy)",
       "en": "Four workspaces (legacy)"
     },
-    "restore": "gsettings set org.gnome.desktop.wm.preferences num-workspaces 4",
+    "restore": "gsettings reset org.gnome.desktop.wm.preferences num-workspaces",
     "status": "gsettings get org.gnome.desktop.wm.preferences num-workspaces",
     "status_expected": "4",
     "control_type": "toggle",
@@ -10829,7 +10829,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.mutter edge-tiling",
     "apply": "gsettings set org.gnome.mutter edge-tiling true",
-    "undo": "gsettings set org.gnome.mutter edge-tiling true",
+    "undo": "gsettings reset org.gnome.mutter edge-tiling",
     "tags": [
       "gnome",
       "gsettings",
@@ -10843,7 +10843,7 @@
       "ru": "Прилипание окон к краям",
       "en": "Edge tiling"
     },
-    "restore": "gsettings set org.gnome.mutter edge-tiling true",
+    "restore": "gsettings reset org.gnome.mutter edge-tiling",
     "status": "gsettings get org.gnome.mutter edge-tiling",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10867,7 +10867,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.mutter dynamic-workspaces",
     "apply": "gsettings set org.gnome.mutter dynamic-workspaces true",
-    "undo": "gsettings set org.gnome.mutter dynamic-workspaces true",
+    "undo": "gsettings reset org.gnome.mutter dynamic-workspaces",
     "tags": [
       "gnome",
       "gsettings",
@@ -10881,7 +10881,7 @@
       "ru": "Динамические рабочие столы",
       "en": "Dynamic workspaces"
     },
-    "restore": "gsettings set org.gnome.mutter dynamic-workspaces true",
+    "restore": "gsettings reset org.gnome.mutter dynamic-workspaces",
     "status": "gsettings get org.gnome.mutter dynamic-workspaces",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10905,7 +10905,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.mutter workspaces-only-on-primary",
     "apply": "gsettings set org.gnome.mutter workspaces-only-on-primary true",
-    "undo": "gsettings set org.gnome.mutter workspaces-only-on-primary true",
+    "undo": "gsettings reset org.gnome.mutter workspaces-only-on-primary",
     "tags": [
       "gnome",
       "gsettings",
@@ -10919,7 +10919,7 @@
       "ru": "Рабочие столы только на основном мониторе",
       "en": "Workspaces only on primary display"
     },
-    "restore": "gsettings set org.gnome.mutter workspaces-only-on-primary true",
+    "restore": "gsettings reset org.gnome.mutter workspaces-only-on-primary",
     "status": "gsettings get org.gnome.mutter workspaces-only-on-primary",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10943,7 +10943,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.mutter attach-modal-dialogs",
     "apply": "gsettings set org.gnome.mutter attach-modal-dialogs true",
-    "undo": "gsettings set org.gnome.mutter attach-modal-dialogs true",
+    "undo": "gsettings reset org.gnome.mutter attach-modal-dialogs",
     "tags": [
       "gnome",
       "gsettings",
@@ -10957,7 +10957,7 @@
       "ru": "Прикреплять модальные диалоги",
       "en": "Attach modal dialogs"
     },
-    "restore": "gsettings set org.gnome.mutter attach-modal-dialogs true",
+    "restore": "gsettings reset org.gnome.mutter attach-modal-dialogs",
     "status": "gsettings get org.gnome.mutter attach-modal-dialogs",
     "status_expected": "true",
     "control_type": "toggle",
@@ -10981,7 +10981,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.mutter draggable-border-width",
     "apply": "gsettings set org.gnome.mutter draggable-border-width 10",
-    "undo": "gsettings set org.gnome.mutter draggable-border-width 10",
+    "undo": "gsettings reset org.gnome.mutter draggable-border-width",
     "tags": [
       "gnome",
       "gsettings",
@@ -10995,7 +10995,7 @@
       "ru": "Ширина границы перетаскивания 10",
       "en": "Draggable border width 10"
     },
-    "restore": "gsettings set org.gnome.mutter draggable-border-width 10",
+    "restore": "gsettings reset org.gnome.mutter draggable-border-width",
     "status": "gsettings get org.gnome.mutter draggable-border-width",
     "status_expected": "10",
     "control_type": "toggle",
@@ -11057,7 +11057,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.nautilus.preferences sort-directories-first",
     "apply": "gsettings set org.gnome.nautilus.preferences sort-directories-first true",
-    "undo": "gsettings set org.gnome.nautilus.preferences sort-directories-first true",
+    "undo": "gsettings reset org.gnome.nautilus.preferences sort-directories-first",
     "tags": [
       "gnome",
       "gsettings",
@@ -11071,7 +11071,7 @@
       "ru": "Nautilus: папки сверху",
       "en": "Nautilus: folders first"
     },
-    "restore": "gsettings set org.gnome.nautilus.preferences sort-directories-first true",
+    "restore": "gsettings reset org.gnome.nautilus.preferences sort-directories-first",
     "status": "gsettings get org.gnome.nautilus.preferences sort-directories-first",
     "status_expected": "true",
     "control_type": "toggle",
@@ -11553,7 +11553,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.settings-daemon.plugins.power lid-close-ac-action",
     "apply": "gsettings set org.gnome.settings-daemon.plugins.power lid-close-ac-action 'suspend'",
-    "undo": "gsettings set org.gnome.settings-daemon.plugins.power lid-close-ac-action 'suspend'",
+    "undo": "gsettings reset org.gnome.settings-daemon.plugins.power lid-close-ac-action",
     "tags": [
       "gnome",
       "gsettings",
@@ -11567,7 +11567,7 @@
       "ru": "Закрытие крышки от сети: сон",
       "en": "Lid close on AC: suspend"
     },
-    "restore": "gsettings set org.gnome.settings-daemon.plugins.power lid-close-ac-action 'suspend'",
+    "restore": "gsettings reset org.gnome.settings-daemon.plugins.power lid-close-ac-action",
     "status": "gsettings get org.gnome.settings-daemon.plugins.power lid-close-ac-action",
     "status_expected": "suspend",
     "control_type": "toggle",
@@ -11591,7 +11591,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.peripherals.touchpad disable-while-typing",
     "apply": "gsettings set org.gnome.desktop.peripherals.touchpad disable-while-typing true",
-    "undo": "gsettings set org.gnome.desktop.peripherals.touchpad disable-while-typing true",
+    "undo": "gsettings reset org.gnome.desktop.peripherals.touchpad disable-while-typing",
     "tags": [
       "gnome",
       "gsettings",
@@ -11605,7 +11605,7 @@
       "ru": "Отключать тачпад при наборе",
       "en": "Disable touchpad while typing"
     },
-    "restore": "gsettings set org.gnome.desktop.peripherals.touchpad disable-while-typing true",
+    "restore": "gsettings reset org.gnome.desktop.peripherals.touchpad disable-while-typing",
     "status": "gsettings get org.gnome.desktop.peripherals.touchpad disable-while-typing",
     "status_expected": "true",
     "control_type": "toggle",
@@ -11667,7 +11667,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled",
     "apply": "gsettings set org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled true",
-    "undo": "gsettings set org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled true",
+    "undo": "gsettings reset org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled",
     "tags": [
       "gnome",
       "gsettings",
@@ -11681,7 +11681,7 @@
       "ru": "Прокрутка двумя пальцами",
       "en": "Two-finger scrolling"
     },
-    "restore": "gsettings set org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled true",
+    "restore": "gsettings reset org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled",
     "status": "gsettings get org.gnome.desktop.peripherals.touchpad two-finger-scrolling-enabled",
     "status_expected": "true",
     "control_type": "toggle",
@@ -11705,7 +11705,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled",
     "apply": "gsettings set org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled false",
-    "undo": "gsettings set org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled false",
+    "undo": "gsettings reset org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled",
     "tags": [
       "gnome",
       "gsettings",
@@ -11719,7 +11719,7 @@
       "ru": "Отключить прокрутку по краю",
       "en": "Disable edge scrolling"
     },
-    "restore": "gsettings set org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled false",
+    "restore": "gsettings reset org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled",
     "status": "gsettings get org.gnome.desktop.peripherals.touchpad edge-scrolling-enabled",
     "status_expected": "false",
     "control_type": "toggle",
@@ -11743,7 +11743,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.peripherals.mouse natural-scroll",
     "apply": "gsettings set org.gnome.desktop.peripherals.mouse natural-scroll false",
-    "undo": "gsettings set org.gnome.desktop.peripherals.mouse natural-scroll false",
+    "undo": "gsettings reset org.gnome.desktop.peripherals.mouse natural-scroll",
     "tags": [
       "gnome",
       "gsettings",
@@ -11757,7 +11757,7 @@
       "ru": "Мышь: классическая прокрутка",
       "en": "Mouse: classic scrolling"
     },
-    "restore": "gsettings set org.gnome.desktop.peripherals.mouse natural-scroll false",
+    "restore": "gsettings reset org.gnome.desktop.peripherals.mouse natural-scroll",
     "status": "gsettings get org.gnome.desktop.peripherals.mouse natural-scroll",
     "status_expected": "false",
     "control_type": "toggle",
@@ -11781,7 +11781,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.peripherals.keyboard repeat",
     "apply": "gsettings set org.gnome.desktop.peripherals.keyboard repeat true",
-    "undo": "gsettings set org.gnome.desktop.peripherals.keyboard repeat true",
+    "undo": "gsettings reset org.gnome.desktop.peripherals.keyboard repeat",
     "tags": [
       "gnome",
       "gsettings",
@@ -11795,7 +11795,7 @@
       "ru": "Повтор клавиш включён",
       "en": "Keyboard repeat enabled"
     },
-    "restore": "gsettings set org.gnome.desktop.peripherals.keyboard repeat true",
+    "restore": "gsettings reset org.gnome.desktop.peripherals.keyboard repeat",
     "status": "gsettings get org.gnome.desktop.peripherals.keyboard repeat",
     "status_expected": "true",
     "control_type": "toggle",
@@ -12009,7 +12009,7 @@
     "requires_admin": false,
     "check": "gsettings get org.gnome.desktop.background show-desktop-icons",
     "apply": "gsettings set org.gnome.desktop.background show-desktop-icons false",
-    "undo": "gsettings set org.gnome.desktop.background show-desktop-icons false",
+    "undo": "gsettings reset org.gnome.desktop.background show-desktop-icons",
     "tags": [
       "gnome",
       "gsettings",
@@ -12023,7 +12023,7 @@
       "ru": "Скрыть значки рабочего стола (legacy)",
       "en": "Hide desktop icons (legacy)"
     },
-    "restore": "gsettings set org.gnome.desktop.background show-desktop-icons false",
+    "restore": "gsettings reset org.gnome.desktop.background show-desktop-icons",
     "status": "gsettings get org.gnome.desktop.background show-desktop-icons",
     "status_expected": "false",
     "control_type": "toggle",
@@ -12873,8 +12873,8 @@
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "cat /sys/block/nvme0n1/queue/scheduler 2>/dev/null || true",
-    "apply": "for d in /sys/block/nvme*n*/queue/scheduler; do [ -e \"$d\" ] && echo none > \"$d\"; done",
+    "check": "cat /sys/block/nvme0n1/queue/scheduler",
+    "apply": "for d in /sys/block/nvme0n1/queue/scheduler /sys/block/nvme1n1/queue/scheduler /sys/block/nvme2n1/queue/scheduler /sys/block/nvme3n1/queue/scheduler; do if [ -e \"$d\" ]; then echo none > \"$d\"; fi; done && mkdir -p /etc/udev/rules.d && printf '%s\\n' 'ACTION==\"add|change\", KERNEL==\"nvme[0-9]*n[0-9]*\", ATTR{queue/scheduler}=\"none\"' > /etc/udev/rules.d/99-supertweaker-nvme-scheduler.rules",
     "undo": "supertweaker-baseline-restore",
     "tags": [
       "storage",
@@ -12888,7 +12888,7 @@
       "en": "I/O scheduler none for all NVMe devices"
     },
     "restore": "supertweaker-baseline-restore",
-    "status": "cat /sys/block/nvme0n1/queue/scheduler 2>/dev/null || true",
+    "status": "cat /sys/block/nvme0n1/queue/scheduler",
     "status_expected": null,
     "control_type": "toggle",
     "presets": [
@@ -12976,16 +12976,16 @@
       "en": "Mount /tmp as tmpfs"
     },
     "description": {
-      "ru": "Временные файлы живут в RAM и очищаются при перезагрузке.",
-      "en": "Temporary files live in RAM and vanish on reboot."
+      "ru": "Включает systemd tmp.mount, чтобы /tmp жил в RAM. /etc/fstab не меняется.",
+      "en": "Enables systemd tmp.mount so /tmp lives in RAM. /etc/fstab is left unchanged."
     },
     "risk": "advanced",
     "reversible": true,
     "requires_restart": "reboot",
     "requires_admin": true,
-    "check": "findmnt /tmp",
-    "apply": "grep -qE '^tmpfs[[:space:]]+/tmp' /etc/fstab || printf '%s\\n' 'tmpfs /tmp tmpfs defaults,nosuid,nodev,mode=1777 0 0' >> /etc/fstab",
-    "undo": "sed -i '\\#tmpfs /tmp tmpfs#d' /etc/fstab",
+    "check": "systemctl is-enabled tmp.mount",
+    "apply": "systemctl enable --now tmp.mount",
+    "undo": "systemctl disable --now tmp.mount",
     "tags": [
       "storage",
       "tmpfs"
@@ -12997,12 +12997,13 @@
       "ru": "Смонтировать /tmp как tmpfs",
       "en": "Mount /tmp as tmpfs"
     },
-    "restore": "sed -i '\\#tmpfs /tmp tmpfs#d' /etc/fstab",
-    "status": "findmnt /tmp",
+    "restore": "systemctl disable --now tmp.mount",
+    "status": "systemctl is-enabled tmp.mount",
     "status_expected": null,
     "control_type": "toggle",
     "presets": [],
-    "applies_to": []
+    "applies_to": [],
+    "check_applied": "enabled"
   },
   {
     "id": "linux_journald_storage_volatile",
@@ -13233,10 +13234,10 @@
       "en": "Disable split lock mitigate"
     },
     "description": {
-      "ru": "kernel.split_lock_mitigate=0 убирает штрафы за split locks в некоторых играх.",
-      "en": "kernel.split_lock_mitigate=0 removes split-lock penalties in some games."
+      "ru": "kernel.split_lock_mitigate=0 убирает штрафы за split locks в некоторых играх. Экспериментально: на части игр и ядер меняет поведение планировщика.",
+      "en": "kernel.split_lock_mitigate=0 removes split-lock penalties in some games. Experimental: changes scheduler behavior on some games and kernels."
     },
-    "risk": "advanced",
+    "risk": "experimental",
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
@@ -13277,9 +13278,9 @@
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "ubuntu-report -f send no 2>/dev/null; dpkg -l popularity-contest 2>/dev/null | tail -1",
-    "apply": "ubuntu-report -f send no 2>/dev/null || true; if [ -f /etc/popularity-contest.conf ]; then sed -i 's/^PARTICIPATE=.*/PARTICIPATE=\"no\"/' /etc/popularity-contest.conf; fi",
-    "undo": "ubuntu-report -f send yes 2>/dev/null || true",
+    "check": "if command -v ubuntu-report >/dev/null; then ubuntu-report show; else echo missing; fi",
+    "apply": "if command -v ubuntu-report >/dev/null; then ubuntu-report -f send no; fi; if [ -f /etc/popularity-contest.conf ]; then sed -i 's/^PARTICIPATE=.*/PARTICIPATE=\"no\"/' /etc/popularity-contest.conf; fi",
+    "undo": "if command -v ubuntu-report >/dev/null; then ubuntu-report -f send yes; fi",
     "tags": [
       "privacy",
       "ubuntu"
@@ -13291,8 +13292,8 @@
       "ru": "Отключить Ubuntu Report / popularity-contest",
       "en": "Disable Ubuntu Report / popularity-contest"
     },
-    "restore": "ubuntu-report -f send yes 2>/dev/null || true",
-    "status": "ubuntu-report -f send no 2>/dev/null; dpkg -l popularity-contest 2>/dev/null | tail -1",
+    "restore": "if command -v ubuntu-report >/dev/null; then ubuntu-report -f send yes; fi",
+    "status": "if command -v ubuntu-report >/dev/null; then ubuntu-report show; else echo missing; fi",
     "status_expected": null,
     "control_type": "toggle",
     "presets": [
@@ -13620,8 +13621,8 @@
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "resolvectl llmnr || systemd-resolve --status | grep LLMNR || true",
-    "apply": "mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
+    "check": "systemctl is-active systemd-resolved >/dev/null && resolvectl llmnr",
+    "apply": "systemctl is-active systemd-resolved >/dev/null && mkdir -p /etc/systemd/resolved.conf.d && printf '%s\\n' '[Resolve]' 'LLMNR=no' > /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
     "undo": "rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
     "tags": [
       "network",
@@ -13641,7 +13642,7 @@
       "en": "Disable LLMNR in systemd-resolved"
     },
     "restore": "rm -f /etc/systemd/resolved.conf.d/99-supertweaker-llmnr.conf && systemctl restart systemd-resolved",
-    "status": "resolvectl llmnr || systemd-resolve --status | grep LLMNR || true",
+    "status": "systemctl is-active systemd-resolved >/dev/null && resolvectl llmnr",
     "status_expected": "no",
     "control_type": "toggle",
     "conflicts_with": [],
@@ -13705,9 +13706,9 @@
     "reversible": true,
     "requires_restart": "reboot",
     "requires_admin": true,
-    "check": "cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
-    "apply": "printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
-    "undo": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
+    "check": "grep -qi AuthenticAMD /proc/cpuinfo && cat /sys/devices/system/cpu/amd_pstate/status",
+    "apply": "grep -qi AuthenticAMD /proc/cpuinfo && printf '%s\\n' 'options amd_pstate shared_mem=1' > /etc/modprobe.d/99-supertweaker-amd-pstate.conf && mkdir -p /etc/default/grub.d && printf '%s\\n' 'GRUB_CMDLINE_LINUX_DEFAULT=\"$GRUB_CMDLINE_LINUX_DEFAULT amd_pstate=active\"' > /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
+    "undo": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
     "tags": [
       "power",
       "amd"
@@ -13716,16 +13717,14 @@
     "ui_category": "power",
     "applies_to": [
       "ubuntu",
-      "debian",
-      "fedora",
-      "arch"
+      "debian"
     ],
     "name": {
       "ru": "Включить amd-pstate в режиме active",
       "en": "Enable amd-pstate in active mode"
     },
-    "restore": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && (update-grub || grub2-mkconfig -o /boot/grub2/grub.cfg || true)",
-    "status": "cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver",
+    "restore": "rm -f /etc/modprobe.d/99-supertweaker-amd-pstate.conf /etc/default/grub.d/99-supertweaker-amd-pstate.cfg && update-grub",
+    "status": "grep -qi AuthenticAMD /proc/cpuinfo && cat /sys/devices/system/cpu/amd_pstate/status",
     "status_expected": null,
     "control_type": "toggle",
     "conflicts_with": [],
@@ -13874,7 +13873,7 @@
     "requires_admin": true,
     "check": "sysctl -n kernel.sysrq",
     "apply": "printf '%s\\n' 'kernel.sysrq = 176' > /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=176",
-    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=16",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "kernel",
       "recovery"
@@ -13892,7 +13891,7 @@
       "ru": "Включить безопасный набор SysRq",
       "en": "Enable a safer SysRq set"
     },
-    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_kernel_sysrq_safe.conf && sysctl -w kernel.sysrq=16",
+    "restore": "supertweaker-baseline-restore",
     "status": "sysctl -n kernel.sysrq",
     "status_expected": "176",
     "control_type": "toggle",
@@ -13907,16 +13906,16 @@
       "en": "Stop PipeWire from remixing channels"
     },
     "description": {
-      "ru": "channelmix.disable=true в pipewire.conf.d. Нужно тем, кто сводит многоканал и не хочет скрытый upmix.",
-      "en": "Sets channelmix.disable=true in pipewire.conf.d for people mixing multichannel audio who do not want a hidden upmix."
+      "ru": "Ставит stream.properties channelmix.disable=true в client.conf.d для тех, кто сводит многоканал и не хочет скрытый upmix.",
+      "en": "Sets stream.properties channelmix.disable=true in client.conf.d for people mixing multichannel audio who do not want a hidden upmix."
     },
     "risk": "advanced",
     "reversible": true,
     "requires_restart": "session",
     "requires_admin": false,
-    "check": "grep -R channelmix.disable ~/.config/pipewire/pipewire.conf.d 2>/dev/null || true",
-    "apply": "mkdir -p \"$HOME/.config/pipewire/pipewire.conf.d\" && printf '%s\\n' 'context.properties = { channelmix.disable = true }' > \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
-    "undo": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
+    "check": "grep -R channelmix.disable ~/.config/pipewire/client.conf.d 2>/dev/null || true",
+    "apply": "mkdir -p \"$HOME/.config/pipewire/client.conf.d\" && printf '%s\\n' 'stream.properties = { channelmix.disable = true }' > \"$HOME/.config/pipewire/client.conf.d/99-supertweaker-channelmix.conf\"",
+    "undo": "rm -f \"$HOME/.config/pipewire/client.conf.d/99-supertweaker-channelmix.conf\"",
     "tags": [
       "audio",
       "pipewire"
@@ -13934,7 +13933,7 @@
       "ru": "Запретить PipeWire самовольно ремиксить каналы",
       "en": "Stop PipeWire from remixing channels"
     },
-    "restore": "rm -f \"$HOME/.config/pipewire/pipewire.conf.d/99-supertweaker-channelmix.conf\"",
+    "restore": "rm -f \"$HOME/.config/pipewire/client.conf.d/99-supertweaker-channelmix.conf\"",
     "status": "grep -R channelmix.disable ~/.config/pipewire/pipewire.conf.d 2>/dev/null || true",
     "status_expected": "channelmix.disable",
     "control_type": "toggle",
@@ -13949,16 +13948,16 @@
       "en": "Preserve NVIDIA video memory across sleep"
     },
     "description": {
-      "ru": "NVreg_PreserveVideoMemoryAllocations=1. Без этого после suspend часто сыпется сессия Wayland/X11 с проприетарным драйвером.",
-      "en": "Sets NVreg_PreserveVideoMemoryAllocations=1. Without it, proprietary NVIDIA sessions often break after suspend."
+      "ru": "Ставит NVreg_PreserveVideoMemoryAllocations=1 и включает nvidia-suspend, nvidia-hibernate и nvidia-resume. Применение завершается ошибкой, если нет драйвера NVIDIA или этих служб.",
+      "en": "Sets NVreg_PreserveVideoMemoryAllocations=1 and enables nvidia-suspend, nvidia-hibernate, and nvidia-resume. Apply fails if the NVIDIA driver or those units are missing."
     },
     "risk": "advanced",
     "reversible": true,
     "requires_restart": "reboot",
     "requires_admin": true,
     "check": "grep -R PreserveVideoMemoryAllocations /etc/modprobe.d || true",
-    "apply": "printf '%s\\n' 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' > /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
-    "undo": "rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+    "apply": "test -e /proc/driver/nvidia/version || test -d /sys/module/nvidia; printf '%s\\n' 'options nvidia NVreg_PreserveVideoMemoryAllocations=1 NVreg_TemporaryFilePath=/var/tmp' > /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf; systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service",
+    "undo": "systemctl disable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service; rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
     "tags": [
       "gpu",
       "nvidia",
@@ -13977,7 +13976,7 @@
       "ru": "Сохранять видеопамять NVIDIA при сне",
       "en": "Preserve NVIDIA video memory across sleep"
     },
-    "restore": "rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
+    "restore": "systemctl disable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service; rm -f /etc/modprobe.d/99-supertweaker-nvidia-sleep.conf",
     "status": "grep -R PreserveVideoMemoryAllocations /etc/modprobe.d || true",
     "status_expected": "PreserveVideoMemoryAllocations=1",
     "control_type": "toggle",
@@ -13992,16 +13991,16 @@
       "en": "Start background writeback at 64 MiB"
     },
     "description": {
-      "ru": "dirty_background_bytes=64MiB сглаживает подвисания при копировании на HDD/медленный SSD. 0 возвращает расчёт через ratio.",
-      "en": "dirty_background_bytes=64MiB smooths stalls when copying to HDD or slow SSD. 0 restores ratio-based defaults."
+      "ru": "dirty_background_bytes=64MiB сглаживает подвисания при копировании на HDD/медленный SSD. Откат возвращает и dirty_background_bytes, и dirty_background_ratio из baseline, потому что запись bytes обнуляет ratio.",
+      "en": "dirty_background_bytes=64MiB smooths stalls when copying to HDD or slow SSD. Undo restores both dirty_background_bytes and dirty_background_ratio from the baseline, because setting bytes clears the ratio."
     },
     "risk": "advanced",
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "sysctl -n vm.dirty_background_bytes",
+    "check": "sysctl -n vm.dirty_background_bytes; sysctl -n vm.dirty_background_ratio",
     "apply": "printf '%s\\n' 'vm.dirty_background_bytes = 67108864' > /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=67108864",
-    "undo": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=0",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "system",
       "io"
@@ -14019,7 +14018,7 @@
       "ru": "Фоновая запись dirty pages с 64 МиБ",
       "en": "Start background writeback at 64 MiB"
     },
-    "restore": "rm -f /etc/sysctl.d/99-supertweaker-linux_sysctl_vm_dirty_background_bytes.conf && sysctl -w vm.dirty_background_bytes=0",
+    "restore": "supertweaker-baseline-restore",
     "status": "sysctl -n vm.dirty_background_bytes",
     "status_expected": "67108864",
     "control_type": "toggle",
@@ -14027,7 +14026,7 @@
     "presets": []
   },
   {
-    "id": "linux_disable_wifi_ipv6_privacy_tempaddr",
+    "id": "linux_enable_ipv6_privacy_tempaddr",
     "category": "privacy",
     "title": {
       "ru": "Включить временные IPv6-адреса",
@@ -14043,7 +14042,7 @@
     "requires_admin": true,
     "check": "sysctl net.ipv6.conf.all.use_tempaddr",
     "apply": "printf '%s\\n' 'net.ipv6.conf.all.use_tempaddr = 2' 'net.ipv6.conf.default.use_tempaddr = 2' > /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=2 && sysctl -w net.ipv6.conf.default.use_tempaddr=2",
-    "undo": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=0 && sysctl -w net.ipv6.conf.default.use_tempaddr=0",
+    "undo": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl --system",
     "tags": [
       "privacy",
       "network"
@@ -14061,7 +14060,7 @@
       "ru": "Включить временные IPv6-адреса",
       "en": "Enable IPv6 privacy temporary addresses"
     },
-    "restore": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl -w net.ipv6.conf.all.use_tempaddr=0 && sysctl -w net.ipv6.conf.default.use_tempaddr=0",
+    "restore": "rm -f /etc/sysctl.d/99-supertweaker-ipv6-tempaddr.conf && sysctl --system",
     "status": "sysctl net.ipv6.conf.all.use_tempaddr",
     "status_expected": "2",
     "control_type": "toggle",
@@ -14084,8 +14083,8 @@
     "requires_restart": "none",
     "requires_admin": true,
     "check": "cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
-    "apply": "echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/supertweaker-thp-shmem.conf",
-    "undo": "rm -f /etc/tmpfiles.d/supertweaker-thp-shmem.conf && echo never > /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "apply": "echo advise > /sys/kernel/mm/transparent_hugepage/shmem_enabled && mkdir -p /etc/tmpfiles.d && printf '%s\\n' 'w /sys/kernel/mm/transparent_hugepage/shmem_enabled - - - - advise' > /etc/tmpfiles.d/99-supertweaker-thp-shmem.conf",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "memory",
       "thp"
@@ -14103,7 +14102,7 @@
       "ru": "THP для shmem в режиме advise",
       "en": "THP for shmem in advise mode"
     },
-    "restore": "rm -f /etc/tmpfiles.d/supertweaker-thp-shmem.conf && echo never > /sys/kernel/mm/transparent_hugepage/shmem_enabled",
+    "restore": "supertweaker-baseline-restore",
     "status": "cat /sys/kernel/mm/transparent_hugepage/shmem_enabled",
     "status_expected": "advise",
     "control_type": "toggle",
@@ -14132,7 +14131,7 @@
       "kernel",
       "info"
     ],
-    "control": "action",
+    "control": "info",
     "ui_category": "system",
     "applies_to": [
       "ubuntu",
@@ -14147,49 +14146,7 @@
     "restore": "",
     "status": "cat /proc/cmdline",
     "status_expected": null,
-    "control_type": "action",
-    "conflicts_with": [],
-    "presets": []
-  },
-  {
-    "id": "linux_limits_rtprio_audio",
-    "category": "audio",
-    "title": {
-      "ru": "Выдать группе audio realtime-приоритет 95",
-      "en": "Give the audio group realtime priority 95"
-    },
-    "description": {
-      "ru": "limits.d: @audio rtprio 95 и memlock unlimited. Без этого PipeWire/JACK не получают RT даже при установленном пакете realtime.",
-      "en": "limits.d: @audio rtprio 95 and memlock unlimited. Without this, PipeWire/JACK never get RT even if realtime packages are installed."
-    },
-    "risk": "advanced",
-    "reversible": true,
-    "requires_restart": "session",
-    "requires_admin": true,
-    "check": "grep -R '@audio' /etc/security/limits.d || true",
-    "apply": "printf '%s\\n' '@audio - rtprio 95' '@audio - memlock unlimited' '@audio - nice -19' > /etc/security/limits.d/99-supertweaker-audio.conf",
-    "undo": "rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
-    "tags": [
-      "audio",
-      "realtime"
-    ],
-    "control": "toggle",
-    "check_applied": "@audio - rtprio 95",
-    "ui_category": "gaming",
-    "applies_to": [
-      "ubuntu",
-      "debian",
-      "fedora",
-      "arch"
-    ],
-    "name": {
-      "ru": "Выдать группе audio realtime-приоритет 95",
-      "en": "Give the audio group realtime priority 95"
-    },
-    "restore": "rm -f /etc/security/limits.d/99-supertweaker-audio.conf",
-    "status": "grep -R '@audio' /etc/security/limits.d || true",
-    "status_expected": "@audio - rtprio 95",
-    "control_type": "toggle",
+    "control_type": "info",
     "conflicts_with": [],
     "presets": []
   }

@@ -1,19 +1,22 @@
 import SwiftUI
+import SuperTweakerCore
 import AppKit
 import Darwin
 
 enum CatalogLocator {
-    static func find() -> URL {
-        let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-        let candidates = [
-            cwd.appendingPathComponent("catalog"),
-            cwd.appendingPathComponent("../../catalog"),
-            exe.appendingPathComponent("catalog"),
-            exe.appendingPathComponent("../../catalog"),
-            Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/catalog"),
+    static func find(privileged: Bool = geteuid() == 0) -> URL {
+        let exe = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
+        var candidates: [URL] = [
             Bundle.main.resourceURL?.appendingPathComponent("catalog"),
+            Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/catalog"),
+            exe.appendingPathComponent("catalog"),
         ].compactMap { $0 }
+        if !privileged {
+            candidates.append(exe.appendingPathComponent("../../catalog"))
+            candidates.append(exe.appendingPathComponent("../../../catalog"))
+            let cwd = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            candidates.append(cwd.appendingPathComponent("catalog"))
+        }
         for url in candidates where FileManager.default.fileExists(atPath: url.appendingPathComponent("macos.json").path) {
             return url
         }
@@ -24,12 +27,12 @@ enum CatalogLocator {
 @main
 struct SuperTweakerApp: App {
     init() {
+        if CLI.wantsCLI(CommandLine.arguments) {
+            exit(CLI.run(args: CommandLine.arguments, catalog: CatalogLocator.find()))
+        }
         if geteuid() == 0 {
             fputs("SuperTweaker must not run as root.\n", stderr)
             exit(1)
-        }
-        if CLI.wantsCLI(CommandLine.arguments) {
-            exit(CLI.run(args: CommandLine.arguments, catalog: CatalogLocator.find()))
         }
     }
 
@@ -81,6 +84,12 @@ struct ContentView: View {
     @State private var loadError = ""
     @State private var applied: Set<String> = []
     @State private var selectedTweak: Tweak?
+    @State private var searchFilter = "all"
+    @State private var showApplied = false
+    @State private var quickSelected: Set<String> = []
+    @State private var presetDraft: String?
+    @State private var presetChosen: Set<String> = []
+    @FocusState private var searchFocused: Bool
 
     var body: some View {
         NavigationSplitView {
@@ -90,22 +99,15 @@ struct ContentView: View {
                 VStack(spacing: 0) {
                     detail
                     Divider()
-                    HStack {
-                        Text(lang == "ru"
-                             ? "CLI: SuperTweaker list | apply | revert | preset | export"
-                             : "CLI: SuperTweaker list | apply | revert | preset | export")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                    }
-                    .padding(8)
+                    TextField(lang == "ru" ? "Поиск по каталогу" : "Search the catalog", text: $query)
+                        .textFieldStyle(.roundedBorder)
+                        .padding(8)
+                        .focused($searchFocused)
+                        .accessibilityLabel(lang == "ru" ? "Поиск" : "Search")
                 }
-                inspector
-                    .frame(minWidth: 240, idealWidth: 280)
             }
         }
-        .searchable(text: $query, prompt: lang == "ru" ? "Поиск по каталогу" : "Search the catalog")
-        .preferredColorScheme(theme == .terminal || theme == .contrast ? .dark : nil)
+        .preferredColorScheme(theme == .workshop ? .light : (theme == .terminal || theme == .contrast ? .dark : nil))
         .tint(accent)
         .onAppear(perform: load)
         .onReceive(NotificationCenter.default.publisher(for: .showAbout)) { _ in
@@ -114,6 +116,24 @@ struct ContentView: View {
         .onChange(of: lang) { value in UserDefaults.standard.set(value, forKey: "st.lang") }
         .onChange(of: theme) { value in UserDefaults.standard.set(value.rawValue, forKey: "st.theme") }
         .onChange(of: selection) { _ in refreshVisibleStatus() }
+        .background(
+            Group {
+                Button("") { searchFocused = true }.keyboardShortcut("f", modifiers: .command).hidden()
+                Button("") { searchFocused = true }.keyboardShortcut("k", modifiers: .command).hidden()
+                Button("") { query = ""; searchFocused = false }.keyboardShortcut(.escape, modifiers: []).hidden()
+            }
+        )
+        .sheet(item: $selectedTweak) { tweak in
+            VStack(alignment: .leading, spacing: 8) {
+                Text(tweak.title.text(lang)).font(.headline)
+                Text(tweak.description.text(lang))
+                Text(tweak.apply).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
+                Text("\(tweak.risk) · \(tweak.id)").foregroundStyle(.secondary)
+                Button(lang == "ru" ? "Закрыть" : "Close") { selectedTweak = nil }
+            }
+            .padding(20)
+            .frame(minWidth: 420)
+        }
     }
 
     private var accent: Color {
@@ -137,7 +157,6 @@ struct ContentView: View {
                 }
             }
             Section(lang == "ru" ? "Приложение" : "App") {
-                Label(lang == "ru" ? "Инструменты" : "Tools", systemImage: "wrench.and.screwdriver").tag("tools-page")
                 Label(lang == "ru" ? "Резервные копии и откат" : "Backups & Restore", systemImage: "externaldrive").tag("backups")
                 Label(lang == "ru" ? "Настройки" : "Settings", systemImage: "gearshape").tag("settings")
                 Label(lang == "ru" ? "О программе" : "About", systemImage: "info.circle").tag("about")
@@ -207,21 +226,68 @@ struct ContentView: View {
 
     private var tweakList: some View {
         let items = filteredTweaks()
-        return List(items) { tweak in
+        return VStack(spacing: 0) {
+            if !query.isEmpty {
+                HStack {
+                    ForEach(["all", "safe", "restart", "idle"], id: \.self) { key in
+                        Button(filterTitle(key)) { searchFilter = key }
+                    }
+                }
+                .padding(.horizontal, 8)
+            }
+            if selection == "quick" && query.isEmpty {
+                quickSetup
+            } else if items.isEmpty && !query.isEmpty {
+                VStack {
+                    Text(lang == "ru" ? "Ничего не найдено" : "Nothing found")
+                    Button(lang == "ru" ? "Сбросить поиск" : "Reset search") { query = "" }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                tweakRows(items)
+            }
+        }
+    }
+
+    private func filterTitle(_ key: String) -> String {
+        switch key {
+        case "safe": return lang == "ru" ? "Безопасные" : "Safe"
+        case "restart": return lang == "ru" ? "Нужна перезагрузка" : "Needs reboot"
+        case "idle": return lang == "ru" ? "Ещё не применено" : "Not applied"
+        default: return lang == "ru" ? "Все" : "All"
+        }
+    }
+
+    private var quickSetup: some View {
+        let ids = presets["quick"]?.tweaks["macos"] ?? []
+        let items = ids.compactMap { engine?.tweaks[$0] }
+        let appliedItems = items.filter { applied.contains($0.id) }
+        let visible = showApplied ? items : items.filter { !applied.contains($0.id) }
+        return VStack(alignment: .leading) {
+            Toggle((lang == "ru" ? "Показать применённые (" : "Show applied (") + "\(appliedItems.count))", isOn: $showApplied)
+            if visible.isEmpty {
+                Text(lang == "ru" ? "Все пункты быстрой настройки уже применены" : "Every quick-setup item is already applied")
+            }
+            List(visible) { tweak in
+                Toggle(tweak.title.text(lang), isOn: Binding(
+                    get: { quickSelected.contains(tweak.id) },
+                    set: { on in if on { quickSelected.insert(tweak.id) } else { quickSelected.remove(tweak.id) } }
+                ))
+                .disabled(applied.contains(tweak.id))
+            }
+            Button((lang == "ru" ? "Применить выбранные (" : "Apply selected (") + "\(quickSelected.count))") {
+                applyMany(Array(quickSelected))
+            }
+            .disabled(quickSelected.isEmpty)
+        }
+        .padding(12)
+    }
+
+    private func tweakRows(_ items: [Tweak]) -> some View {
+        List(items) { tweak in
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(tweak.title.text(lang)).font(theme == .terminal ? .system(.body, design: .monospaced) : .body)
-                    Text(tweak.description.text(lang)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                    HStack(spacing: 8) {
-                        if tweak.risk != "safe" {
-                            Text(tweak.risk).font(.caption2).foregroundStyle(.secondary)
-                        }
-                        if let versions = tweak.applies_to, !versions.isEmpty {
-                            Text(versions.joined(separator: " · ")).font(.caption2).foregroundStyle(.tertiary)
-                        } else {
-                            Text(tweak.id).font(.caption2).foregroundStyle(.tertiary)
-                        }
-                    }
                 }
                 Spacer()
                 if tweak.control_type == "info" {
@@ -229,7 +295,7 @@ struct ContentView: View {
                 } else if tweak.control_type == "action" || !tweak.reversible {
                     Button(lang == "ru" ? "Выполнить" : "Run") { apply(tweak, op: "apply") }
                 } else {
-                    Toggle("", isOn: Binding(
+                    Toggle(tweak.title.text(lang), isOn: Binding(
                         get: { applied.contains(tweak.id) },
                         set: { on in
                             apply(tweak, op: on ? "apply" : "restore")
@@ -237,6 +303,15 @@ struct ContentView: View {
                     ))
                     .toggleStyle(.switch)
                     .labelsHidden()
+                    .accessibilityLabel(tweak.title.text(lang))
+                    Button {
+                        selectedTweak = tweak
+                    } label: {
+                        Image(systemName: "questionmark.circle")
+                    }
+                    .buttonStyle(.borderless)
+                    .help(tweak.description.text(lang))
+                    .accessibilityLabel(lang == "ru" ? "Подробнее" : "Details")
                 }
             }
             .padding(.vertical, 4)
@@ -274,12 +349,12 @@ struct ContentView: View {
     }
 
     private var presetsView: some View {
-        List(["video", "gaming", "streaming", "audio", "dev", "privacy", "battery", "clean"], id: \.self) { id in
+        List(["video", "gaming", "streaming", "dev", "privacy", "battery", "audio"], id: \.self) { id in
             if let preset = presets[id] {
                 let ids = preset.tweaks["macos"] ?? []
                 VStack(alignment: .leading, spacing: 6) {
                     Text(preset.title.text(lang)).font(.headline)
-                    Text("\(preset.summary.text(lang)) · \(ids.count)").foregroundStyle(.secondary)
+                    Text("\(preset.summary.text(lang)) · \(ids.count) · \(ids.filter { applied.contains($0) }.count) \(lang == "ru" ? "уже применено" : "already applied")").foregroundStyle(.secondary)
                     HStack {
                         Button(lang == "ru" ? "Показать команды" : "Show commands") {
                             errorText = ids.compactMap { engine?.tweaks[$0]?.apply }.joined(separator: "\n")
@@ -287,18 +362,43 @@ struct ContentView: View {
                         Button(lang == "ru" ? "Экспорт скрипта" : "Export script") {
                             exportPreset(id: id, ids: ids)
                         }
+                        Button(lang == "ru" ? "Состав" : "Details") {
+                            presetChosen = Set(ids.filter { !applied.contains($0) && engine?.tweaks[$0]?.risk != "experimental" && engine?.tweaks[$0]?.manual_only != true })
+                            presetDraft = id
+                        }
                         Button(lang == "ru" ? "Применить" : "Apply") {
-                            engine?.ensureBaseline(ids: ids)
-                            for tweakId in ids {
-                                if let tweak = engine?.tweaks[tweakId] {
-                                    apply(tweak, op: "apply")
-                                }
-                            }
+                            presetChosen = Set(ids.filter { !applied.contains($0) && engine?.tweaks[$0]?.risk != "experimental" && engine?.tweaks[$0]?.manual_only != true })
+                            presetDraft = id
                         }
                     }
                 }
                 .padding(.vertical, 6)
             }
+        }
+        .sheet(isPresented: Binding(get: { presetDraft != nil }, set: { if !$0 { presetDraft = nil } })) {
+            let ids = presets[presetDraft ?? ""]?.tweaks["macos"] ?? []
+            VStack(alignment: .leading) {
+                Text(lang == "ru" ? "Состав подборки" : "Collection contents").font(.headline)
+                ForEach(ids, id: \.self) { tweakId in
+                    if let tweak = engine?.tweaks[tweakId] {
+                        let conflict = (tweak.conflicts_with ?? []).first { applied.contains($0) || ids.contains($0) && $0 != tweakId }
+                        Toggle(tweak.title.text(lang) + (applied.contains(tweakId) ? (lang == "ru" ? " · применено" : " · applied") : "") + (conflict == nil ? "" : " · " + conflict!), isOn: Binding(
+                            get: { presetChosen.contains(tweakId) },
+                            set: { on in if on { presetChosen.insert(tweakId) } else { presetChosen.remove(tweakId) } }
+                        ))
+                        .disabled(applied.contains(tweakId))
+                    }
+                }
+                HStack {
+                    Button(lang == "ru" ? "Отмена" : "Cancel") { presetDraft = nil }
+                    Button(lang == "ru" ? "Применить" : "Apply") {
+                        applyMany(Array(presetChosen))
+                        presetDraft = nil
+                    }
+                }
+            }
+            .padding(20)
+            .frame(minWidth: 460, minHeight: 320)
         }
     }
 
@@ -330,6 +430,21 @@ struct ContentView: View {
                 let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker")
                 NSWorkspace.shared.open(url)
             }
+            Button(lang == "ru" ? "Восстановить" : "Restore") {
+                let ids = applied.filter { engine?.tweaks[$0]?.reversible == true }
+                _ = engine?.applyMany(ids: Array(ids), op: "restore")
+                refreshVisibleStatus()
+            }
+            Button(lang == "ru" ? "Удалить" : "Delete") {
+                let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker/baseline.json")
+                if let data = try? Data(contentsOf: url),
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   (json["protected"] as? Bool) != false {
+                    errorText = lang == "ru" ? "Защищённый снимок нельзя удалить" : "The protected snapshot cannot be deleted"
+                    return
+                }
+                try? FileManager.default.removeItem(at: url)
+            }
             Spacer()
         }
         .padding(24)
@@ -350,11 +465,19 @@ struct ContentView: View {
     private var about: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("SuperTweaker").font(.title2)
-            Text("Version 3.1.0").foregroundStyle(.secondary)
+            Text((lang == "ru" ? "Версия " : "Version ") + "3.1.0").foregroundStyle(.secondary)
+            Text(ProcessInfo.processInfo.operatingSystemVersionString).foregroundStyle(.secondary)
+            Button(lang == "ru" ? "Копировать сведения о системе" : "Copy system info") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString("SuperTweaker 3.1.0\n\(ProcessInfo.processInfo.operatingSystemVersionString)\nlang=\(lang)", forType: .string)
+            }
             Text(lang == "ru"
                  ? "Спасибо Марку Аддерли (Mark Adderly), автору MakuTweaker. SuperTweaker вдохновлён MakuTweaker. Марк лично разрешил использовать идеи и наработки MakuTweaker."
                  : "Thanks to Mark Adderly, the author of MakuTweaker. SuperTweaker is inspired by MakuTweaker. Mark personally gave permission to use MakuTweaker's ideas and work.")
-            Link("MakuTweaker", destination: URL(string: "https://github.com/MarkAdderly/MakuTweaker")!)
+            Link(lang == "ru" ? "MakuTweaker на GitHub" : "MakuTweaker on GitHub", destination: URL(string: "https://github.com/MarkAdderly/MakuTweaker")!)
+            Text(lang == "ru" ? "Проект: github.com/TeamOfCats/SuperTweaker · MIT" : "Project: github.com/TeamOfCats/SuperTweaker · MIT")
+            Text(lang == "ru" ? "Библиотеки: SwiftUI, AppKit" : "Libraries: SwiftUI, AppKit")
+            Text("CLI: SuperTweaker list | apply | revert | preset | export --dry-run").font(.caption).foregroundStyle(.secondary)
             Spacer()
         }
         .padding(24)
@@ -367,18 +490,64 @@ struct ContentView: View {
         if !query.isEmpty {
             let q = query.lowercased()
             items = items.filter {
-                ($0.id + $0.title.text(lang) + $0.description.text(lang) + $0.apply).lowercased().contains(q)
+                ($0.id + $0.title.ru + $0.title.en + $0.description.ru + $0.description.en + $0.apply).lowercased().contains(q)
             }
         } else if selection == "quick", let ids = presets["quick"]?.tweaks["macos"] {
-            items = items.filter { ids.contains($0.id) && !applied.contains($0.id) }
+            items = items.filter { ids.contains($0.id) }
         } else if let page = selection, !["backups", "tools-page", "settings", "about", "presets"].contains(page) {
             items = items.filter { $0.ui_category == page }
+        }
+        if !query.isEmpty {
+            if searchFilter == "safe" { items = items.filter { $0.risk == "safe" } }
+            if searchFilter == "restart" { items = items.filter { $0.requires_restart != "none" } }
+            if searchFilter == "idle" { items = items.filter { !applied.contains($0.id) } }
         }
         return items.sorted { $0.id < $1.id }
     }
 
+    private func applyMany(_ ids: [String]) {
+        guard let engine else { return }
+        let chosen = ids.compactMap { engine.tweaks[$0] }
+        let admin = chosen.filter { $0.requires_admin == true }
+        if !admin.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = lang == "ru"
+                ? "Нужны права администратора для \(admin.count) из \(chosen.count) выбранных твиков"
+                : "Administrator rights are needed for \(admin.count) of \(chosen.count) selected tweaks"
+            alert.informativeText = admin.map { $0.title.text(lang) + "\n" + $0.apply }.joined(separator: "\n\n")
+            alert.addButton(withTitle: lang == "ru" ? "Запросить права" : "Request rights")
+            alert.addButton(withTitle: lang == "ru" ? "Только без прав" : "User tweaks only")
+            alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+            let response = alert.runModal()
+            if response == .alertThirdButtonReturn { return }
+            if response == .alertSecondButtonReturn {
+                for tweak in chosen where tweak.requires_admin != true { apply(tweak, op: "apply") }
+                return
+            }
+        }
+        let result = engine.applyMany(ids: chosen.map(\.id), op: "apply")
+        if result.exitCode != 0 {
+            errorText = result.stderr.isEmpty ? "error" : result.stderr
+        } else {
+            errorText = ""
+            refreshVisibleStatus()
+        }
+    }
+
     private func apply(_ tweak: Tweak, op: String) {
         guard let engine else { return }
+        if op == "apply" && tweak.manual_only == true {
+            let alert = NSAlert()
+            alert.messageText = tweak.title.text(lang)
+            alert.informativeText = tweak.description.text(lang) + "\n\n" + tweak.apply
+            alert.addButton(withTitle: lang == "ru" ? "Применить" : "Apply")
+            alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+            if alert.runModal() != .alertFirstButtonReturn { return }
+        }
+        if op == "apply" && tweak.requires_admin == true {
+            applyMany([tweak.id])
+            return
+        }
         let result = engine.apply(id: tweak.id, op: op)
         if result.exitCode != 0 {
             errorText = result.stderr.isEmpty ? "error" : result.stderr

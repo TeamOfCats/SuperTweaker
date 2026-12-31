@@ -89,6 +89,8 @@ def main() -> int:
                     fail(errors, f"{item['id']}: missing {lang} title/description")
             if item.get("reversible") and not item.get("undo") and item.get("control") != "info":
                 fail(errors, f"{item['id']}: reversible without undo")
+            if item.get("reversible") and item.get("apply") and item.get("apply") == item.get("undo"):
+                fail(errors, f"{item['id']}: reversible tweak has apply == undo")
             blob = " ".join(
                 str(item.get(k, "")) for k in ("id", "apply", "undo", "check", "restore")
             )

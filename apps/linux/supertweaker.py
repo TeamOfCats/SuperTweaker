@@ -82,6 +82,37 @@ STRINGS = {
         "error": "Ошибка",
         "info": "Справка",
         "cli_hint": "Терминал: python3 apps/linux/supertweaker.py list | apply | revert | preset | export",
+        "cancel": "Отмена",
+        "user_only": "Применить только без прав root ({k})",
+        "request_root": "Запросить права root и применить все",
+        "show_applied": "Показать уже применённые ({n})",
+        "apply_selected": "Применить выбранные ({k})",
+        "snapshot": "Создать снимок перед применением",
+        "nothing": "Ничего не найдено по запросу «{q}»",
+        "reset_search": "Сбросить поиск",
+        "all": "Все",
+        "safe": "Безопасные",
+        "needs_restart": "Требуют перезагрузки",
+        "not_applied": "Только не применённые",
+        "already": "Все базовые твики уже применены.",
+        "show_applied_btn": "Показать применённые",
+        "go_categories": "Перейти к категориям",
+        "manual": "Только вручную",
+        "retry_rights": "Запрос прав отменён. Применено {k} твиков без прав root, {n} пропущено.",
+        "version": "Версия {v}",
+        "copy_sys": "Копировать сведения о системе",
+        "copied": "Сведения о системе скопированы",
+        "project": "Проект",
+        "libraries": "Используемые библиотеки",
+        "mit": "Текст лицензии MIT",
+        "lang_ru": "Русский",
+        "lang_en": "English",
+        "scheme_system": "Системная",
+        "scheme_light": "Светлая",
+        "scheme_dark": "Тёмная",
+        "restore": "Восстановить",
+        "delete": "Удалить",
+        "protected": "Защищённый снимок нельзя удалить",
         "native": "Как в системе",
         "workshop": "Мастерская",
         "terminal": "Терминал",
@@ -120,6 +151,37 @@ STRINGS = {
         "error": "Error",
         "info": "Info",
         "cli_hint": "Terminal: python3 apps/linux/supertweaker.py list | apply | revert | preset | export",
+        "cancel": "Cancel",
+        "user_only": "Apply only tweaks without root rights ({k})",
+        "request_root": "Request root rights and apply all",
+        "show_applied": "Show already applied ({n})",
+        "apply_selected": "Apply selected ({k})",
+        "snapshot": "Create a snapshot before applying",
+        "nothing": "Nothing found for “{q}”",
+        "reset_search": "Reset search",
+        "all": "All",
+        "safe": "Safe",
+        "needs_restart": "Needs restart",
+        "not_applied": "Not applied only",
+        "already": "All basic tweaks are already applied.",
+        "show_applied_btn": "Show applied",
+        "go_categories": "Go to categories",
+        "manual": "Manual only",
+        "retry_rights": "Rights request cancelled. Applied {k} tweaks without root rights, skipped {n}.",
+        "version": "Version {v}",
+        "copy_sys": "Copy system info",
+        "copied": "System info copied",
+        "project": "Project",
+        "libraries": "Libraries",
+        "mit": "MIT license text",
+        "lang_ru": "Russian",
+        "lang_en": "English",
+        "scheme_system": "System",
+        "scheme_light": "Light",
+        "scheme_dark": "Dark",
+        "restore": "Restore",
+        "delete": "Delete",
+        "protected": "The protected snapshot cannot be deleted",
         "native": "Match the system",
         "workshop": "Workshop",
         "terminal": "Terminal",
@@ -143,7 +205,6 @@ CATEGORIES = [
     ("cleanup", "cleanup"),
     ("security-update", "security-update"),
     ("tools", "tools"),
-    ("tools-page", "tools"),
     ("backups", "backups"),
     ("settings", "settings"),
     ("about", "about"),
@@ -189,6 +250,13 @@ class SuperTweakerApp(Adw.Application):
         self.current = self.start_page
         self.nav_ready = False
         self.query = ""
+        self.search_filter = "all"
+        self.show_applied = False
+        self.quick_selected: set[str] = set()
+        self.quick_apply_btn: Gtk.Button | None = None
+        self.make_snapshot = True
+        self.rights_banner = ""
+        self.skipped_admin: list[str] = []
         self.baseline_ready = False
         self.css_provider: Gtk.CssProvider | None = None
         self.theme_name = SETTINGS.get("theme") or "native"
@@ -205,7 +273,10 @@ class SuperTweakerApp(Adw.Application):
         self.win.set_default_size(1180, 760)
         self.win.set_size_request(920, 620)
         icon = HERE / "supertweaker.png"
-        if icon.exists():
+        display = Gdk.Display.get_default()
+        if display is not None and icon.exists():
+            theme = Gtk.IconTheme.get_for_display(display)
+            theme.add_search_path(str(HERE))
             try:
                 self.win.set_icon_name("supertweaker")
             except Exception:
@@ -214,13 +285,10 @@ class SuperTweakerApp(Adw.Application):
         header = Adw.HeaderBar()
         self.title = Adw.WindowTitle(title="SuperTweaker", subtitle=t("quick"))
         header.set_title_widget(self.title)
-        self.search = Gtk.SearchEntry()
-        self.search.set_placeholder_text(t("search"))
-        self.search.set_hexpand(True)
-        self.search.set_size_request(280, -1)
-        self.search.connect("search-changed", self.on_search)
-        header.pack_end(self.search)
         toolbar.add_top_bar(header)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self.on_key)
+        self.win.add_controller(keys)
 
         split = Adw.NavigationSplitView()
         sidebar_page = Adw.NavigationPage(title="SuperTweaker")
@@ -241,7 +309,7 @@ class SuperTweakerApp(Adw.Application):
         self.nav = Gtk.ListBox()
         self.nav.add_css_class("navigation-sidebar")
         self.nav.connect("row-selected", self.on_nav)
-        footer_keys = {"tools-page", "backups", "settings", "about"}
+        footer_keys = {"backups", "settings", "about"}
         self.nav_footer = Gtk.ListBox()
         self.nav_footer.add_css_class("navigation-sidebar")
         self.nav_footer.connect("row-selected", self.on_nav)
@@ -279,10 +347,11 @@ class SuperTweakerApp(Adw.Application):
         footer.set_margin_end(12)
         footer.set_margin_top(6)
         footer.set_margin_bottom(6)
-        self.footer_label = Gtk.Label(label=t("cli_hint"), xalign=0)
-        self.footer_label.add_css_class("dim-label")
-        self.footer_label.set_hexpand(True)
-        footer.append(self.footer_label)
+        self.search = Gtk.SearchEntry()
+        self.search.set_placeholder_text(t("search"))
+        self.search.set_hexpand(True)
+        self.search.connect("search-changed", self.on_search)
+        footer.append(self.search)
         content_toolbar.add_bottom_bar(footer)
         content_page.set_child(content_toolbar)
         split.set_content(content_page)
@@ -389,13 +458,29 @@ class SuperTweakerApp(Adw.Application):
         self.stack.set_visible_child_name("page")
 
     def build_page(self) -> Gtk.Widget:
+        if self.rights_banner:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            banner.set_margin_start(12)
+            banner.set_margin_end(12)
+            banner.set_margin_top(8)
+            label = Gtk.Label(label=self.rights_banner, wrap=True, xalign=0)
+            label.set_hexpand(True)
+            retry = Gtk.Button(label=t("retry"))
+            retry.connect("clicked", lambda *_: self.retry_rights())
+            banner.append(label)
+            banner.append(retry)
+            box.append(banner)
+            box.append(self.page_body())
+            return box
+        return self.page_body()
+
+    def page_body(self) -> Gtk.Widget:
         if self.query:
-            items = [item for item in self.catalog if self.matches(item)]
-            return self.tweak_list(items)
+            items = [item for item in self.catalog if self.matches(item) and self.passes_filter(item)]
+            return self.search_page(items)
         if self.current == "quick":
-            ids = set(self.presets["quick"]["tweaks"]["linux"])
-            items = [item for item in self.catalog if item["id"] in ids and self.status.get(item["id"]) != "applied"]
-            return self.tweak_list(items, batch=True)
+            return self.quick_page()
         if self.current == "presets":
             return self.presets_page()
         if self.current == "about":
@@ -404,23 +489,146 @@ class SuperTweakerApp(Adw.Application):
             return self.settings_page()
         if self.current == "backups":
             return self.backups_page()
-        if self.current == "tools-page":
-            return self.tools_page()
         items = [item for item in self.catalog if item.get("ui_category") == self.current]
         return self.tweak_list(items)
 
     def matches(self, item: dict) -> bool:
+        title = item.get("title") or {}
+        desc = item.get("description") or {}
         blob = " ".join(
             [
                 item["id"],
-                loc(item.get("title")),
-                loc(item.get("description")),
+                title.get("ru", "") if isinstance(title, dict) else str(title),
+                title.get("en", "") if isinstance(title, dict) else "",
+                desc.get("ru", "") if isinstance(desc, dict) else str(desc),
+                desc.get("en", "") if isinstance(desc, dict) else "",
                 item.get("apply", ""),
                 " ".join(item.get("tags") or []),
-                " ".join(item.get("applies_to") or []),
             ]
         ).lower()
         return self.query in blob
+
+    def passes_filter(self, item: dict) -> bool:
+        if self.search_filter == "safe":
+            return item.get("risk") == "safe"
+        if self.search_filter == "restart":
+            return (item.get("requires_restart") or "none") != "none"
+        if self.search_filter == "idle":
+            return self.status.get(item["id"]) != "applied"
+        return True
+
+    def search_page(self, items: list[dict]) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        filters = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        filters.add_css_class("linked")
+        for key, label in (("all", "all"), ("safe", "safe"), ("restart", "needs_restart"), ("idle", "not_applied")):
+            btn = Gtk.ToggleButton(label=t(label))
+            btn.set_active(self.search_filter == key)
+            btn.connect("toggled", self.on_filter, key)
+            filters.append(btn)
+        box.append(filters)
+        if not items:
+            empty = Gtk.Label(label=t("nothing").format(q=self.query))
+            reset = Gtk.Button(label=t("reset_search"))
+            reset.connect("clicked", lambda *_: self.reset_search())
+            box.append(empty)
+            box.append(reset)
+            return box
+        box.append(self.tweak_list(items))
+        return box
+
+    def on_filter(self, button: Gtk.ToggleButton, key: str) -> None:
+        if button.get_active() and self.search_filter != key:
+            self.search_filter = key
+            self.rebuild()
+
+    def reset_search(self) -> None:
+        self.query = ""
+        self.search.set_text("")
+        self.rebuild()
+
+    def on_key(self, _controller, keyval, _keycode, state) -> bool:
+        ctrl = bool(state & Gdk.ModifierType.CONTROL_MASK)
+        if ctrl and keyval in (Gdk.KEY_f, Gdk.KEY_k, Gdk.KEY_F, Gdk.KEY_K):
+            self.search.grab_focus()
+            return True
+        if keyval == Gdk.KEY_Escape:
+            if self.search.get_text():
+                self.reset_search()
+                return True
+            self.win.grab_focus()
+        return False
+
+    def quick_page(self) -> Gtk.Widget:
+        ids = list(self.presets["quick"]["tweaks"]["linux"])
+        catalog = {item["id"]: item for item in self.catalog}
+        items = [catalog[i] for i in ids if i in catalog]
+        applied = [item for item in items if self.status.get(item["id"]) == "applied"]
+        visible = items if self.show_applied else [item for item in items if self.status.get(item["id"]) != "applied"]
+        page = Adw.PreferencesPage()
+        group = Adw.PreferencesGroup(title=t("quick"), description="Безопасные настройки для первого запуска после установки системы." if LANG == "ru" else "Safe settings for a fresh system setup.")
+        show = Gtk.CheckButton(label=t("show_applied").format(n=len(applied)))
+        show.set_active(self.show_applied)
+        show.connect("toggled", self.on_show_applied)
+        group.set_header_suffix(show)
+        if not visible:
+            empty = Adw.ActionRow(title=t("already"))
+            show_btn = Gtk.Button(label=t("show_applied_btn"))
+            show_btn.connect("clicked", lambda *_: self.force_show_applied())
+            go = Gtk.Button(label=t("go_categories"))
+            go.connect("clicked", lambda *_: self.goto_categories())
+            empty.add_suffix(show_btn)
+            empty.add_suffix(go)
+            group.add(empty)
+        for item in visible:
+            row = Adw.ActionRow(title=loc(item.get("title")))
+            check = Gtk.CheckButton()
+            applied_now = self.status.get(item["id"]) == "applied"
+            check.set_sensitive(not applied_now)
+            check.set_active(item["id"] in self.quick_selected and not applied_now)
+            check.connect("toggled", self.on_quick_check, item["id"])
+            row.add_prefix(check)
+            if applied_now:
+                mark = Gtk.Label(label=t("applied"))
+                mark.add_css_class("dim-label")
+                row.add_suffix(mark)
+            group.add(row)
+        snap = Gtk.CheckButton(label=t("snapshot"))
+        snap.set_active(self.make_snapshot)
+        snap.connect("toggled", lambda btn: setattr(self, "make_snapshot", btn.get_active()))
+        apply_btn = Gtk.Button(label=t("apply_selected").format(k=len(self.quick_selected)))
+        apply_btn.add_css_class("suggested-action")
+        apply_btn.set_sensitive(bool(self.quick_selected))
+        apply_btn.connect("clicked", lambda *_: self.apply_ids(sorted(self.quick_selected)))
+        self.quick_apply_btn = apply_btn
+        actions = Adw.ActionRow(title="")
+        actions.add_prefix(snap)
+        actions.add_suffix(apply_btn)
+        group.add(actions)
+        page.add(group)
+        return page
+
+    def on_show_applied(self, button: Gtk.CheckButton) -> None:
+        self.show_applied = button.get_active()
+        self.rebuild()
+
+    def force_show_applied(self) -> None:
+        self.show_applied = True
+        self.rebuild()
+
+    def goto_categories(self) -> None:
+        self.current = "system"
+        self.select_nav("system")
+        self.rebuild()
+
+    def on_quick_check(self, button: Gtk.CheckButton, tweak_id: str) -> None:
+        if button.get_active():
+            self.quick_selected.add(tweak_id)
+        else:
+            self.quick_selected.discard(tweak_id)
+        if self.quick_apply_btn is not None:
+            self.quick_apply_btn.set_label(t("apply_selected").format(k=len(self.quick_selected)))
+            self.quick_apply_btn.set_sensitive(bool(self.quick_selected))
 
     def tweak_list(self, items: list[dict], batch: bool = False) -> Gtk.Widget:
         page = Adw.PreferencesPage()
@@ -439,27 +647,25 @@ class SuperTweakerApp(Adw.Application):
 
     def tweak_row(self, item: dict) -> Gtk.Widget:
         title = loc(item.get("title"))
-        bits = [loc(item.get("description"))]
-        if item.get("requires_admin"):
-            bits.append(t("admin"))
-        if item.get("requires_restart") and item.get("requires_restart") != "none":
-            bits.append(t("restart").format(v=item.get("requires_restart")))
-        if item.get("applies_to"):
-            bits.append(", ".join(item.get("applies_to")))
-        subtitle = " · ".join(b for b in bits if b)
         control = item.get("control_type") or item.get("control") or "toggle"
-        if control == "info":
-            row = Adw.ActionRow(title=title, subtitle=t("info"))
+        if item.get("manual_only"):
+            row = Adw.ActionRow(title=title, subtitle=t("manual"))
+            btn = Gtk.Button(label=t("manual"))
+            btn.connect("clicked", lambda *_: self.confirm_manual(item))
+            row.add_suffix(btn)
+        elif control == "info":
+            row = Adw.ActionRow(title=title)
         elif control == "action" or not item.get("reversible"):
-            row = Adw.ActionRow(title=title, subtitle=subtitle)
+            row = Adw.ActionRow(title=title)
             btn = Gtk.Button(label=t("run"))
             btn.connect("clicked", lambda *_: self.apply_ids([item["id"]]))
             row.add_suffix(btn)
         else:
-            row = Adw.SwitchRow(title=title, subtitle=subtitle)
+            row = Adw.SwitchRow(title=title)
             row.set_active(self.status.get(item["id"]) == "applied")
             row.connect("notify::active", self.on_toggle, item)
-        help_btn = Gtk.MenuButton(icon_name="help-about-symbolic")
+        help_btn = Gtk.MenuButton(icon_name="dialog-question-symbolic")
+        help_btn.set_tooltip_text(loc(item.get("description")))
         help_btn.set_has_frame(False)
         pop = Gtk.Popover()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -488,11 +694,14 @@ class SuperTweakerApp(Adw.Application):
             retry = Gtk.Button(label=t("retry"))
             retry.connect("clicked", lambda *_: self.apply_ids([item["id"]]))
             row.add_suffix(retry)
-        elif self.status.get(item["id"]) == "applied":
-            mark = Gtk.Label(label=t("applied"))
-            mark.add_css_class("dim-label")
-            row.add_suffix(mark)
         return row
+
+    def confirm_manual(self, item: dict) -> None:
+        dialog = Adw.AlertDialog(heading=loc(item.get("title")), body=loc(item.get("description")) + "\n\n" + item.get("apply", ""))
+        dialog.add_response("cancel", t("cancel"))
+        dialog.add_response("apply", t("apply"))
+        dialog.connect("response", lambda _d, resp: self.apply_ids([item["id"]]) if resp == "apply" else None)
+        dialog.present(self.win)
 
     def on_toggle(self, row: Adw.SwitchRow, _pspec, item: dict) -> None:
         if row.get_active():
@@ -515,9 +724,18 @@ class SuperTweakerApp(Adw.Application):
                 if LANG == "ru"
                 else "Root operations go through pkexec. The GUI stays in the user session.",
             )
-            dialog.add_response("cancel", "Cancel")
-            dialog.add_response("user", "User only")
-            dialog.add_response("all", t("apply"))
+            names = "\n".join(loc(item.get("title")) for item in admin)
+            commands = "\n".join(item.get("apply", "") for item in admin)
+            dialog.set_body(
+                (("Эти твики записывают системные файлы или управляют службами.\n" if LANG == "ru" else "These tweaks change system-wide settings that require root.\n")
+                 + names
+                 + ("\n\nЕщё {k} твиков будут применены без запроса прав.".format(k=len(user)) if user and LANG == "ru" else ("\n\n{k} more tweaks will apply without a rights prompt.".format(k=len(user)) if user else ""))
+                 + "\n\n" + (("Показать точные команды:\n" if LANG == "ru" else "Exact commands:\n") + commands))
+            )
+            dialog.add_response("cancel", t("cancel"))
+            if user:
+                dialog.add_response("user", t("user_only").format(k=len(user)))
+            dialog.add_response("all", t("request_root"))
             dialog.set_response_appearance("all", Adw.ResponseAppearance.SUGGESTED)
             dialog.connect("response", self.on_admin_response, user, admin)
             dialog.present(self.win)
@@ -540,36 +758,56 @@ class SuperTweakerApp(Adw.Application):
             else:
                 self.errors.pop(item["id"], None)
                 self.status[item["id"]] = "applied"
-        helper = Path(__file__).resolve().parent / "helper.py"
-        pkexec = shutil.which("pkexec")
-        for item in admin:
-            if pkexec:
+        if admin:
+            helper = Path(__file__).resolve().parent / "helper.py"
+            pkexec = shutil.which("pkexec")
+            ids = [item["id"] for item in admin]
+            if not pkexec:
+                for tweak_id in ids:
+                    self.errors[tweak_id] = "pkexec is not installed"
+            else:
                 proc = subprocess.run(
-                    [pkexec, sys.executable, str(helper), item["id"], "apply", "linux"],
+                    [pkexec, "/usr/bin/python3", str(helper), "apply", *ids],
                     text=True,
                     capture_output=True,
                 )
-                try:
-                    result = json.loads(proc.stdout or "{}")
-                except json.JSONDecodeError as exc:
-                    result = {"exitCode": 1, "stderr": str(exc)}
-                    log_event({"tweakId": item["id"], "op": "apply", "exitCode": 1, "stderr": str(exc), "exceptionType": "JSONDecodeError"})
-            else:
-                result = {"exitCode": 1, "stderr": "pkexec is not installed"}
-                log_event({"tweakId": item["id"], "op": "apply", "exitCode": 1, "stderr": "pkexec missing"})
-            if result.get("exitCode") != 0:
-                self.errors[item["id"]] = result.get("stderr") or t("error")
-            else:
-                self.errors.pop(item["id"], None)
-                self.status[item["id"]] = "applied"
+                if proc.returncode != 0 and not (proc.stdout or "").strip():
+                    self.rights_banner = t("retry_rights").format(k=len(user), n=len(admin))
+                    self.skipped_admin = ids
+                else:
+                    try:
+                        payload = json.loads(proc.stdout or "{}")
+                    except json.JSONDecodeError as exc:
+                        payload = {"results": [], "stderr": str(exc)}
+                    by_result = {row.get("tweakId"): row for row in payload.get("results") or []}
+                    for tweak_id in ids:
+                        result = by_result.get(tweak_id) or {"exitCode": 1, "stderr": payload.get("stderr") or t("error")}
+                        if result.get("exitCode") != 0:
+                            self.errors[tweak_id] = result.get("stderr") or t("error")
+                        else:
+                            self.errors.pop(tweak_id, None)
+                            self.status[tweak_id] = "applied"
         self.rebuild()
+
+    def retry_rights(self) -> None:
+        ids = list(self.skipped_admin)
+        self.rights_banner = ""
+        self.skipped_admin = []
+        if ids:
+            self.apply_ids(ids)
+        else:
+            self.rebuild()
 
     def undo_id(self, tweak_id: str) -> None:
         item = next(tweak for tweak in self.catalog if tweak["id"] == tweak_id)
-        if item.get("requires_admin") and shutil.which("pkexec"):
+        if item.get("requires_admin"):
+            pkexec = shutil.which("pkexec")
+            if not pkexec:
+                self.errors[tweak_id] = "pkexec is not installed"
+                return
             helper = Path(__file__).resolve().parent / "helper.py"
             proc = subprocess.run(
-                [shutil.which("pkexec"), sys.executable, str(helper), tweak_id, "restore", "linux"],
+                [pkexec, "/usr/bin/python3", str(helper), "restore", tweak_id],
                 text=True,
                 capture_output=True,
             )
@@ -589,22 +827,22 @@ class SuperTweakerApp(Adw.Application):
     def presets_page(self) -> Gtk.Widget:
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("presets"))
-        for preset_id in ("video", "gaming", "streaming", "audio", "dev", "privacy", "battery", "clean"):
+        for preset_id in ("video", "gaming", "streaming", "dev", "privacy", "battery", "audio"):
             preset = self.presets[preset_id]
             ids = preset["tweaks"]["linux"]
-            row = Adw.ActionRow(title=loc(preset["title"]), subtitle=f"{loc(preset['summary'])} · {len(ids)}")
+            applied_n = sum(1 for tid in ids if self.status.get(tid) == "applied")
+            row = Adw.ActionRow(
+                title=loc(preset["title"]),
+                subtitle=f"{loc(preset['summary'])} · {len(ids)} · {applied_n} " + ("уже применено" if LANG == "ru" else "already applied"),
+            )
             details = Gtk.Button(label=t("details"))
             details.set_valign(Gtk.Align.CENTER)
             details.connect("clicked", lambda *_, p=preset: self.show_preset(p))
-            export_btn = Gtk.Button(label=t("export_script"))
-            export_btn.set_valign(Gtk.Align.CENTER)
-            export_btn.connect("clicked", lambda *_, p=preset: self.export_preset_script(p))
             apply_btn = Gtk.Button(label=t("apply"))
             apply_btn.set_valign(Gtk.Align.CENTER)
             apply_btn.add_css_class("suggested-action")
             apply_btn.connect("clicked", lambda *_, p=preset: self.show_preset(p))
             row.add_suffix(details)
-            row.add_suffix(export_btn)
             row.add_suffix(apply_btn)
             group.add(row)
         page.add(group)
@@ -621,37 +859,90 @@ class SuperTweakerApp(Adw.Application):
 
     def show_preset(self, preset: dict) -> None:
         ids = preset["tweaks"]["linux"]
-        commands = []
         catalog = {item["id"]: item for item in self.catalog}
+        chosen: set[str] = set()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         for tweak_id in ids:
             item = catalog.get(tweak_id)
-            if item:
-                commands.append(f"{tweak_id}: {item['apply']}")
-        dialog = Adw.AlertDialog(heading=loc(preset["title"]), body="\n".join(commands[:40]))
-        dialog.add_response("cancel", "Cancel")
+            if not item:
+                continue
+            applied_now = self.status.get(tweak_id) == "applied"
+            experimental = item.get("risk") == "experimental" or item.get("manual_only")
+            conflict = next((other for other in item.get("conflicts_with") or [] if self.status.get(other) == "applied" or other in ids), None)
+            label = loc(item.get("title"))
+            if applied_now:
+                label += " · " + t("applied")
+            elif conflict:
+                label += " · " + ("Конфликт: " if LANG == "ru" else "Conflict: ") + conflict
+            elif experimental:
+                label += " · " + item.get("risk", "")
+            check = Gtk.CheckButton(label=label)
+            default_on = not applied_now and not experimental and not conflict
+            check.set_active(default_on)
+            check.set_sensitive(not applied_now)
+            if default_on:
+                chosen.add(tweak_id)
+            check.connect("toggled", lambda btn, i=tweak_id: chosen.add(i) if btn.get_active() else chosen.discard(i))
+            box.append(check)
+        commands = Gtk.Expander(label=t("dry"))
+        commands.set_child(Gtk.Label(label="\n".join(catalog[i]["apply"] for i in ids if i in catalog), wrap=True, xalign=0))
+        box.append(commands)
+        dialog = Adw.AlertDialog(heading=f"{loc(preset['title'])} · {len(ids)}", body="")
+        dialog.set_extra_child(box)
+        dialog.add_response("cancel", t("cancel"))
         dialog.add_response("apply", t("apply"))
-        dialog.connect("response", lambda _d, resp: self.apply_ids(ids) if resp == "apply" else None)
+        dialog.connect("response", lambda _d, resp: self.apply_ids(sorted(chosen)) if resp == "apply" else None)
         dialog.present(self.win)
 
     def about_page(self) -> Gtk.Widget:
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("about"))
-        group.add(Adw.ActionRow(title="SuperTweaker", subtitle=f"Version {VERSION}"))
+        group.add(Adw.ActionRow(title="SuperTweaker", subtitle=t("version").format(v=VERSION)))
         group.add(Adw.ActionRow(title=t("sysinfo"), subtitle=f"{platform.system()} {platform.release()} {platform.machine()}"))
-        credits = Adw.PreferencesGroup(title="Credits")
+        copy = Gtk.Button(label=t("copy_sys"))
+        copy.connect("clicked", self.copy_sysinfo)
+        group.add(copy)
+        credits = Adw.PreferencesGroup(title="Благодарности" if LANG == "ru" else "Credits & Inspiration")
         text = Gtk.Label(label=t("credits"), wrap=True, xalign=0)
         credits.add(text)
-        link = Gtk.LinkButton(uri="https://github.com/MarkAdderly/MakuTweaker", label="MakuTweaker")
+        link = Gtk.LinkButton(uri="https://github.com/MarkAdderly/MakuTweaker", label="MakuTweaker на GitHub" if LANG == "ru" else "MakuTweaker on GitHub")
         credits.add(link)
+        mit = Gtk.Button(label=t("mit"))
+        mit.connect("clicked", self.show_mit)
+        credits.add(mit)
+        project = Adw.PreferencesGroup(title=t("project"))
+        project.add(Adw.ActionRow(title="github.com/TeamOfCats/SuperTweaker", subtitle="MIT"))
+        project.add(Gtk.LinkButton(uri="https://github.com/TeamOfCats/SuperTweaker/issues", label="Сообщить о проблеме" if LANG == "ru" else "Report an issue"))
+        libs = Adw.PreferencesGroup(title=t("libraries"))
+        libs.add(Adw.ActionRow(title="GTK4", subtitle="LGPL-2.1+"))
+        libs.add(Adw.ActionRow(title="Libadwaita", subtitle="LGPL-2.1+"))
         page.add(group)
         page.add(credits)
+        page.add(project)
+        page.add(libs)
         return page
+
+    def copy_sysinfo(self, *_args) -> None:
+        text = f"SuperTweaker {VERSION}\n{platform.platform()}\n{platform.machine()}\nlang={LANG}\npkexec={'yes' if shutil.which('pkexec') else 'no'}"
+        display = Gdk.Display.get_default()
+        if display is not None:
+            display.get_clipboard().set(text)
+        dialog = Adw.AlertDialog(heading=t("copied"), body=text)
+        dialog.add_response("ok", "OK")
+        dialog.present(self.win)
+
+    def show_mit(self, *_args) -> None:
+        license_path = Path(__file__).resolve().parents[2] / "LICENSE"
+        body = license_path.read_text(encoding="utf-8") if license_path.exists() else "MIT License"
+        dialog = Adw.AlertDialog(heading=t("mit"), body=body)
+        dialog.add_response("ok", "OK")
+        dialog.present(self.win)
 
     def settings_page(self) -> Gtk.Widget:
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("settings"))
         lang = Adw.ComboRow(title=t("lang"))
-        lang.set_model(Gtk.StringList.new(["ru", "en"]))
+        lang.set_model(Gtk.StringList.new([t("lang_ru"), t("lang_en")]))
         lang.set_selected(0 if LANG == "ru" else 1)
         lang.connect("notify::selected", self.on_lang)
         theme = Adw.ComboRow(title=t("theme"))
@@ -659,7 +950,7 @@ class SuperTweakerApp(Adw.Application):
         theme.set_selected({"native": 0, "workshop": 1, "terminal": 2, "contrast": 3}.get(self.theme_name, 0))
         theme.connect("notify::selected", self.on_theme)
         scheme = Adw.ComboRow(title=t("scheme"))
-        scheme.set_model(Gtk.StringList.new(["system", "light", "dark"]))
+        scheme.set_model(Gtk.StringList.new([t("scheme_system"), t("scheme_light"), t("scheme_dark")]))
         scheme.set_selected({"system": 0, "light": 1, "dark": 2}.get(self.scheme, 0))
         scheme.connect("notify::selected", self.on_scheme)
         group.add(lang)
@@ -676,6 +967,8 @@ class SuperTweakerApp(Adw.Application):
         SETTINGS["lang"] = LANG
         save_settings(SETTINGS)
         self.title.set_subtitle(self.nav_label(self.current))
+        self.refresh_nav_labels()
+        self.search.set_placeholder_text(t("search"))
         self.rebuild()
 
     def on_theme(self, row: Adw.ComboRow, _pspec) -> None:
@@ -714,22 +1007,83 @@ class SuperTweakerApp(Adw.Application):
         Gtk.StyleContext.add_provider_for_display(display, provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.css_provider = provider
 
+    def refresh_nav_labels(self) -> None:
+        for box in (self.nav, self.nav_footer):
+            row = box.get_first_child()
+            while row is not None:
+                child = row.get_child()
+                if isinstance(child, Gtk.Label) and getattr(row, "nav_key", None):
+                    child.set_text(self.nav_label(row.nav_key))
+                row = row.get_next_sibling()
+
     def backups_page(self) -> Gtk.Widget:
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("backups"))
+        baseline = DATA_DIR / "baseline.json"
+        row = Adw.ActionRow(title="baseline.json", subtitle=str(baseline) if baseline.exists() else str(DATA_DIR))
+        restore = Gtk.Button(label=t("restore"))
+        restore.connect("clicked", self.restore_baseline)
+        delete = Gtk.Button(label=t("delete"))
+        delete.connect("clicked", self.delete_baseline)
+        row.add_suffix(restore)
+        row.add_suffix(delete)
+        group.add(row)
         export_btn = Gtk.Button(label="Export .stpreset")
         export_btn.connect("clicked", self.on_export)
         import_btn = Gtk.Button(label="Import .stpreset")
         import_btn.connect("clicked", self.on_import)
-        log_btn = Gtk.Button(label=t("export_log"))
-        log_btn.connect("clicked", self.on_export_log)
-        row = Adw.ActionRow(title="baseline.json", subtitle=str(DATA_DIR))
-        row.add_suffix(export_btn)
-        row.add_suffix(import_btn)
-        row.add_suffix(log_btn)
-        group.add(row)
+        tools = Adw.ActionRow(title="stpreset")
+        tools.add_suffix(export_btn)
+        tools.add_suffix(import_btn)
+        group.add(tools)
         page.add(group)
         return page
+
+    def restore_baseline(self, *_args) -> None:
+        ids = [tid for tid, state in self.status.items() if state == "applied"]
+        admin = [tid for tid in ids if next(t for t in self.catalog if t["id"] == tid).get("requires_admin")]
+        user = [tid for tid in ids if tid not in admin]
+        for tweak_id in user:
+            self.undo_id(tweak_id)
+        if not admin:
+            return
+        pkexec = shutil.which("pkexec")
+        if not pkexec:
+            for tweak_id in admin:
+                self.errors[tweak_id] = "pkexec is not installed"
+            return
+        helper = Path(__file__).resolve().parent / "helper.py"
+        proc = subprocess.run(
+            [pkexec, "/usr/bin/python3", str(helper), "restore", *admin],
+            text=True,
+            capture_output=True,
+        )
+        try:
+            payload = json.loads(proc.stdout or "{}")
+        except json.JSONDecodeError as exc:
+            payload = {"results": [], "stderr": str(exc)}
+        by_result = {row.get("tweakId"): row for row in payload.get("results") or []}
+        for tweak_id in admin:
+            result = by_result.get(tweak_id) or {"exitCode": 1, "stderr": payload.get("stderr") or t("error")}
+            if result.get("exitCode") != 0:
+                self.errors[tweak_id] = result.get("stderr") or t("error")
+            else:
+                self.status[tweak_id] = "idle"
+
+    def delete_baseline(self, *_args) -> None:
+        path = DATA_DIR / "baseline.json"
+        protected = True
+        if path.exists():
+            try:
+                protected = bool(json.loads(path.read_text(encoding="utf-8")).get("protected", True))
+            except json.JSONDecodeError:
+                protected = True
+        if protected:
+            dialog = Adw.AlertDialog(heading=t("protected"), body=str(path))
+            dialog.add_response("ok", "OK")
+            dialog.present(self.win)
+            return
+        path.unlink(missing_ok=True)
 
     def on_export(self, *_args) -> None:
         path = DATA_DIR / "export.stpreset"
