@@ -255,10 +255,22 @@ fn preset_rejects_unknown_verb() {
     assert_eq!(bad.status.code(), Some(2));
 }
 
+fn python_bin() -> &'static str {
+    if cfg!(windows) {
+        "python"
+    } else {
+        "python3"
+    }
+}
+
 #[test]
 fn large_stdio_does_not_deadlock() {
-    let result = supertweaker_core::exec::run_shell(
-        "python3 -c \"import sys; sys.stdout.write('o'*70000); sys.stderr.write('e'*70000)\"",
+    let result = supertweaker_core::exec::run_argv(
+        python_bin(),
+        &[
+            "-c",
+            "import sys; sys.stdout.write('o'*70000); sys.stderr.write('e'*70000)",
+        ],
         std::time::Duration::from_secs(10),
     );
     assert_eq!(result.exit_code, 0, "{}", result.stderr);
@@ -268,6 +280,10 @@ fn large_stdio_does_not_deadlock() {
 
 #[test]
 fn hung_command_times_out() {
-    let result = supertweaker_core::exec::run_shell("sleep 20", std::time::Duration::from_secs(1));
+    let result = supertweaker_core::exec::run_argv(
+        python_bin(),
+        &["-c", "import time; time.sleep(20)"],
+        std::time::Duration::from_secs(1),
+    );
     assert_eq!(result.exit_code, 124);
 }

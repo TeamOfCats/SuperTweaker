@@ -103,8 +103,20 @@ fn print_help() {
     println!("  --json   machine-readable output");
 }
 
+fn catalog_override_set() -> bool {
+    env::var("SUPERTWEAKER_CATALOG")
+        .map(|value| !value.is_empty())
+        .unwrap_or(false)
+}
+
 fn load_catalog(os_name: &str, fake: bool) -> Result<Catalog> {
-    let privileged = if fake { false } else { paths::is_privileged() };
+    // The elevated helper never reads SUPERTWEAKER_CATALOG. The user CLI may,
+    // including on an admin Windows session, so tests and local checkouts work.
+    let privileged = if fake || catalog_override_set() {
+        false
+    } else {
+        paths::is_privileged()
+    };
     let trust = if privileged {
         Trust::Privileged
     } else {
