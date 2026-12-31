@@ -371,7 +371,38 @@ fn v3_baseline_without_ops_is_marked_legacy() {
 }
 
 #[test]
-fn exported_bash_script_runs_dry() {
+fn exported_script_runs_dry() {
+    let tmp = tempdir().unwrap();
+    if cfg!(windows) {
+        let catalog = Catalog::load(&catalog_dir(), "windows").unwrap();
+        let tweak = catalog
+            .tweaks
+            .values()
+            .find(|t| !t.requires_admin)
+            .cloned()
+            .expect("non-admin windows tweak");
+        let ps1 = render(&[tweak], "windows", Shell::Ps1).unwrap();
+        let script = tmp.path().join("export.ps1");
+        fs::write(&script, encode_script(&ps1, Shell::Ps1)).unwrap();
+        let output = Command::new("powershell")
+            .args([
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                script.to_str().unwrap(),
+                "-DryRun",
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "stdout: {}\nstderr: {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
     let catalog = Catalog::load(&catalog_dir(), "linux").unwrap();
     let tweak = catalog
         .tweaks
@@ -380,7 +411,6 @@ fn exported_bash_script_runs_dry() {
         .or_else(|| catalog.tweaks.values().find(|t| !t.requires_admin).cloned());
     let Some(tweak) = tweak else { return };
     let bash = render(&[tweak], "linux", Shell::Bash).unwrap();
-    let tmp = tempdir().unwrap();
     let script = tmp.path().join("export.sh");
     fs::write(&script, bash).unwrap();
     let output = Command::new("bash")
@@ -389,7 +419,8 @@ fn exported_bash_script_runs_dry() {
         .unwrap();
     assert!(
         output.status.success(),
-        "{}",
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
 }

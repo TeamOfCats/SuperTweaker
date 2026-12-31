@@ -677,6 +677,8 @@ fn write_bytes(path: &str, contents: &[u8], mode: u32, privileged: bool) -> Resu
         }
     }
     let _ = privileged;
+    #[cfg(not(unix))]
+    let _ = mode;
     fs::rename(&tmp, &target)?;
     Ok(CommandResult::ok(path.to_string()))
 }

@@ -4,15 +4,26 @@ public enum CoreClient {
     public static func binaryURL() -> URL? {
         let fm = FileManager.default
         var candidates: [URL] = []
+        if let override = ProcessInfo.processInfo.environment["SUPERTWEAKER_CORE"], !override.isEmpty {
+            candidates.append(URL(fileURLWithPath: override))
+        }
         if let exe = Bundle.main.executableURL?.deletingLastPathComponent() {
             candidates.append(exe.appendingPathComponent("supertweaker"))
         }
         let argv0 = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
         candidates.append(argv0.appendingPathComponent("supertweaker"))
-        candidates.append(argv0.appendingPathComponent("../../../core/target/release/supertweaker"))
-        candidates.append(argv0.appendingPathComponent("../../../core/target/debug/supertweaker"))
-        candidates.append(argv0.appendingPathComponent("../../../../core/target/debug/supertweaker"))
-        return candidates.first { fm.isExecutableFile(atPath: $0.path) }
+        let roots = [argv0, URL(fileURLWithPath: fm.currentDirectoryPath)]
+        for start in roots {
+            var dir = start
+            for _ in 0..<8 {
+                candidates.append(dir.appendingPathComponent("core/target/release/supertweaker"))
+                candidates.append(dir.appendingPathComponent("core/target/debug/supertweaker"))
+                let parent = dir.deletingLastPathComponent()
+                if parent.path == dir.path { break }
+                dir = parent
+            }
+        }
+        return candidates.first { fm.isExecutableFile(atPath: $0.standardizedFileURL.path) }
     }
 
     public static func run(args: [String]) -> (Int32, String, String) {

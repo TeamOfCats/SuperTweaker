@@ -84,7 +84,11 @@ final class EngineTests: XCTestCase {
         }
         setenv("SUPERTWEAKER_CATALOG", catalog.path, 1)
         setenv("SUPERTWEAKER_BACKEND", "fake", 1)
+        let binary = candidates.first { FileManager.default.isExecutableFile(atPath: $0.path) }!
+        setenv("SUPERTWEAKER_CORE", binary.path, 1)
+        defer { unsetenv("SUPERTWEAKER_CORE") }
+        let (code, stdout, stderr) = CoreClient.run(args: ["--json", "--os", "macos", "status", "mac_finder_show_all_extensions", "mac_dock_show_process_indicators"])
         let map = CoreClient.statusMany(ids: ["mac_finder_show_all_extensions", "mac_dock_show_process_indicators"])
-        XCTAssertNotNil(map["mac_finder_show_all_extensions"], "CoreClient did not parse core JSON")
+        XCTAssertNotNil(map["mac_finder_show_all_extensions"], "CoreClient did not parse core JSON (exit \(code)): \(stdout) \(stderr)")
     }
 }
