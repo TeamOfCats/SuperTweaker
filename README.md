@@ -1,8 +1,14 @@
-# SuperTweaker v3.1
+# SuperTweaker v4.0
 
 Native desktop suite for Windows, macOS, and Linux. No localhost server, no browser UI, no WebView.
 
-The tweak catalog is data: `catalog/windows.json`, `catalog/macos.json`, `catalog/linux.json`, `catalog/presets.json`.
+The tweak catalog is data: `catalog/windows.json`, `catalog/macos.json`, `catalog/linux.json`, `catalog/presets.json`. Apply, revert, status, baseline rollback, presets, and script export live in the shared Rust core (`core/`, binary `supertweaker`). The WPF, SwiftUI, and GTK4 apps are thin native shells.
+
+Build the core:
+
+```bash
+cargo build --manifest-path core/Cargo.toml --release
+```
 
 ## Credits
 
@@ -18,7 +24,7 @@ SuperTweaker v3.1 uses ideas and work from **Mark Adderly** ([MarkAdderly/MakuTw
 ./apps/linux/run.sh export --preset gaming --out ./gaming.sh
 ```
 
-The GUI refuses to start as root. System tweaks go through `pkexec` and `apps/linux/helper.py`, which accepts only catalog tweak ids.
+The GUI refuses to start as root. System tweaks go through `pkexec` and `supertweaker --helper apply id1,id2`, which loads the catalog only from the install location and accepts tweak ids only.
 
 ### Windows (C# / .NET 8 / WPF + MicaWPF)
 
@@ -29,7 +35,7 @@ dotnet publish apps/windows/SuperTweaker/SuperTweaker.csproj -c Release -r win-x
 .\SuperTweaker.exe export --preset gaming --shell ps1 --out .\gaming.ps1
 ```
 
-The app starts as the current user (`asInvoker`). HKLM, services, and `powercfg` run in an elevated helper (`--helper <id> <apply|restore>`).
+The app starts as the current user (`asInvoker`). HKLM, services, and `powercfg` run in the elevated core helper (`supertweaker --helper apply id1,id2`). Keep `supertweaker.exe` and `catalog` next to `SuperTweaker.exe`.
 
 ### macOS (SwiftUI / AppKit)
 
@@ -40,7 +46,7 @@ swift build -c release
 .build/release/SuperTweaker list --query finder
 ```
 
-The GUI never runs as root. Privileged commands use `osascript` with administrator privileges. Persistent file limits use a LaunchDaemon and `kern.maxfiles`, not `/etc/launchd.conf`.
+The GUI never runs as root. Privileged commands call `supertweaker --helper` through `osascript` with administrator privileges. Persistent file limits use a LaunchDaemon and `kern.maxfiles`, not `/etc/launchd.conf`.
 
 If a downloaded `.app` is reported as damaged, read `README_IF_NOT_STARTED.txt`.
 
@@ -90,10 +96,10 @@ The v2 localhost UI lives in `archive/v2/`. CLI scripts remain in `windows/`, `l
 
 ---
 
-# SuperTweaker v3.1 (RU)
+# SuperTweaker v4.0 (RU)
 
-Нативные приложения: Windows WPF, macOS SwiftUI, Linux GTK4/Libadwaita. Каталог — JSON. Подборки: видеомонтаж, гейминг, стриминг, студийный звук, разработка, приватность, автономность.
+Нативные приложения: Windows WPF, macOS SwiftUI, Linux GTK4/Libadwaita. Каталог — JSON. Общее ядро на Rust (`supertweaker`) выполняет применение, откат, baseline и экспорт скриптов. GUI остаются тонкими оболочками.
 
-В 3.1: новый интерфейс, иконка, CLI и экспорт скриптов, дополнительные темы, 50 новых твиков. Если macOS пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt`.
+Подборки: видеомонтаж, гейминг, стриминг, студийный звук, разработка, приватность, автономность. Если macOS пишет, что приложение повреждено, откройте `README_IF_NOT_STARTED.txt`.
 
 Благодарность: **Марк Аддерли (Mark Adderly)**, автор [MakuTweaker](https://github.com/MarkAdderly/MakuTweaker). Идеи использованы с личного разрешения автора.

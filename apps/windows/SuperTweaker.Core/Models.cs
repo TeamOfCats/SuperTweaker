@@ -48,4 +48,6 @@ public sealed class CommandResult
     public string Stderr { get; set; } = "";
     public string? ExceptionType { get; set; }
     public string Timestamp { get; set; } = DateTimeOffset.Now.ToString("o");
+    [JsonPropertyName("status")] public string? Status { get; set; }
+    [JsonPropertyName("dryRun")] public bool DryRun { get; set; }
 }

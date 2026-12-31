@@ -53,7 +53,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         Title = _engine.IsAdministrator()
             ? (_lang == "ru" ? "SuperTweaker — администратор" : "SuperTweaker — administrator")
             : "SuperTweaker";
-        SubtitleText.Text = _engine.IsAdministrator() ? "3.1.0 · admin" : "3.1.0";
+        SubtitleText.Text = _engine.IsAdministrator() ? "4.0.0 · admin" : "4.0.0";
         RestartExplorerButton.Content = _lang == "ru" ? "Перезапустить Проводник" : "Restart Explorer";
     }
 
@@ -385,7 +385,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         }
         else
         {
-            result = _engine.Apply(tweak.Id, "apply");
+            result = CoreClient.Run("apply", tweak.Id);
         }
         if (result.ExitCode != 0)
         {
@@ -418,11 +418,10 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
         {
             items = items.Where(t => t.UiCategory == _page);
         }
-        foreach (var tweak in items)
+        var visible = items.Where(t => t.ControlType != "info").Select(t => t.Id).ToList();
+        foreach (var pair in CoreClient.StatusMany(visible))
         {
-            if (tweak.ControlType == "info" || string.IsNullOrWhiteSpace(tweak.CheckApplied)) continue;
-            var result = _engine.Apply(tweak.Id, "status");
-            _status[tweak.Id] = result.Stdout.Contains(tweak.CheckApplied, StringComparison.OrdinalIgnoreCase) ? "applied" : "idle";
+            _status[pair.Key] = pair.Value;
         }
         Render();
     }
@@ -438,7 +437,7 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             }
             else
             {
-                var result = _engine.Apply(tweak.Id, "restore");
+                var result = CoreClient.Run("restore", tweak.Id);
                 if (result.ExitCode != 0)
                 {
                     MessageBox.Show(result.Stderr, _lang == "ru" ? "Ошибка" : "Error");
@@ -485,20 +484,19 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
 
     private void ExportPreset(string presetId, List<string> ids)
     {
-        var tweaks = ids.Where(id => _engine.Tweaks.ContainsKey(id)).Select(id => _engine.Tweaks[id]);
         var dest = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SuperTweaker", $"supertweaker-{presetId}.ps1");
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-        File.WriteAllText(dest, ScriptExport.Render(tweaks, "windows", "ps1").Replace("\r\n", "\n").Replace("\n", "\r\n"), new System.Text.UTF8Encoding(true));
+        CoreClient.Export(ids, dest, "ps1");
         MessageBox.Show(dest, _lang == "ru" ? "Скрипт записан" : "Script written");
     }
 
     private void RenderAbout()
     {
         ContentPanel.Children.Add(new TextBlock { Text = "SuperTweaker", FontSize = 22, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("StInk") });
-        ContentPanel.Children.Add(new TextBlock { Text = (_lang == "ru" ? "Версия " : "Version ") + "3.1.0", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
+        ContentPanel.Children.Add(new TextBlock { Text = (_lang == "ru" ? "Версия " : "Version ") + "4.0.0", Margin = new Thickness(0, 4, 0, 12), Foreground = (Brush)FindResource("StMuted") });
         ContentPanel.Children.Add(new TextBlock { Text = Environment.OSVersion + " · " + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture, Foreground = (Brush)FindResource("StMuted") });
         var copy = new Button { Content = _lang == "ru" ? "Копировать сведения о системе" : "Copy system info", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 6, 0, 8) };
-        copy.Click += (_, _) => Clipboard.SetText($"SuperTweaker 3.1.0\n{Environment.OSVersion}\n{System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\nlang={_lang}");
+        copy.Click += (_, _) => Clipboard.SetText($"SuperTweaker 4.0.0\n{Environment.OSVersion}\n{System.Runtime.InteropServices.RuntimeInformation.OSArchitecture}\nlang={_lang}");
         ContentPanel.Children.Add(copy);
         ContentPanel.Children.Add(new TextBlock
         {
