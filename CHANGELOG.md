@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.0.0 — unreleased
+## 4.0.0 — 2026-12-31
 
 ### English
 - Replaced the three independent engines (C#, Swift, Python) with one shared Rust core and CLI binary `supertweaker`.
@@ -9,7 +9,7 @@
 - Baseline snapshots store `existed` plus the original value/type, so restore can delete a key that was missing instead of writing a guessed default.
 - `--dry-run` writes nothing. The elevated helper is `--helper apply id1,id2`, loads the catalog only from the install location, and accepts tweak ids only.
 - Script export writes PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, and bash/zsh LF, with quoting and `%1` escaping.
-- CI builds and tests the core on Windows, macOS, and Linux. This branch does not publish a release.
+- CI builds and tests the core on Windows, macOS, and Linux.
 
 ### Русский
 - Три независимых движка (C#, Swift, Python) заменены одним общим ядром на Rust и CLI `supertweaker`.
@@ -18,7 +18,7 @@
 - Baseline хранит `existed` и исходное значение, поэтому откат удаляет ключ, которого не было, а не пишет выдуманный дефолт.
 - `--dry-run` ничего не пишет. Elevated helper: `--helper apply id1,id2`, каталог только из места установки, на вход только id твиков.
 - Экспорт скриптов: PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, bash/zsh LF.
-- CI собирает и тестирует ядро на трёх ОС. Релиз с этой ветки не публикуется.
+- CI собирает и тестирует ядро на трёх ОС.
 
 ## 3.1.0 — 2026-12-31
 
