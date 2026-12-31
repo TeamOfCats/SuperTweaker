@@ -86,6 +86,8 @@ public static class CoreClient
         psi.ArgumentList.Add("--helper");
         psi.ArgumentList.Add(op);
         psi.ArgumentList.Add(string.Join(",", ids));
+        psi.ArgumentList.Add("--catalog-hash");
+        psi.ArgumentList.Add(CatalogHash());
         psi.ArgumentList.Add("--out");
         psi.ArgumentList.Add(outPath);
         using var proc = Process.Start(psi) ?? throw new InvalidOperationException("elevation cancelled");
@@ -108,6 +110,13 @@ public static class CoreClient
             throw new InvalidOperationException($"elevated helper exited with {proc.ExitCode}");
         }
         return new HelperResponse { ExitCode = proc.ExitCode };
+    }
+
+    public static string CatalogHash()
+    {
+        var (code, stdout, stderr) = RunProcess(new List<string> { "--os", "windows", "catalog-hash" });
+        if (code != 0) throw new InvalidOperationException(string.IsNullOrWhiteSpace(stderr) ? "catalog-hash failed" : stderr);
+        return stdout.Trim();
     }
 
     public static string Export(IEnumerable<string> ids, string dest, string shell = "ps1")

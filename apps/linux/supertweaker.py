@@ -47,7 +47,20 @@ from engine import (  # noqa: E402
 from core_client import apply_tweak, elevate, export_script, status_many  # noqa: E402
 
 APP_ID = "io.teamofcats.SuperTweaker"
-VERSION = "4.0.0"
+VERSION = "5.0.0"
+LANGS = [
+    ("ru", "Русский"),
+    ("en", "English"),
+    ("be", "Беларуская"),
+    ("uk", "Українська"),
+    ("ka", "ქართული"),
+    ("kk", "Қазақша"),
+    ("lt", "Lietuvių"),
+    ("et", "Eesti"),
+    ("pl", "Polski"),
+    ("mn", "Монгол"),
+    ("zh-Hans", "简体中文"),
+]
 SETTINGS_PATH = DATA_DIR / "settings.json"
 
 STRINGS = {
@@ -261,7 +274,9 @@ class SuperTweakerApp(Adw.Application):
         self.baseline_ready = False
         self.css_provider: Gtk.CssProvider | None = None
         self.theme_name = SETTINGS.get("theme") or "native"
-        self.scheme = SETTINGS.get("scheme") or "system"
+        self.scheme = os.environ.get("SUPERTWEAKER_SCHEME") or SETTINGS.get("scheme") or "system"
+        if os.environ.get("SUPERTWEAKER_MODE"):
+            SETTINGS["mode"] = os.environ["SUPERTWEAKER_MODE"]
 
     def do_activate(self) -> None:  # noqa: N802
         if os.geteuid() == 0:
@@ -733,7 +748,32 @@ class SuperTweakerApp(Adw.Application):
         elif item.get("reversible"):
             self.undo_id(item["id"])
 
+    def change_preview(self, items: list[dict]) -> str:
+        lines = ["Что изменится" if LANG == "ru" else "What will change", "Было → Станет" if LANG == "ru" else "Was → Will become"]
+        for item in items:
+            risk = item.get("risk", "")
+            restart = item.get("requires_restart", "none")
+            irreversible = "" if item.get("reversible") else (" · необратимо" if LANG == "ru" else " · irreversible")
+            lines.append(f"{loc(item.get('title'))}: {self.status.get(item['id'], 'idle')} → applied · {risk} · {restart}{irreversible}")
+            lines.append(item.get("apply", ""))
+        return "\n".join(lines)
+
     def apply_ids(self, ids: list[str]) -> None:
+        catalog = {item["id"]: item for item in self.catalog}
+        selected = [catalog[i] for i in ids if i in catalog]
+        if selected and os.environ.get("SUPERTWEAKER_SCREENSHOT") != "1":
+            dialog = Adw.AlertDialog(
+                heading="Что изменится" if LANG == "ru" else "What will change",
+                body=self.change_preview(selected),
+            )
+            dialog.add_response("cancel", t("cancel"))
+            dialog.add_response("apply", t("apply"))
+            dialog.connect("response", lambda _d, resp, chosen=ids: self.apply_ids_confirmed(chosen) if resp == "apply" else None)
+            dialog.present(self.win)
+            return
+        self.apply_ids_confirmed(ids)
+
+    def apply_ids_confirmed(self, ids: list[str]) -> None:
         catalog = {item["id"]: item for item in self.catalog}
         selected = [catalog[i] for i in ids if i in catalog]
         admin = [item for item in selected if item.get("requires_admin")]
@@ -853,7 +893,11 @@ class SuperTweakerApp(Adw.Application):
             apply_btn.set_valign(Gtk.Align.CENTER)
             apply_btn.add_css_class("suggested-action")
             apply_btn.connect("clicked", lambda *_, p=preset: self.show_preset(p))
+            export_btn = Gtk.Button(label=t("export_script"))
+            export_btn.set_valign(Gtk.Align.CENTER)
+            export_btn.connect("clicked", lambda *_, p=preset: self.export_preset_script(p))
             row.add_suffix(details)
+            row.add_suffix(export_btn)
             row.add_suffix(apply_btn)
             group.add(row)
         page.add(group)
@@ -952,13 +996,20 @@ class SuperTweakerApp(Adw.Application):
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("settings"))
         lang = Adw.ComboRow(title=t("lang"))
-        lang.set_model(Gtk.StringList.new([t("lang_ru"), t("lang_en")]))
-        lang.set_selected(0 if LANG == "ru" else 1)
+        lang.set_model(Gtk.StringList.new([name for _code, name in LANGS]))
+        lang.set_selected(next((i for i, (code, _name) in enumerate(LANGS) if code == LANG), 0))
         lang.connect("notify::selected", self.on_lang)
+        mode = Adw.ComboRow(title="Режим" if LANG == "ru" else "Mode")
+        mode.set_model(Gtk.StringList.new(["Простой" if LANG == "ru" else "Simple", "Эксперт" if LANG == "ru" else "Expert"]))
+        mode.set_selected(0 if SETTINGS.get("mode", "simple") == "simple" else 1)
+        mode.connect("notify::selected", self.on_mode)
         theme = Adw.ComboRow(title=t("theme"))
-        theme.set_model(Gtk.StringList.new([t("native"), t("workshop"), t("terminal"), t("contrast")]))
-        theme.set_selected({"native": 0, "workshop": 1, "terminal": 2, "contrast": 3}.get(self.theme_name, 0))
+        theme.set_model(Gtk.StringList.new(["Нативный" if LANG == "ru" else "Native", "Компактный" if LANG == "ru" else "Compact", "Контрастный" if LANG == "ru" else "High contrast"]))
+        theme.set_selected({"native": 0, "compact": 1, "contrast": 2}.get(self.theme_name, 0))
         theme.connect("notify::selected", self.on_theme)
+        edition = Adw.ActionRow(title="Издание" if LANG == "ru" else "Edition", subtitle="Native GTK4 · SuperTweaker 5.0.0")
+        group.add(mode)
+        group.add(edition)
         scheme = Adw.ComboRow(title=t("scheme"))
         scheme.set_model(Gtk.StringList.new([t("scheme_system"), t("scheme_light"), t("scheme_dark")]))
         scheme.set_selected({"system": 0, "light": 1, "dark": 2}.get(self.scheme, 0))
@@ -973,7 +1024,7 @@ class SuperTweakerApp(Adw.Application):
 
     def on_lang(self, row: Adw.ComboRow, _pspec) -> None:
         global LANG
-        LANG = "en" if row.get_selected() == 1 else "ru"
+        LANG = LANGS[row.get_selected()][0] if 0 <= row.get_selected() < len(LANGS) else "ru"
         SETTINGS["lang"] = LANG
         save_settings(SETTINGS)
         self.title.set_subtitle(self.nav_label(self.current))
@@ -981,8 +1032,13 @@ class SuperTweakerApp(Adw.Application):
         self.search.set_placeholder_text(t("search"))
         self.rebuild()
 
+    def on_mode(self, row: Adw.ComboRow, _pspec) -> None:
+        SETTINGS["mode"] = "simple" if row.get_selected() == 0 else "expert"
+        save_settings(SETTINGS)
+        self.rebuild()
+
     def on_theme(self, row: Adw.ComboRow, _pspec) -> None:
-        self.theme_name = ["native", "workshop", "terminal", "contrast"][row.get_selected()]
+        self.theme_name = ["native", "compact", "contrast"][row.get_selected()]
         SETTINGS["theme"] = self.theme_name
         save_settings(SETTINGS)
         self.apply_theme()
@@ -1030,7 +1086,23 @@ class SuperTweakerApp(Adw.Application):
         page = Adw.PreferencesPage()
         group = Adw.PreferencesGroup(title=t("backups"))
         baseline = DATA_DIR / "baseline.json"
-        row = Adw.ActionRow(title="baseline.json", subtitle=str(baseline) if baseline.exists() else str(DATA_DIR))
+        created = ""
+        contents: list[str] = []
+        protected = True
+        if baseline.exists():
+            try:
+                payload = json.loads(baseline.read_text(encoding="utf-8"))
+                created = str(payload.get("created") or "")
+                contents = list((payload.get("tweaks") or {}).keys())
+                protected = bool(payload.get("protected", True))
+            except json.JSONDecodeError:
+                contents = []
+        row = Adw.ActionRow(
+            title="baseline.json",
+            subtitle=(("дата " if LANG == "ru" else "date ") + created + " · " + str(len(contents)) + (" записей" if LANG == "ru" else " entries"))
+            if baseline.exists()
+            else str(DATA_DIR),
+        )
         restore = Gtk.Button(label=t("restore"))
         restore.connect("clicked", self.restore_baseline)
         delete = Gtk.Button(label=t("delete"))
@@ -1038,6 +1110,8 @@ class SuperTweakerApp(Adw.Application):
         row.add_suffix(restore)
         row.add_suffix(delete)
         group.add(row)
+        for tweak_id in contents:
+            group.add(Adw.ActionRow(title=tweak_id, subtitle=("защищён" if protected else "snapshot") if LANG == "ru" else ("protected" if protected else "snapshot")))
         export_btn = Gtk.Button(label="Export .stpreset")
         export_btn.connect("clicked", self.on_export)
         import_btn = Gtk.Button(label="Import .stpreset")
@@ -1050,7 +1124,15 @@ class SuperTweakerApp(Adw.Application):
         return page
 
     def restore_baseline(self, *_args) -> None:
-        ids = [tid for tid, state in self.status.items() if state == "applied"]
+        ids = []
+        path = DATA_DIR / "baseline.json"
+        if path.exists():
+            try:
+                ids = list((json.loads(path.read_text(encoding="utf-8")).get("tweaks") or {}).keys())
+            except json.JSONDecodeError:
+                ids = []
+        if not ids:
+            ids = [tid for tid, state in self.status.items() if state == "applied"]
         admin = [tid for tid in ids if next(t for t in self.catalog if t["id"] == tid).get("requires_admin")]
         user = [tid for tid in ids if tid not in admin]
         for tweak_id in user:

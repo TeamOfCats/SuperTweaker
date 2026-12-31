@@ -73,12 +73,17 @@ def status_many(ids: list[str]) -> dict[str, str]:
     return out
 
 
+def catalog_hash() -> str:
+    proc = run_cli(["--os", "linux", "catalog-hash"])
+    return (proc.stdout or "").strip()
+
+
 def elevate(ids: list[str], op: str) -> dict:
     pkexec = shutil.which("pkexec")
     if not pkexec:
         return {"exitCode": 1, "stderr": "pkexec is not installed", "results": []}
     proc = subprocess.run(
-        [pkexec, str(find_binary()), "--helper", op, ",".join(ids)],
+        [pkexec, str(find_binary()), "--helper", op, ",".join(ids), "--catalog-hash", catalog_hash()],
         text=True,
         capture_output=True,
     )

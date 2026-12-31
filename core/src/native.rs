@@ -19,6 +19,10 @@ impl NativeBackend {
     pub fn new(privileged: bool) -> Self {
         Self { privileged }
     }
+
+    pub fn capture_for_test(&mut self, op: &Op) -> crate::error::Result<crate::ops::Snapshot> {
+        crate::backend::Backend::capture(self, op)
+    }
 }
 
 impl Backend for NativeBackend {
@@ -310,14 +314,36 @@ pub fn parse_reg_query(stdout: &str, name: &str) -> Option<(String, String)> {
     None
 }
 
-fn registry_missing(result: &CommandResult) -> bool {
+pub fn registry_missing(result: &CommandResult) -> bool {
     let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
-    result.exit_code == 1
-        && (blob.contains("unable to find")
-            || blob.contains("cannot find")
-            || blob.contains("не удается найти")
-            || blob.contains("не удаётся найти")
-            || blob.trim().is_empty())
+    if result.exit_code != 1 || blob.trim().is_empty() {
+        return false;
+    }
+    const MISSING: &[&str] = &[
+        "unable to find",
+        "cannot find",
+        "can't find",
+        "не удается найти",
+        "не удаётся найти",
+        "nicht gefunden",
+        "wurde nicht gefunden",
+        "introuvable",
+        "impossible de trouver",
+        "nie można odnaleźć",
+        "nie mozna odnalezc",
+        "не вдалося знайти",
+        "неможливо знайти",
+    ];
+    MISSING.iter().any(|token| blob.contains(token))
+}
+
+pub fn defaults_type_token(stdout: &str) -> String {
+    stdout
+        .split_whitespace()
+        .last()
+        .unwrap_or("")
+        .trim()
+        .to_string()
 }
 
 fn parse_hex_int(value: &str) -> Option<String> {
@@ -383,28 +409,94 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
     } else {
         run_argv("/usr/bin/defaults", &["read", domain, key], TIMEOUT)
     };
-    let actual_type = if result.exit_code == 0 {
-        let typed = if domain == "-g" || domain == "NSGlobalDomain" {
-            run_argv("/usr/bin/defaults", &["read-type", "-g", key], TIMEOUT)
-        } else {
-            run_argv("/usr/bin/defaults", &["read-type", domain, key], TIMEOUT)
-        };
-        typed
-            .stdout
-            .split_whitespace()
-            .last()
-            .unwrap_or(value_type)
-            .to_string()
+    if result.exit_code != 0 {
+        let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
+        let missing = blob.contains("does not exist")
+            || blob.contains("could not find")
+            || blob.contains("not exist");
+        if missing {
+            return Ok(Snapshot {
+                kind: "defaults".into(),
+                existed: false,
+                extra: format!("{domain}|{key}"),
+                value_type: value_type.to_string(),
+                ..Snapshot::default()
+            });
+        }
+        return Err(Error::msg(format!(
+            "defaults read failed for {domain} {key}: {}",
+            result.stderr
+        )));
+    }
+    let typed = if domain == "-g" || domain == "NSGlobalDomain" {
+        run_argv("/usr/bin/defaults", &["read-type", "-g", key], TIMEOUT)
     } else {
-        value_type.to_string()
+        run_argv("/usr/bin/defaults", &["read-type", domain, key], TIMEOUT)
+    };
+    if typed.exit_code != 0 {
+        return Err(Error::msg(format!(
+            "defaults read-type failed for {domain} {key}: {}",
+            typed.stderr
+        )));
+    }
+    let actual_type = {
+        let token = defaults_type_token(&typed.stdout);
+        if token.is_empty() {
+            value_type.to_string()
+        } else {
+            token
+        }
+    };
+    let stored_value = if matches!(actual_type.as_str(), "array" | "dictionary" | "dict") {
+        export_defaults_plist(domain, key).unwrap_or_else(|_| result.stdout.trim().to_string())
+    } else {
+        result.stdout.trim().to_string()
     };
     Ok(Snapshot {
         kind: "defaults".into(),
-        existed: result.exit_code == 0,
-        value: result.stdout.trim().to_string(),
+        existed: true,
+        value: stored_value,
         value_type: actual_type,
         extra: format!("{domain}|{key}"),
     })
+}
+
+fn export_defaults_plist(domain: &str, key: &str) -> Result<String> {
+    let tmp = std::env::temp_dir().join(format!(
+        "supertweaker-defaults-{}-{}.plist",
+        std::process::id(),
+        key.replace('/', "_")
+    ));
+    let exported = if domain == "-g" || domain == "NSGlobalDomain" {
+        run_argv(
+            "/usr/bin/defaults",
+            &["export", "-g", tmp.to_str().unwrap_or("/tmp/st.plist")],
+            TIMEOUT,
+        )
+    } else {
+        run_argv(
+            "/usr/bin/defaults",
+            &["export", domain, tmp.to_str().unwrap_or("/tmp/st.plist")],
+            TIMEOUT,
+        )
+    };
+    if exported.exit_code != 0 {
+        return Err(Error::msg(exported.stderr));
+    }
+    let extracted = run_argv(
+        "/usr/libexec/PlistBuddy",
+        &[
+            "-c",
+            &format!("Print :{key}"),
+            tmp.to_str().unwrap_or("/tmp/st.plist"),
+        ],
+        TIMEOUT,
+    );
+    let _ = fs::remove_file(&tmp);
+    if extracted.exit_code != 0 {
+        return Err(Error::msg(extracted.stderr));
+    }
+    Ok(extracted.stdout)
 }
 
 fn apply_defaults(
@@ -421,6 +513,8 @@ fn apply_defaults(
         "bool" | "boolean" => "-bool",
         "int" | "integer" => "-int",
         "float" => "-float",
+        "array" => "-array",
+        "dictionary" | "dict" => "-dict",
         _ => "-string",
     };
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
@@ -495,14 +589,18 @@ fn capture_sysctl(key: &str, persist: Option<&str>) -> Result<Snapshot> {
         "sysctl"
     };
     let result = run_argv(bin, &["-n", key], TIMEOUT);
+    if result.exit_code != 0 {
+        return Err(Error::msg(format!(
+            "sysctl read failed for {key}: {}",
+            result.stderr
+        )));
+    }
     let file_contents = persist
         .and_then(|p| fs::read_to_string(p).ok())
         .unwrap_or_default();
     Ok(Snapshot {
         kind: "sysctl".into(),
-        existed: persist
-            .map(|p| Path::new(p).exists())
-            .unwrap_or(result.exit_code == 0),
+        existed: persist.map(|p| Path::new(p).exists()).unwrap_or(true),
         value: result.stdout.trim().to_string(),
         extra: file_contents,
         value_type: persist.unwrap_or("").to_string(),
@@ -785,11 +883,17 @@ fn strip_block(text: &str, start: &str, end: &str) -> Result<String> {
 fn capture_service(manager: &str, name: &str) -> Result<Snapshot> {
     if manager == "windows" && cfg!(windows) {
         let sc = windows_system32("sc.exe");
-        let result = run_argv(&sc, &["qc", name], TIMEOUT);
+        let config = run_argv(&sc, &["qc", name], TIMEOUT);
+        let query = run_argv(&sc, &["query", name], TIMEOUT);
+        let state = if query.stdout.to_ascii_uppercase().contains("RUNNING") {
+            "running"
+        } else {
+            "stopped"
+        };
         return Ok(Snapshot {
             kind: "service".into(),
-            existed: result.exit_code == 0,
-            value: result.stdout,
+            existed: config.exit_code == 0,
+            value: format!("{}\nSTATE {state}", config.stdout),
             extra: manager.to_string(),
             ..Snapshot::default()
         });
@@ -848,11 +952,31 @@ fn apply_service(manager: &str, name: &str, action: &str) -> CommandResult {
 fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandResult {
     if manager == "windows" {
         let start = windows_start_type(&snapshot.value);
-        return match start {
-            4 => apply_service(manager, name, "disable"),
-            3 => apply_service(manager, name, "demand"),
-            _ => apply_service(manager, name, "enable"),
+        let delayed = snapshot.value.to_ascii_uppercase().contains("DELAYED");
+        let configured = if cfg!(windows) {
+            let sc = windows_system32("sc.exe");
+            match start {
+                4 => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
+                3 => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+                2 if delayed => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
+                _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+            }
+        } else {
+            CommandResult::fail(1, "", "windows service ops require Windows", None)
         };
+        if configured.exit_code != 0 {
+            return configured;
+        }
+        if cfg!(windows) {
+            let upper = snapshot.value.to_ascii_uppercase();
+            if upper.contains("STATE RUNNING") {
+                return run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+            }
+            if upper.contains("STATE STOPPED") {
+                return run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+            }
+        }
+        return configured;
     }
     let mut parts = snapshot.value.split('|');
     let unit = parts.next().unwrap_or("");

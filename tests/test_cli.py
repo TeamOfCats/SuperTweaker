@@ -44,7 +44,7 @@ class CliTests(unittest.TestCase):
     def test_version(self) -> None:
         proc = self.run_cli("version")
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn("4.0.0", proc.stdout)
+        self.assertIn("5.0.0", proc.stdout)
 
     def test_list_and_show(self) -> None:
         proc = self.run_cli("--lang", "en", "list", "--query", "inotify")
@@ -84,7 +84,7 @@ class CliTests(unittest.TestCase):
             cwd=str(ROOT),
         )
         self.assertEqual(version.returncode, 0, version.stderr)
-        self.assertIn("4.0.0", version.stdout)
+        self.assertIn("5.0.0", version.stdout)
         helper = subprocess.run(
             [str(run_sh), "--helper", "apply", "linux_gnome_dark_mode"],
             text=True,

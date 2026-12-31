@@ -13,7 +13,7 @@ pub struct HelperResponse {
     pub stderr: Option<String>,
 }
 
-pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
+pub fn run_helper(op: &str, ids: &[String], catalog_hash: Option<&str>) -> Result<HelperResponse> {
     if !matches!(op, "apply" | "restore" | "status") {
         return Err(Error::Helper(format!("invalid op {op}")));
     }
@@ -31,6 +31,13 @@ pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
     let os_name = current_os_name();
     // Helper loads the catalog only from the install location and verifies its hash.
     let catalog_dir = paths::find_catalog_dir(os_name, Trust::Privileged)?;
+    if let Some(expected) = catalog_hash {
+        paths::verify_catalog_hash_arg(&catalog_dir, os_name, expected)?;
+    } else {
+        return Err(Error::Helper(
+            "helper requires --catalog-hash matching the embedded catalog SHA-256".into(),
+        ));
+    }
     let mut engine = open_native(true)?;
     if engine.catalog.dir != catalog_dir {
         return Err(Error::Helper("helper catalog path mismatch".into()));
@@ -86,15 +93,34 @@ pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
     })
 }
 
-pub fn parse_helper_args(args: &[String]) -> Result<(String, Vec<String>)> {
+pub fn parse_helper_args(args: &[String]) -> Result<(String, Vec<String>, Option<String>)> {
     // Accepted forms:
-    // --helper apply id1,id2
+    // --helper apply id1,id2 --catalog-hash HEX
     // --helper apply id1 id2
     // --helper id1 apply   (legacy)
     if args.is_empty() {
         return Err(Error::Helper(
-            "usage: --helper apply|restore|status id1,id2".into(),
+            "usage: --helper apply|restore|status id1,id2 --catalog-hash HEX".into(),
         ));
+    }
+    let mut catalog_hash = None;
+    let mut filtered = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--catalog-hash" {
+            if i + 1 >= args.len() {
+                return Err(Error::Helper("missing --catalog-hash value".into()));
+            }
+            catalog_hash = Some(args[i + 1].clone());
+            i += 2;
+            continue;
+        }
+        filtered.push(args[i].clone());
+        i += 1;
+    }
+    let args = &filtered;
+    if args.is_empty() {
+        return Err(Error::Helper("invalid helper arguments".into()));
     }
     let (op, rest) = if matches!(args[0].as_str(), "apply" | "restore" | "status" | "revert") {
         let op = if args[0] == "revert" {
@@ -123,7 +149,7 @@ pub fn parse_helper_args(args: &[String]) -> Result<(String, Vec<String>)> {
     if ids.is_empty() {
         return Err(Error::Helper("helper accepts tweak ids only".into()));
     }
-    Ok((op, ids))
+    Ok((op, ids, catalog_hash))
 }
 
 fn valid_id(id: &str) -> bool {

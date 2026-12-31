@@ -14,14 +14,30 @@ use std::path::PathBuf;
 
 #[derive(Debug, Serialize)]
 struct JsonBatch {
+    #[serde(rename = "protocolVersion")]
+    protocol_version: u32,
     ok: bool,
     results: Vec<CommandResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
 }
 
 pub fn run(args: &[String]) -> i32 {
+    let json = args.iter().any(|arg| arg == "--json");
     match run_inner(args) {
         Ok(code) => code,
         Err(err) => {
+            if json {
+                let batch = JsonBatch {
+                    protocol_version: crate::PROTOCOL_VERSION,
+                    ok: false,
+                    results: Vec::new(),
+                    error: Some(err.to_string()),
+                };
+                if let Ok(text) = serde_json::to_string(&batch) {
+                    println!("{text}");
+                }
+            }
             eprintln!("{err}");
             1
         }
@@ -40,8 +56,8 @@ fn run_inner(args: &[String]) -> Result<i32> {
                 rest.drain(idx..=idx + 1);
             }
         }
-        let (op, ids) = parse_helper_args(&rest)?;
-        let response = run_helper(&op, &ids)?;
+        let (op, ids, catalog_hash) = parse_helper_args(&rest)?;
+        let response = run_helper(&op, &ids, catalog_hash.as_deref())?;
         let text = serde_json::to_string(&response)?;
         if let Some(path) = out_path {
             fs::write(path, &text)?;
@@ -99,6 +115,10 @@ fn run_inner(args: &[String]) -> Result<i32> {
         "preset" => cmd_preset(&rest[1..], &lang, &os_name, json, fake),
         "export" => cmd_export(&rest[1..], &os_name, fake),
         "catalog" => cmd_catalog(&os_name, json, fake),
+        "catalog-hash" => {
+            println!("{}", paths::catalog_hash(&os_name)?);
+            Ok(0)
+        }
         other => {
             eprintln!("unknown command: {other}");
             Ok(2)
@@ -114,8 +134,9 @@ fn print_help() {
     println!("  preset list|apply|revert <name>");
     println!("  export [--preset name] [--out file] [--shell bash|zsh|ps1|bat] [id...]");
     println!("  catalog");
+    println!("  catalog-hash");
     println!("  version");
-    println!("  --helper apply|restore|status id1,id2");
+    println!("  --helper apply|restore|status id1,id2 --catalog-hash HEX");
     println!("  --json   machine-readable output");
 }
 
@@ -256,7 +277,13 @@ fn mutate_ids(
         return Ok(ids.iter().map(|id| engine.apply_one(id, op, dry)).collect());
     }
     let privileged = paths::is_privileged();
-    let mut engine = open_native(privileged)?;
+    // An elevated Windows session is still the user CLI, not the helper.
+    // Checkout catalogs and SUPERTWEAKER_CATALOG stay readable there.
+    let mut engine = if catalog_override_set() {
+        crate::engine::open_native_with_trust(privileged, paths::Trust::User)?
+    } else {
+        open_native(privileged)?
+    };
     if engine.catalog.os_name != os_name {
         // open_native uses the host OS catalog.
     }
@@ -287,8 +314,10 @@ fn mutate_ids(
 fn emit_results(results: &[CommandResult], json: bool) -> Result<()> {
     if json {
         let batch = JsonBatch {
+            protocol_version: crate::PROTOCOL_VERSION,
             ok: results.iter().all(|r| r.exit_code == 0),
             results: results.to_vec(),
+            error: None,
         };
         println!("{}", serde_json::to_string(&batch)?);
     } else {

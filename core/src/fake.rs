@@ -248,7 +248,13 @@ impl Backend for FakeBackend {
                 }))
             }
             Op::Killall { name } => Ok(CommandResult::ok(format!("killall {name}"))),
-            Op::Command { apply, .. } => Ok(CommandResult::ok(apply.clone())),
+            Op::Command { apply, .. } => {
+                if apply == "false" || apply.starts_with("fail:") {
+                    Ok(CommandResult::fail(1, "", "forced fake failure", None))
+                } else {
+                    Ok(CommandResult::ok(apply.clone()))
+                }
+            }
         }
     }
 

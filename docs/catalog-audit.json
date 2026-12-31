@@ -1,0 +1,804 @@
+{
+  "removed": {
+    "windows": [
+      {
+        "id": "win_uwp_disable_edge_startup_boost",
+        "reason": "semantic duplicate of win_edge_startup_boost"
+      },
+      {
+        "id": "win_privacy_disable_error_reporting_ui",
+        "reason": "semantic duplicate of win_svc_disable_wersvc"
+      },
+      {
+        "id": "win_net_disable_ipv6_privacy_ext",
+        "reason": "semantic duplicate of win_net_disable_ipv6_privacy"
+      },
+      {
+        "id": "win_mouse_double_click",
+        "reason": "no-op Windows default DoubleClickSpeed=500"
+      },
+      {
+        "id": "win_a11y_high_contrast_off",
+        "reason": "no-op HighContrast Flags default"
+      },
+      {
+        "id": "win_a11y_mouse_keys_off",
+        "reason": "no-op MouseKeys Flags default"
+      },
+      {
+        "id": "win_window_snap_on",
+        "reason": "wrong WindowArrangementActive path and default value"
+      },
+      {
+        "id": "win_game_mode_on",
+        "reason": "no-op Windows default AllowAutoGameMode=1"
+      },
+      {
+        "id": "win_audio_exclusive_off",
+        "reason": "invented Audio ExclusiveMode key"
+      },
+      {
+        "id": "win_sys_large_system_cache",
+        "reason": "no-op Windows default LargeSystemCache=0"
+      },
+      {
+        "id": "win_explorer_no_welcome",
+        "reason": "Win98-era NoWelcomeScreen policy"
+      },
+      {
+        "id": "win_desktop_wheel_chars",
+        "reason": "no-op Windows default WheelScrollChars=3"
+      },
+      {
+        "id": "win_mouse_sensitivity",
+        "reason": "no-op Windows default MouseSensitivity=10"
+      },
+      {
+        "id": "win_wu_lock_release_1607",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_1809",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_21h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_22h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_23h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_24h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_25h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      },
+      {
+        "id": "win_wu_lock_release_26h2",
+        "reason": "collapsed into win_wu_lock_release enum"
+      }
+    ],
+    "linux": [
+      {
+        "id": "linux_gs_org_gnome_crypto_pgp_ascii_armor",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_crypto_pgp_encrypt_to_self",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_always_show_text_caret",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_always_show_universal_access_status",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_applications_screen_keyboard_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_applications_screen_magnifier_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_applications_screen_reader_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_interface_high_contrast",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_interface_show_status_shapes",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_bouncekeys_beep_reject",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_bouncekeys_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_feature_state_change_beep",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_mousekeys_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_slowkeys_beep_accept",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_slowkeys_beep_press",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_slowkeys_beep_reject",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_slowkeys_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_stickykeys_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_stickykeys_modifier_beep",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_stickykeys_two_key_off",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_timeout_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_togglekeys_enable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_caret_tracking",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_cross_hairs_clip",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_focus_tracking",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_invert_lightness",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_lens_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_mouse_tracking",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_screen_position",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_scroll_at_edges",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_show_cross_hairs",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_click_type_window_visible",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_click_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_gesture_double",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_gesture_drag",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_gesture_secondary",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_gesture_single",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_secondary_click_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_background_color_shading_type",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_background_picture_options",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_datetime_automatic_timezone",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_default_applications_office_calendar_needs_term",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_default_applications_office_tasks_needs_term",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_input_sources_per_window",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_input_sources_show_all_sources",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_can_change_accels",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_cursor_blink",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_font_rgba_order",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_gtk_enable_primary_paste",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_menubar_detachable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_menus_have_tearoff",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_toolbar_detachable",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_toolbar_icons_size",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_toolkit_accessibility",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_disable_application_handlers",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_disable_command_line",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_disable_log_out",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_disable_print_setup",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_disable_show_password",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_mount_removable_storage_devices_as_read_only",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_lockdown_user_administration_disabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_notifications_show_banners",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_notifications_show_in_lock_screen",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_keyboard_numlock_state",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_keyboard_remember_numlock_state",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_mouse_left_handed",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_mouse_middle_click_emulation",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_pointingstick_accel_profile",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_pointingstick_scroll_method",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_accel_profile",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_click_method",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_left_handed",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_middle_click_emulation",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_send_events",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_tap_and_drag",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_tap_and_drag_lock",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_touchpad_tap_button_map",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_trackball_accel_profile",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_trackball_middle_click_emulation",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_trackball_scroll_wheel_emulation_button_lock",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_disable_camera",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_disable_microphone",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_disable_sound_output",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_hide_identity",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_privacy_screen",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_show_full_name_in_top_bar",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_usb_protection_level",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_color_shading_type",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_embedded_keyboard_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_idle_activation_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_logout_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_picture_options",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_show_full_name_in_top_bar",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_status_message_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_ubuntu_lock_on_suspend",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_user_switch_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_search_providers_disable_external",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_thumbnailers_disable_all",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_action_right_click_titlebar",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_auto_raise",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_disable_workarounds",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_focus_new_windows",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_resize_with_right_button",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_titlebar_uses_system_font",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_visual_bell",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_visual_bell_type",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_server_auto_publish",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_server_auto_retrieve",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_manager_show_expiry",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_manager_show_trust",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_manager_show_type",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_manager_show_validity",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_seahorse_manager_sidebar_visible",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_system_location_max_accuracy_level",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_system_proxy_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_system_proxy_use_same_proxy",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_system_proxy_http_enabled",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_system_proxy_http_use_authentication",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_clock_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_date_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_expand_folders",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_location_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_show_size_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_show_type_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_sort_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_sort_order",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_startup_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_Settings_FileChooser_type_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_clock_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_date_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_expand_folders",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_location_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_show_hidden",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_show_size_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_show_type_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_sort_column",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_sort_directories_first",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_sort_order",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_startup_mode",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_type_format",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gtk_gtk4_Settings_FileChooser_view_type",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_sysctl_net_ipv4_conf_default_rp_filter",
+        "reason": "duplicate of all.rp_filter"
+      },
+      {
+        "id": "linux_sysctl_net_ipv4_conf_default_log_martians",
+        "reason": "duplicate of all.log_martians"
+      },
+      {
+        "id": "linux_sysctl_net_ipv4_conf_default_secure_redirects",
+        "reason": "duplicate of all.secure_redirects"
+      },
+      {
+        "id": "linux_sysctl_net_ipv6_conf_default_accept_redirects",
+        "reason": "duplicate of all.accept_redirects"
+      },
+      {
+        "id": "linux_sysctl_net_ipv6_conf_default_accept_ra",
+        "reason": "contradicts linux_sysctl_ipv6_accept_ra"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_bouncekeys_delay",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_slowkeys_delay",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_mousekeys_max_speed",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_keyboard_mousekeys_init_delay",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_cross_hairs_thickness",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_mouse_dwell_threshold",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_gtk_timeout_initial",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_gtk_timeout_repeat",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_mouse_double_click",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_mouse_drag_threshold",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_privacy_recent_files_max_age",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_thumbnail_cache_maximum_age",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_thumbnail_cache_maximum_size",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_crypto_cache_gpg_cache_ttl",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_text_scaling_factor",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_interface_cursor_blink_time",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_peripherals_mouse_speed",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_screensaver_lock_delay",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_a11y_magnifier_mag_factor",
+        "reason": "blind gsettings dump"
+      },
+      {
+        "id": "linux_gs_org_gnome_desktop_wm_preferences_auto_raise_delay",
+        "reason": "blind gsettings dump"
+      }
+    ],
+    "macos": [
+      {
+        "id": "mac_dev_terminal_utf8_only",
+        "reason": "duplicate of mac_terminal_utf8"
+      },
+      {
+        "id": "mac_dev_terminal_secure_keyboard",
+        "reason": "duplicate of mac_terminal_secure_kb"
+      },
+      {
+        "id": "mac_dev_terminal_disable_line_marks",
+        "reason": "duplicate of mac_terminal_line_marks_off"
+      },
+      {
+        "id": "mac_tp_tap_click_on",
+        "reason": "semantic duplicate of mac_tp_tap_to_click"
+      },
+      {
+        "id": "mac_dns_flush",
+        "reason": "semantic duplicate of mac_net_flush_dns_cache"
+      },
+      {
+        "id": "mac_finder_fx_enable_slow_keys_off",
+        "reason": "undocumented FXEnableSlowMotionAnimation key"
+      },
+      {
+        "id": "mac_bluetooth_menu_extra",
+        "reason": "invented menuExtrasBluetooth key"
+      }
+    ]
+  },
+  "before": {
+    "windows": 501,
+    "linux": 504,
+    "macos": 304
+  },
+  "after": {
+    "windows": 481,
+    "linux": 336,
+    "macos": 297
+  }
+}

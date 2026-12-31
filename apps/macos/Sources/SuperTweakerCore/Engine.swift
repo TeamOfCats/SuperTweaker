@@ -4,7 +4,39 @@ import Darwin
 public struct LocalizedText: Codable {
     public var ru: String
     public var en: String
-    public func text(_ lang: String) -> String { lang == "en" ? (en.isEmpty ? ru : en) : (ru.isEmpty ? en : ru) }
+    public var be: String?
+    public var uk: String?
+    public var ka: String?
+    public var kk: String?
+    public var lt: String?
+    public var et: String?
+    public var pl: String?
+    public var mn: String?
+    public var zhHans: String?
+    enum CodingKeys: String, CodingKey {
+        case ru, en, be, uk, ka, kk, lt, et, pl, mn
+        case zhHans = "zh-Hans"
+    }
+    public func text(_ lang: String) -> String {
+        let chosen: String?
+        switch lang {
+        case "ru": chosen = ru
+        case "en": chosen = en
+        case "be": chosen = be
+        case "uk": chosen = uk
+        case "ka": chosen = ka
+        case "kk": chosen = kk
+        case "lt": chosen = lt
+        case "et": chosen = et
+        case "pl": chosen = pl
+        case "mn": chosen = mn
+        case "zh-Hans": chosen = zhHans
+        default: chosen = nil
+        }
+        if let chosen, !chosen.isEmpty { return chosen }
+        if !en.isEmpty { return en }
+        return ru
+    }
 }
 
 public struct Tweak: Codable, Identifiable {

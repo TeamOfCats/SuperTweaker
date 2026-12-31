@@ -1,6 +1,6 @@
 [package]
 name = "supertweaker-core"
-version = "4.0.0"
+version = "5.0.0"
 edition = "2021"
 license = "MIT"
 description = "Shared SuperTweaker engine, catalog, baseline rollback, CLI, and elevated helper"
@@ -15,11 +15,13 @@ name = "supertweaker_core"
 path = "src/lib.rs"
 
 [dependencies]
+fluent-bundle = "=0.15.3"
 fs2 = "=0.4.3"
 regex = "=1.11.1"
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.157"
 thiserror = "=2.0.11"
+unic-langid = "=0.9.5"
 
 [dev-dependencies]
 tempfile = "=3.14.0"

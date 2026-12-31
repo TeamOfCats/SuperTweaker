@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Apply -> check -> revert -> check every tweak below high on the current OS."""
+from __future__ import annotations
+
+import json
+import os
+import platform
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def os_name() -> str:
+    system = platform.system().lower()
+    if system.startswith("win"):
+        return "windows"
+    if system == "darwin":
+        return "macos"
+    return "linux"
+
+
+def core_bin() -> Path:
+    env = os.environ.get("SUPERTWEAKER_CORE")
+    if env:
+        return Path(env)
+    names = ["supertweaker.exe", "supertweaker"]
+    for folder in (ROOT / "core" / "target" / "release", ROOT / "core" / "target" / "debug"):
+        for name in names:
+            candidate = folder / name
+            if candidate.is_file():
+                return candidate
+    raise SystemExit("supertweaker core binary not found")
+
+
+def run_core(args: list[str], home: Path) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["SUPERTWEAKER_CATALOG"] = str(ROOT / "catalog")
+    env["SUPERTWEAKER_HOME"] = str(home)
+    env["SUPERTWEAKER_ALLOW_MANUAL"] = "1"
+    return subprocess.run(
+        [str(core_bin()), "--json", "--os", os_name(), *args],
+        text=True,
+        capture_output=True,
+        env=env,
+    )
+
+
+def missing_target(item: dict) -> str | None:
+    current = os_name()
+    for op in item.get("ops") or []:
+        if op.get("kind") == "gsettings" and current == "linux":
+            schema = op.get("schema")
+            key = op.get("key")
+            listed = subprocess.run(
+                ["gsettings", "list-keys", schema],
+                text=True,
+                capture_output=True,
+            )
+            if listed.returncode != 0 or key not in listed.stdout.split():
+                return f"gsettings key missing on this runner: {schema} {key}"
+            readable = subprocess.run(
+                ["gsettings", "get", schema, key],
+                text=True,
+                capture_output=True,
+            )
+            if readable.returncode != 0:
+                return f"gsettings key unreadable on this runner: {schema} {key}"
+            value = str(op.get("value", ""))
+            rng = subprocess.run(["gsettings", "range", schema, key], text=True, capture_output=True)
+            if rng.returncode == 0 and rng.stdout.startswith("enum"):
+                allowed = [line.strip().strip("'") for line in rng.stdout.splitlines()[1:] if line.strip()]
+                if value and value not in allowed:
+                    return f"gsettings value not in range on this runner: {schema} {key}={value}"
+        if op.get("kind") == "command" and current == "linux":
+            apply = op.get("apply") or item.get("apply") or ""
+            if ("kwriteconfig" in apply or "balooctl" in apply) and not any(
+                subprocess.call(["which", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+                for name in ("kwriteconfig6", "kwriteconfig5", "balooctl6", "balooctl")
+            ):
+                return "KDE tools are not installed on this runner"
+            if "wireplumber" in apply or "pipewire" in apply or "pw-metadata" in apply:
+                user = subprocess.run(["systemctl", "--user", "is-system-running"], text=True, capture_output=True)
+                if user.returncode != 0:
+                    return "user systemd/pipewire session is not available on this runner"
+    if item.get("id") == "linux_intel_iommu_igfx_off_note":
+        return "note-only tweak has no reversible effect"
+    return None
+
+
+def parse_status(proc: subprocess.CompletedProcess[str]) -> str:
+    try:
+        payload = json.loads(proc.stdout or "{}")
+        results = payload.get("results") or []
+        if results:
+            return results[0].get("status") or ""
+    except json.JSONDecodeError:
+        return ""
+    return ""
+
+
+def main() -> int:
+    current = os_name()
+    catalog = json.loads((ROOT / "catalog" / f"{current}.json").read_text(encoding="utf-8"))
+    home = Path(os.environ.get("SUPERTWEAKER_CI_HOME") or (ROOT / ".ci-home"))
+    home.mkdir(parents=True, exist_ok=True)
+    below_high = [
+        item
+        for item in catalog
+        if item.get("risk") not in {"high", "manual_only"} and not item.get("manual_only")
+    ]
+    verified = []
+    failed = []
+    skipped = []
+    for item in below_high:
+        tid = item["id"]
+        if item.get("requires_admin") and os.environ.get("SUPERTWEAKER_CI_ADMIN") != "1":
+            skipped.append({"id": tid, "reason": "requires admin; runner is not elevated"})
+            continue
+        missing = missing_target(item)
+        if missing:
+            skipped.append({"id": tid, "reason": missing})
+            continue
+        if not item.get("reversible", True):
+            skipped.append({"id": tid, "reason": "irreversible; apply/revert loop does not apply"})
+            continue
+        before = parse_status(run_core(["status", tid], home))
+        applied = run_core(["apply", tid], home)
+        after = parse_status(run_core(["status", tid], home))
+        reverted = run_core(["revert", tid], home)
+        restored = parse_status(run_core(["status", tid], home))
+        ok = (
+            applied.returncode == 0
+            and reverted.returncode == 0
+            and after == "applied"
+            and restored in {"idle", before, ""}
+        )
+        if ok:
+            verified.append(tid)
+        else:
+            failed.append(
+                {
+                    "id": tid,
+                    "apply": applied.returncode,
+                    "revert": reverted.returncode,
+                    "after": after,
+                    "restored": restored,
+                    "stderr": (applied.stderr or reverted.stderr)[-400:],
+                }
+            )
+    report = {
+        "os": current,
+        "below_high": len(below_high),
+        "verified": len(verified),
+        "failed": len(failed),
+        "skipped": len(skipped),
+        "coverage_pct": round(100.0 * len(verified) / max(1, len(below_high)), 1),
+        "failures": failed[:50],
+        "skipped_sample": skipped[:20],
+    }
+    out = ROOT / "docs" / f"ci-coverage-{current}.json"
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: report[k] for k in ("os", "below_high", "verified", "failed", "skipped", "coverage_pct")}))
+    if failed:
+        print(json.dumps(failed[:5], ensure_ascii=False))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

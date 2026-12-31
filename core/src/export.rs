@@ -210,7 +210,7 @@ fn render_bat(tweaks: &[Tweak], os_name: &str) -> String {
     out.push_str("set \"STATE=%TEMP%\\supertweaker-export\"\r\n");
     out.push_str("if not exist \"%STATE%\" mkdir \"%STATE%\"\r\n");
     if tweaks.iter().any(|t| t.requires_admin) {
-        out.push_str("net session >nul 2>&1 || (echo administrator required & exit /b 1)\r\n");
+        out.push_str("fltmc >nul 2>&1 || (echo administrator required & exit /b 1)\r\n");
     }
     out.push_str("if /I \"%~1\"==\"revert\" goto revert\r\n");
     for tweak in tweaks {
@@ -881,24 +881,17 @@ pub fn ps_quote(value: &str) -> String {
 
 pub fn escape_bat(value: &str) -> String {
     let mut out = String::new();
-    let chars: Vec<char> = value.chars().collect();
-    let mut i = 0;
-    while i < chars.len() {
-        if chars[i] == '%' {
-            if i + 1 < chars.len() && chars[i + 1] == '%' {
-                out.push_str("%%");
-                i += 2;
-                continue;
-            }
-            if i + 1 < chars.len() && chars[i + 1].is_ascii_digit() {
-                out.push_str("%%");
-                out.push(chars[i + 1]);
-                i += 2;
-                continue;
-            }
+    for ch in value.chars() {
+        match ch {
+            '%' => out.push_str("%%"),
+            '^' => out.push_str("^^"),
+            '&' => out.push_str("^&"),
+            '|' => out.push_str("^|"),
+            '<' => out.push_str("^<"),
+            '>' => out.push_str("^>"),
+            '!' => out.push_str("^!"),
+            other => out.push(other),
         }
-        out.push(chars[i]);
-        i += 1;
     }
     out
 }

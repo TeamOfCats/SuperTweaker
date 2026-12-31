@@ -474,6 +474,7 @@ pub fn values_match(stdout: &str, expected: &str) -> bool {
         return true;
     }
     if numeric_equal(&normalize_value(stdout), &right)
+        || float_equal(&normalize_value(stdout), &right)
         || bool_equal(&normalize_value(stdout), &right)
     {
         return true;
@@ -483,10 +484,9 @@ pub fn values_match(stdout: &str, expected: &str) -> bool {
         token == right
             || numeric_equal(&token, &right)
             || bool_equal(&token, &right)
-            || line
-                .split_whitespace()
-                .map(normalize_value)
-                .any(|part| part == right || numeric_equal(&part, &right))
+            || line.split_whitespace().map(normalize_value).any(|part| {
+                part == right || numeric_equal(&part, &right) || float_equal(&part, &right)
+            })
     })
 }
 
@@ -519,6 +519,13 @@ fn bool_equal(left: &str, right: &str) -> bool {
     )
 }
 
+fn float_equal(left: &str, right: &str) -> bool {
+    match (left.parse::<f64>(), right.parse::<f64>()) {
+        (Ok(a), Ok(b)) => (a - b).abs() < 1e-6,
+        _ => false,
+    }
+}
+
 fn parse_whole_num(value: &str) -> Option<u64> {
     let token = value.trim();
     if let Some(hex) = token.strip_prefix("0x") {
@@ -539,12 +546,19 @@ fn iso_now() -> String {
 }
 
 pub fn open_native(privileged: bool) -> Result<Engine<crate::native::NativeBackend>> {
-    let os_name = crate::osinfo::current_os_name().to_string();
     let trust = if privileged {
         Trust::Privileged
     } else {
         Trust::User
     };
+    open_native_with_trust(privileged, trust)
+}
+
+pub fn open_native_with_trust(
+    privileged: bool,
+    trust: Trust,
+) -> Result<Engine<crate::native::NativeBackend>> {
+    let os_name = crate::osinfo::current_os_name().to_string();
     crate::exec::set_privileged_exec(privileged);
     let catalog_dir = paths::find_catalog_dir(&os_name, trust)?;
     let data_dir = paths::data_dir(privileged);

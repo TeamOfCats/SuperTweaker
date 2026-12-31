@@ -113,7 +113,7 @@
         "win_wu_no_auto_reboot_logged_on",
         "win_taskbar_disable_news_interests",
         "win_taskbar_hide_widgets",
-        "win_video_gpu_preference_high",
+        "win_directx_disable_vsync_dwm",
         "win_power_disable_sleep_timeouts",
         "win_video_mmcss_playback_priority",
         "win_mm_disable_paging_executive",
@@ -172,7 +172,6 @@
       ],
       "linux": [
         "linux_sysctl_max_map_count_gaming",
-        "linux_sysctl_max_map_count_gaming2",
         "linux_power_cpu_governor_performance",
         "linux_gaming_gamemode_default",
         "linux_mesa_glthread",
@@ -279,7 +278,6 @@
         "mac_finder_show_hidden_files",
         "mac_dev_show_user_library",
         "mac_dev_show_volumes_folder",
-        "mac_dev_terminal_utf8_only",
         "mac_safari_enable_develop_menu",
         "mac_sysctl_maxfilesperproc_32768",
         "mac_dev_git_credential_osxkeychain",
@@ -352,7 +350,6 @@
       "windows": [
         "win_privacy_disable_background_uwp_apps",
         "win_uwp_disable_edge_preload",
-        "win_uwp_disable_edge_startup_boost",
         "win_wu_disable_delivery_optimization_p2p",
         "win_perf_disable_transparency",
         "win_taskbar_hide_widgets",
@@ -461,6 +458,26 @@
         "mac_ui_disable_wallpaper_click_desktop",
         "mac_privacy_disable_siri"
       ]
+    }
+  },
+  "oldpc": {
+    "id": "oldpc",
+    "title": {
+      "ru": "Старый ПК",
+      "en": "Old PC"
+    },
+    "summary": {
+      "ru": "Снижает визуальные эффекты и фоновую нагрузку на слабых машинах.",
+      "en": "Reduces visual effects and background load on older machines."
+    },
+    "hide_applied": true,
+    "tweaks": {
+      "windows": [
+        "win_ui_taskbar_animations_off",
+        "win_perf_menu_show_delay_zero"
+      ],
+      "macos": [],
+      "linux": []
     }
   }
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from core_client import find_binary  # noqa: E402
+from core_client import catalog_hash, find_binary  # noqa: E402
 
 
 def main(argv: list[str]) -> int:
@@ -22,7 +22,7 @@ def main(argv: list[str]) -> int:
     else:
         op = argv[1]
         ids = ",".join(item for item in argv[2:] if item != "linux")
-    os.execv(str(binary), [str(binary), "--helper", op, ids])
+    os.execv(str(binary), [str(binary), "--helper", op, ids, "--catalog-hash", catalog_hash()])
     return 1
 
 

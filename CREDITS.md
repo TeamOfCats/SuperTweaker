@@ -2,7 +2,7 @@
 
 ## Mark Adderly / MakuTweaker
 
-SuperTweaker v4.0 uses ideas and work from **Mark Adderly** (GitHub: [MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) with the author's personal permission.
+SuperTweaker v5.0 uses ideas and work from **Mark Adderly** (GitHub: [MarkAdderly/MakuTweaker](https://github.com/MarkAdderly/MakuTweaker), MIT) with the author's personal permission.
 
 Required mention:
 

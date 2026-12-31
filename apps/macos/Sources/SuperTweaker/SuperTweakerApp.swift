@@ -61,17 +61,15 @@ extension Notification.Name {
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {
-    case native, workshop, terminal, contrast
+    case native, compact, contrast
     var id: String { rawValue }
     func title(_ lang: String) -> String {
         switch (self, lang) {
-        case (.native, "ru"): return "Как в системе"
-        case (.native, _): return "Match the system"
-        case (.workshop, "ru"): return "Мастерская"
-        case (.workshop, _): return "Workshop"
-        case (.terminal, "ru"): return "Терминал"
-        case (.terminal, _): return "Terminal"
-        case (.contrast, "ru"): return "Контраст"
+        case (.native, "ru"): return "Нативный"
+        case (.native, _): return "Native"
+        case (.compact, "ru"): return "Компактный"
+        case (.compact, _): return "Compact"
+        case (.contrast, "ru"): return "Контрастный"
         case (.contrast, _): return "High contrast"
         }
     }
@@ -83,6 +81,7 @@ struct ContentView: View {
     @State private var selection: String? = "quick"
     @State private var query = ""
     @State private var lang = UserDefaults.standard.string(forKey: "st.lang") ?? "ru"
+    @State private var mode = UserDefaults.standard.string(forKey: "st.mode") ?? "simple"
     @State private var theme = AppTheme(rawValue: UserDefaults.standard.string(forKey: "st.theme") ?? "native") ?? .native
     @State private var errorText = ""
     @State private var loadError = ""
@@ -111,7 +110,7 @@ struct ContentView: View {
                 }
             }
         }
-        .preferredColorScheme(theme == .workshop ? .light : (theme == .terminal || theme == .contrast ? .dark : nil))
+        .preferredColorScheme(theme == .contrast ? .dark : nil)
         .tint(accent)
         .onAppear(perform: load)
         .onReceive(NotificationCenter.default.publisher(for: .showAbout)) { _ in
@@ -119,6 +118,7 @@ struct ContentView: View {
         }
         .onChange(of: lang) { value in UserDefaults.standard.set(value, forKey: "st.lang") }
         .onChange(of: theme) { value in UserDefaults.standard.set(value.rawValue, forKey: "st.theme") }
+        .onChange(of: mode) { value in UserDefaults.standard.set(value, forKey: "st.mode") }
         .onChange(of: selection) { _ in refreshVisibleStatus() }
         .background(
             Group {
@@ -143,8 +143,7 @@ struct ContentView: View {
     private var accent: Color {
         switch theme {
         case .native: return .accentColor
-        case .workshop: return Color(red: 0.60, green: 0.36, blue: 0.18)
-        case .terminal: return Color(red: 0.77, green: 0.57, blue: 0.16)
+        case .compact: return .accentColor
         case .contrast: return .yellow
         }
     }
@@ -291,7 +290,7 @@ struct ContentView: View {
         List(items) { tweak in
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(tweak.title.text(lang)).font(theme == .terminal ? .system(.body, design: .monospaced) : .body)
+                    Text(tweak.title.text(lang)).font(theme == .compact ? .system(.callout) : .body)
                 }
                 Spacer()
                 if tweak.control_type == "info" {
@@ -349,7 +348,7 @@ struct ContentView: View {
             Spacer()
         }
         .padding(16)
-        .background(theme == .workshop ? Color(red: 0.95, green: 0.93, blue: 0.90) : Color.clear)
+        .background(Color.clear)
     }
 
     private var presetsView: some View {
@@ -409,14 +408,29 @@ struct ContentView: View {
     private var settings: some View {
         Form {
             Picker(lang == "ru" ? "Язык" : "Language", selection: $lang) {
-                Text("RU").tag("ru")
-                Text("EN").tag("en")
+                Text("Русский").tag("ru")
+                Text("English").tag("en")
+                Text("Беларуская").tag("be")
+                Text("Українська").tag("uk")
+                Text("ქართული").tag("ka")
+                Text("Қазақша").tag("kk")
+                Text("Lietuvių").tag("lt")
+                Text("Eesti").tag("et")
+                Text("Polski").tag("pl")
+                Text("Монгол").tag("mn")
+                Text("简体中文").tag("zh-Hans")
+            }
+            Picker(lang == "ru" ? "Режим" : "Mode", selection: $mode) {
+                Text(lang == "ru" ? "Простой" : "Simple").tag("simple")
+                Text(lang == "ru" ? "Эксперт" : "Expert").tag("expert")
             }
             Picker(lang == "ru" ? "Оформление" : "Appearance", selection: $theme) {
                 ForEach(AppTheme.allCases) { item in
                     Text(item.title(lang)).tag(item)
                 }
             }
+            Text(lang == "ru" ? "Издание: нативное SwiftUI" : "Edition: native SwiftUI")
+                .foregroundStyle(.secondary)
             Text(lang == "ru"
                  ? "По умолчанию остаётся нативный вид macOS. Остальные темы необязательны."
                  : "The default look stays native macOS. Other themes are optional.")
@@ -425,17 +439,47 @@ struct ContentView: View {
         .padding()
     }
 
+    private var snapshotURL: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker/baseline.json")
+    }
+
+    private func snapshotPayload() -> [String: Any]? {
+        guard let data = try? Data(contentsOf: snapshotURL) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+    }
+
+    private func snapshotIds() -> [String] {
+        if let tweaks = snapshotPayload()?["tweaks"] as? [String: Any] {
+            return tweaks.keys.filter { engine?.tweaks[$0]?.reversible == true }.sorted()
+        }
+        return applied.filter { engine?.tweaks[$0]?.reversible == true }
+    }
+
+    private var snapshotContents: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let json = snapshotPayload() {
+                Text((lang == "ru" ? "Дата: " : "Date: ") + String(describing: json["created"] ?? ""))
+                if let tweaks = json["tweaks"] as? [String: Any] {
+                    ForEach(Array(tweaks.keys).sorted(), id: \.self) { key in
+                        Text(key).font(.system(.caption, design: .monospaced))
+                    }
+                }
+            }
+        }
+    }
+
     private var backups: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(lang == "ru" ? "Резервные копии" : "Backups").font(.title2)
             Text("~/Library/Application Support/SuperTweaker")
                 .font(.system(.body, design: .monospaced))
+            snapshotContents
             Button(lang == "ru" ? "Открыть папку данных" : "Open data folder") {
                 let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker")
                 NSWorkspace.shared.open(url)
             }
             Button(lang == "ru" ? "Восстановить" : "Restore") {
-                let ids = applied.filter { engine?.tweaks[$0]?.reversible == true }
+                let ids = snapshotIds()
                 let adminIds = ids.filter { engine?.tweaks[$0]?.requires_admin == true }
                 let userIds = ids.filter { engine?.tweaks[$0]?.requires_admin != true }
                 if !adminIds.isEmpty {
@@ -494,16 +538,20 @@ struct ContentView: View {
     private var about: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("SuperTweaker").font(.title2)
-            Text((lang == "ru" ? "Версия " : "Version ") + "4.0.0").foregroundStyle(.secondary)
+            Text((lang == "ru" ? "Версия " : "Version ") + "5.0.0").foregroundStyle(.secondary)
             Text(ProcessInfo.processInfo.operatingSystemVersionString).foregroundStyle(.secondary)
             Button(lang == "ru" ? "Копировать сведения о системе" : "Copy system info") {
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString("SuperTweaker 4.0.0\n\(ProcessInfo.processInfo.operatingSystemVersionString)\nlang=\(lang)", forType: .string)
+                NSPasteboard.general.setString("SuperTweaker 5.0.0\n\(ProcessInfo.processInfo.operatingSystemVersionString)\nlang=\(lang)", forType: .string)
             }
             Text(lang == "ru"
                  ? "Спасибо Марку Аддерли (Mark Adderly), автору MakuTweaker. SuperTweaker вдохновлён MakuTweaker. Марк лично разрешил использовать идеи и наработки MakuTweaker."
                  : "Thanks to Mark Adderly, the author of MakuTweaker. SuperTweaker is inspired by MakuTweaker. Mark personally gave permission to use MakuTweaker's ideas and work.")
             Link(lang == "ru" ? "MakuTweaker на GitHub" : "MakuTweaker on GitHub", destination: URL(string: "https://github.com/MarkAdderly/MakuTweaker")!)
+            Text("MIT License\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction.")
+                .font(.caption)
+            Link(lang == "ru" ? "Сообщить о проблеме" : "Report an issue", destination: URL(string: "https://github.com/TeamOfCats/SuperTweaker/issues")!)
+            Text(lang == "ru" ? "Нативное издание SwiftUI" : "Native SwiftUI edition")
             Text(lang == "ru" ? "Проект: github.com/TeamOfCats/SuperTweaker · MIT" : "Project: github.com/TeamOfCats/SuperTweaker · MIT")
             Text(lang == "ru" ? "Библиотеки: SwiftUI, AppKit" : "Libraries: SwiftUI, AppKit")
             Text("CLI: SuperTweaker list | apply | revert | preset | export --dry-run").font(.caption).foregroundStyle(.secondary)
@@ -534,9 +582,23 @@ struct ContentView: View {
         return items.sorted { $0.id < $1.id }
     }
 
+    private func confirmChanges(_ tweaks: [Tweak]) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = lang == "ru" ? "Что изменится" : "What will change"
+        alert.informativeText = tweaks.map { tweak in
+            let restart = tweak.requires_restart
+            let irreversible = tweak.reversible ? "" : (lang == "ru" ? " · необратимо" : " · irreversible")
+            return "\(tweak.title.text(lang))\nБыло → Станет\n\(tweak.apply)\n\(tweak.risk) · \(restart)\(irreversible)"
+        }.joined(separator: "\n\n")
+        alert.addButton(withTitle: lang == "ru" ? "Применить" : "Apply")
+        alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     private func applyMany(_ ids: [String]) {
         guard let engine else { return }
         let chosen = ids.compactMap { engine.tweaks[$0] }
+        if !confirmChanges(chosen) { return }
         let admin = chosen.filter { $0.requires_admin == true }
         if !admin.isEmpty {
             let alert = NSAlert()
@@ -587,6 +649,7 @@ struct ContentView: View {
             applyMany([tweak.id])
             return
         }
+        if op == "apply" && !confirmChanges([tweak]) { return }
         let result: CommandResult
         if tweak.requires_admin == true {
             result = CoreClient.elevate(ids: [tweak.id], op: op)

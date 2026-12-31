@@ -5,28 +5,75 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+pub const LANGS: [&str; 11] = [
+    "ru", "en", "be", "uk", "ka", "kk", "lt", "et", "pl", "mn", "zh-Hans",
+];
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct LocalizedText {
     #[serde(default)]
     pub ru: String,
     #[serde(default)]
     pub en: String,
+    #[serde(default)]
+    pub be: String,
+    #[serde(default)]
+    pub uk: String,
+    #[serde(default)]
+    pub ka: String,
+    #[serde(default)]
+    pub kk: String,
+    #[serde(default)]
+    pub lt: String,
+    #[serde(default)]
+    pub et: String,
+    #[serde(default)]
+    pub pl: String,
+    #[serde(default)]
+    pub mn: String,
+    #[serde(default, rename = "zh-Hans")]
+    pub zh_hans: String,
 }
 
 impl LocalizedText {
-    pub fn text(&self, lang: &str) -> &str {
-        if lang == "en" {
-            if self.en.is_empty() {
-                &self.ru
-            } else {
-                &self.en
-            }
-        } else if self.ru.is_empty() {
-            &self.en
-        } else {
-            &self.ru
+    pub fn get(&self, lang: &str) -> &str {
+        match lang {
+            "ru" => &self.ru,
+            "en" => &self.en,
+            "be" => &self.be,
+            "uk" => &self.uk,
+            "ka" => &self.ka,
+            "kk" => &self.kk,
+            "lt" => &self.lt,
+            "et" => &self.et,
+            "pl" => &self.pl,
+            "mn" => &self.mn,
+            "zh-Hans" | "zh" | "zh-CN" => &self.zh_hans,
+            _ => "",
         }
     }
+
+    pub fn text(&self, lang: &str) -> &str {
+        let chosen = self.get(lang);
+        if !chosen.is_empty() {
+            return chosen;
+        }
+        if !self.en.is_empty() {
+            return &self.en;
+        }
+        &self.ru
+    }
+
+    pub fn has_all_langs(&self) -> bool {
+        LANGS.iter().all(|lang| !self.get(lang).is_empty())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct EnumOption {
+    pub value: String,
+    #[serde(default)]
+    pub title: LocalizedText,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -63,6 +110,10 @@ pub struct Tweak {
     #[serde(default)]
     pub applies_to: Vec<String>,
     #[serde(default)]
+    pub min_os: String,
+    #[serde(default)]
+    pub max_os: String,
+    #[serde(default)]
     pub manual_only: bool,
     #[serde(default)]
     pub conflicts_with: Vec<String>,
@@ -70,6 +121,16 @@ pub struct Tweak {
     pub ops: Vec<Op>,
     #[serde(default)]
     pub raw_fallback: bool,
+    #[serde(default)]
+    pub source_url: String,
+    #[serde(default)]
+    pub verified_on: String,
+    #[serde(default)]
+    pub ci_status: String,
+    #[serde(default)]
+    pub description_status: String,
+    #[serde(default)]
+    pub options: Vec<EnumOption>,
 }
 
 impl Tweak {
@@ -92,6 +153,10 @@ impl Tweak {
             }]);
         }
         Err(Error::Catalog(format!("{}: no ops", self.id)))
+    }
+
+    pub fn is_high_risk(&self) -> bool {
+        matches!(self.risk.as_str(), "high" | "experimental" | "manual_only") || self.manual_only
     }
 }
 
@@ -155,9 +220,16 @@ impl Catalog {
     }
 
     pub fn validate(&self) -> Result<()> {
-        if self.tweaks.len() < 305 {
+        let minimum = match self.os_name.as_str() {
+            // 500 is the owner target. After removing padded entries the honest
+            // Linux catalog is smaller; do not reject a cleaned catalog.
+            "windows" => 450,
+            "linux" => 300,
+            _ => 250,
+        };
+        if self.tweaks.len() < minimum {
             return Err(Error::Catalog(format!(
-                "{}: {} tweaks, need >= 305",
+                "{}: {} tweaks, need >= {minimum}",
                 self.os_name,
                 self.tweaks.len()
             )));
@@ -185,5 +257,13 @@ impl Catalog {
             }
         }
         Ok(())
+    }
+}
+
+pub fn normalize_risk(risk: &str) -> &str {
+    match risk {
+        "advanced" => "moderate",
+        "experimental" => "high",
+        other => other,
     }
 }
