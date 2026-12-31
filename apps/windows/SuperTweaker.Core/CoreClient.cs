@@ -13,19 +13,20 @@ public static class CoreClient
 
     public static string FindBinary()
     {
-        var names = new[] { "supertweaker.exe", "supertweaker" };
-        var roots = new List<string> { AppContext.BaseDirectory };
+        // Windows paths are case-insensitive, so "supertweaker.exe" is the GUI
+        // "SuperTweaker.exe". The packaged core must use a different file name.
+        var besideApp = Path.Combine(AppContext.BaseDirectory, "supertweaker-core.exe");
+        if (File.Exists(besideApp)) return Path.GetFullPath(besideApp);
+        var names = new[] { "supertweaker-core.exe", "supertweaker.exe", "supertweaker" };
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
         {
-            roots.Add(Path.Combine(dir.FullName, "core", "target", "release"));
-            roots.Add(Path.Combine(dir.FullName, "core", "target", "debug"));
-        }
-        foreach (var root in roots)
-        {
-            foreach (var name in names)
+            foreach (var folder in new[] { "release", "debug" })
             {
-                var candidate = Path.GetFullPath(Path.Combine(root, name));
-                if (File.Exists(candidate)) return candidate;
+                foreach (var name in names)
+                {
+                    var candidate = Path.GetFullPath(Path.Combine(dir.FullName, "core", "target", folder, name));
+                    if (File.Exists(candidate)) return candidate;
+                }
             }
         }
         throw new FileNotFoundException("supertweaker core binary not found next to the app");

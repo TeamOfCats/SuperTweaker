@@ -223,7 +223,13 @@ jobs:
             throw "Publish did not produce SuperTweaker.exe"
           }
 
-          Copy-Item "core/target/release/supertweaker.exe" (Join-Path $publishDir "supertweaker.exe") -Force
+          # Case-insensitive NTFS: supertweaker.exe would overwrite SuperTweaker.exe.
+          Copy-Item "core/target/release/supertweaker.exe" (Join-Path $publishDir "supertweaker-core.exe") -Force
+          $gui = Get-Item (Join-Path $publishDir "SuperTweaker.exe")
+          $core = Get-Item (Join-Path $publishDir "supertweaker-core.exe")
+          if ($gui.Length -lt 20MB) { throw "SuperTweaker.exe is $($gui.Length) bytes; expected the self-contained GUI" }
+          if ($core.Length -lt 100KB) { throw "supertweaker-core.exe is missing or truncated" }
+          if ($gui.Length -eq $core.Length) { throw "SuperTweaker.exe was overwritten by the core binary" }
           $catalogDir = Join-Path $publishDir "catalog"
           New-Item -ItemType Directory -Force -Path $catalogDir | Out-Null
           Copy-Item catalog/windows.json (Join-Path $catalogDir "windows.json") -Force
@@ -389,8 +395,15 @@ jobs:
           mkdir -p "$stage/Contents/MacOS" "$stage/Contents/Resources/catalog"
           cp "$binary" "$stage/Contents/MacOS/SuperTweaker"
           chmod +x "$stage/Contents/MacOS/SuperTweaker"
-          cp core/target/release/supertweaker "$stage/Contents/MacOS/supertweaker"
-          chmod +x "$stage/Contents/MacOS/supertweaker"
+          # Case-insensitive APFS: supertweaker would overwrite SuperTweaker.
+          cp core/target/release/supertweaker "$stage/Contents/MacOS/supertweaker-core"
+          chmod +x "$stage/Contents/MacOS/supertweaker-core"
+          test -x "$stage/Contents/MacOS/SuperTweaker"
+          test -x "$stage/Contents/MacOS/supertweaker-core"
+          if cmp -s "$stage/Contents/MacOS/SuperTweaker" "$stage/Contents/MacOS/supertweaker-core"; then
+            echo "SuperTweaker GUI was overwritten by the core binary" >&2
+            exit 1
+          fi
           mkdir -p "$stage/Contents/MacOS/catalog"
           cp catalog/macos.json "$stage/Contents/MacOS/catalog/macos.json"
           cp catalog/presets.json "$stage/Contents/MacOS/catalog/presets.json"
@@ -656,8 +669,8 @@ jobs:
 
           SuperTweaker {tag} ships native desktop apps for Windows, macOS, and Linux, plus **1,094 deep tweaks** (377 Windows / 359 Linux / 358 macOS). Apply, rollback, CLI, and script export now live in one shared Rust core.
 
-          - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build plus `supertweaker.exe`
-          - **macOS:** SwiftUI / AppKit app bundle plus the shared `supertweaker` helper
+          - **Windows:** C# / .NET 8 / WPF + MicaWPF, self-contained single-file `win-x64` build plus `supertweaker-core.exe`
+          - **macOS:** SwiftUI / AppKit app bundle plus the shared `supertweaker-core` helper
           - **Linux:** GTK4 / Libadwaita Python app plus the shared `supertweaker` binary
           - Data-driven catalogs and presets: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
           - CLI and script export on all three apps; optional Workshop / Terminal / High contrast themes
@@ -685,8 +698,8 @@ jobs:
 
           SuperTweaker {tag} — нативные приложения для Windows, macOS и Linux и **1 094 глубоких твиков** (377 Windows / 359 Linux / 358 macOS). Применение, откат, CLI и экспорт скриптов теперь выполняет одно общее ядро на Rust.
 
-          - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64` и `supertweaker.exe`
-          - **macOS:** приложение SwiftUI / AppKit и общее ядро `supertweaker`
+          - **Windows:** C# / .NET 8 / WPF + MicaWPF, автономная single-file сборка `win-x64` и `supertweaker-core.exe`
+          - **macOS:** приложение SwiftUI / AppKit и общее ядро `supertweaker-core`
           - **Linux:** GTK4 / Libadwaita и общее ядро `supertweaker`
           - Каталоги и подборки: `quick`, `video`, `gaming`, `streaming`, `audio`, `dev`, `privacy`, `battery`, `clean`
           - CLI и экспорт скриптов; необязательные темы «Мастерская», «Терминал» и «Контраст»

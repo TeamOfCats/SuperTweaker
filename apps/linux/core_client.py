@@ -14,6 +14,7 @@ ROOT = HERE.parents[1]
 
 def find_binary() -> Path:
     candidates = [
+        HERE / "supertweaker-core",
         HERE / "supertweaker",
         ROOT / "core" / "target" / "release" / "supertweaker",
         ROOT / "core" / "target" / "debug" / "supertweaker",

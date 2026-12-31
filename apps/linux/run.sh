@@ -12,7 +12,7 @@ if [[ "${EUID}" -eq 0 ]]; then
 fi
 if [[ "${1:-}" =~ ^(list|show|apply|revert|status|preset|export|version|help|--help|-h|--cli|--lang|--json|--helper)$ ]]; then
   bin=""
-  for candidate in ./supertweaker ../../core/target/release/supertweaker ../../core/target/debug/supertweaker; do
+  for candidate in ./supertweaker-core ./supertweaker ../../core/target/release/supertweaker ../../core/target/debug/supertweaker; do
     if [[ -x "$candidate" ]]; then bin="$candidate"; break; fi
   done
   if [[ -z "$bin" ]]; then

@@ -7,11 +7,13 @@ public enum CoreClient {
         if let override = ProcessInfo.processInfo.environment["SUPERTWEAKER_CORE"], !override.isEmpty {
             candidates.append(URL(fileURLWithPath: override))
         }
+        // macOS volumes are usually case-insensitive, so "supertweaker" is the
+        // GUI executable "SuperTweaker". The packaged core uses another name.
         if let exe = Bundle.main.executableURL?.deletingLastPathComponent() {
-            candidates.append(exe.appendingPathComponent("supertweaker"))
+            candidates.append(exe.appendingPathComponent("supertweaker-core"))
         }
         let argv0 = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath().deletingLastPathComponent()
-        candidates.append(argv0.appendingPathComponent("supertweaker"))
+        candidates.append(argv0.appendingPathComponent("supertweaker-core"))
         let roots = [argv0, URL(fileURLWithPath: fm.currentDirectoryPath)]
         for start in roots {
             var dir = start

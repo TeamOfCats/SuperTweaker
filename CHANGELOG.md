@@ -10,6 +10,7 @@
 - `--dry-run` writes nothing. The elevated helper is `--helper apply id1,id2`, loads the catalog only from the install location, and accepts tweak ids only.
 - Script export writes PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, and bash/zsh LF, with quoting and `%1` escaping.
 - CI builds and tests the core on Windows, macOS, and Linux.
+- The packaged core is `supertweaker-core`, so it does not overwrite the `SuperTweaker` GUI on case-insensitive Windows and macOS disks.
 
 ### Русский
 - Три независимых движка (C#, Swift, Python) заменены одним общим ядром на Rust и CLI `supertweaker`.
@@ -19,6 +20,7 @@
 - `--dry-run` ничего не пишет. Elevated helper: `--helper apply id1,id2`, каталог только из места установки, на вход только id твиков.
 - Экспорт скриптов: PowerShell UTF-8 BOM + CRLF, `.bat` CRLF, bash/zsh LF.
 - CI собирает и тестирует ядро на трёх ОС.
+- Упакованное ядро называется `supertweaker-core`, чтобы на Windows и macOS оно не затирало GUI `SuperTweaker`.
 
 ## 3.1.0 — 2026-12-31
 
