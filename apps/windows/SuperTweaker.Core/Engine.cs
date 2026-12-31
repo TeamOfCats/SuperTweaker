@@ -524,8 +524,16 @@ public sealed class Engine
                 UseShellExecute = false,
                 CreateNoWindow = true,
             };
-            psi.ArgumentList.Add(OperatingSystem.IsWindows() ? "/c" : "-c");
-            psi.ArgumentList.Add(command);
+            if (OperatingSystem.IsWindows())
+            {
+                // cmd.exe needs the raw /c string. ArgumentList quoting breaks catalog commands that contain quotes.
+                psi.Arguments = "/c " + command;
+            }
+            else
+            {
+                psi.ArgumentList.Add("-c");
+                psi.ArgumentList.Add(command);
+            }
             using var proc = Process.Start(psi) ?? throw new InvalidOperationException("process failed to start");
             var stdoutTask = proc.StandardOutput.ReadToEndAsync();
             var stderrTask = proc.StandardError.ReadToEndAsync();

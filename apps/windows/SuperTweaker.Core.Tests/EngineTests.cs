@@ -51,9 +51,9 @@ public class EngineTests
             ? "powershell -NoProfile -Command \"$o='o'*70000; $e='e'*70000; [Console]::Out.Write($o); [Console]::Error.Write($e)\""
             : "python3 -c \"import sys; sys.stdout.write('o'*70000); sys.stderr.write('e'*70000)\"";
         var result = engine.RunShell(command);
-        Assert.Equal(0, result.ExitCode);
-        Assert.Equal(70000, result.Stdout.Length);
-        Assert.Equal(70000, result.Stderr.Length);
+        Assert.True(result.ExitCode == 0, result.Stderr);
+        Assert.True(result.Stdout.Length == 70000, result.Stdout + " | " + result.Stderr);
+        Assert.True(result.Stderr.Length == 70000, result.Stderr);
     }
 
     [Fact]
