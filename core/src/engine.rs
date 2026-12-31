@@ -94,7 +94,7 @@ impl<B: Backend> Engine<B> {
                     Error::NeedsAdmin(_) => 5,
                     _ => 1,
                 };
-                CommandResult {
+                let result = CommandResult {
                     tweak_id: id.to_string(),
                     op: op.to_string(),
                     exit_code: code,
@@ -103,7 +103,11 @@ impl<B: Backend> Engine<B> {
                     exception_type: Some("EngineError".into()),
                     dry_run,
                     status: None,
+                };
+                if !dry_run && op != "status" {
+                    let _ = self.log(id, op, code, "", &result.stderr);
                 }
+                result
             }
         }
     }
@@ -121,6 +125,28 @@ impl<B: Backend> Engine<B> {
         }
         if tweak.requires_admin && !self.privileged && op != "status" && !dry_run {
             return Err(Error::NeedsAdmin(id.to_string()));
+        }
+        if op == "apply"
+            && tweak.manual_only
+            && std::env::var("SUPERTWEAKER_ALLOW_MANUAL").ok().as_deref() != Some("1")
+        {
+            return Err(Error::msg(format!(
+                "{} is manual_only; pass SUPERTWEAKER_ALLOW_MANUAL=1 to apply it",
+                tweak.id
+            )));
+        }
+        if op == "apply" && !dry_run {
+            for other in &tweak.conflicts_with {
+                if self.catalog.tweaks.contains_key(other) {
+                    let status = self.apply_one(other, "status", false);
+                    if status.status.as_deref() == Some("applied") {
+                        return Err(Error::msg(format!(
+                            "{} conflicts with applied tweak {other}",
+                            tweak.id
+                        )));
+                    }
+                }
+            }
         }
         let ops = tweak.effective_ops()?;
         match op {
@@ -151,9 +177,18 @@ impl<B: Backend> Engine<B> {
         }
         self.capture_baseline(tweak, ops)?;
         let mut stdout = String::new();
+        let mut applied = 0usize;
         for op in ops {
             let result = self.backend.apply(op)?;
             if result.exit_code != 0 {
+                self.rollback_prefix(tweak, ops, applied);
+                let _ = self.log(
+                    &tweak.id,
+                    "apply",
+                    result.exit_code,
+                    &result.stdout,
+                    &result.stderr,
+                );
                 return Ok(CommandResult {
                     tweak_id: tweak.id.clone(),
                     op: "apply".into(),
@@ -165,17 +200,23 @@ impl<B: Backend> Engine<B> {
                     status: None,
                 });
             }
+            applied += 1;
             stdout.push_str(&result.stdout);
         }
         if let Some(expected) = tweak.check_applied.as_deref() {
             if !expected.is_empty() {
                 let status = self.status_tweak(tweak, ops)?;
                 if status.status.as_deref() != Some("applied")
-                    && !status
-                        .stdout
-                        .to_lowercase()
-                        .contains(&expected.to_lowercase())
+                    && !values_match(&status.stdout, expected)
                 {
+                    self.rollback_prefix(tweak, ops, applied);
+                    let _ = self.log(
+                        &tweak.id,
+                        "apply",
+                        3,
+                        &stdout,
+                        "state did not match expected value",
+                    );
                     return Ok(CommandResult {
                         tweak_id: tweak.id.clone(),
                         op: "apply".into(),
@@ -203,11 +244,7 @@ impl<B: Backend> Engine<B> {
     }
 
     fn restore_tweak(&mut self, tweak: &Tweak, ops: &[Op], dry_run: bool) -> Result<CommandResult> {
-        let baseline = if dry_run {
-            baseline::load_if_present(&self.data_dir)?
-        } else {
-            baseline::load_if_present(&self.data_dir)?
-        };
+        let baseline = self.load_baseline(!dry_run)?;
         let saved = baseline
             .as_ref()
             .and_then(|b| b.tweaks.get(&tweak.id))
@@ -259,6 +296,13 @@ impl<B: Backend> Engine<B> {
                 )));
             };
             if result.exit_code != 0 {
+                let _ = self.log(
+                    &tweak.id,
+                    "restore",
+                    result.exit_code,
+                    &result.stdout,
+                    &result.stderr,
+                );
                 return Ok(CommandResult {
                     tweak_id: tweak.id.clone(),
                     op: "restore".into(),
@@ -308,10 +352,24 @@ impl<B: Backend> Engine<B> {
     }
 
     fn capture_baseline(&mut self, tweak: &Tweak, ops: &[Op]) -> Result<()> {
-        paths::ensure_dir(&self.data_dir)?;
+        let _lock = baseline::BaselineLock::acquire(&self.data_dir)?;
         let mut baseline = baseline::load_or_new(&self.data_dir, &self.catalog.os_name)?;
-        if baseline.tweaks.contains_key(&tweak.id) {
-            return Ok(());
+        if let Some(existing) = baseline.tweaks.get(&tweak.id) {
+            if !existing.ops.is_empty() {
+                return Ok(());
+            }
+            // v3 entries have no operation snapshots. If the tweak is not
+            // currently applied, drop the stale row and capture a v4 snapshot.
+            if existing.legacy || existing.ops.is_empty() {
+                let status = self.status_tweak(tweak, ops)?;
+                if status.status.as_deref() == Some("applied") {
+                    return Err(Error::msg(format!(
+                        "v3 baseline for {} has no operation snapshots; revert it with the previous version or undo the change manually",
+                        tweak.id
+                    )));
+                }
+                baseline.tweaks.remove(&tweak.id);
+            }
         }
         let mut snaps = Vec::new();
         for op in ops {
@@ -322,15 +380,52 @@ impl<B: Backend> Engine<B> {
             baseline::TweakBaseline {
                 check: tweak.check.clone(),
                 ops: snaps,
+                stdout: String::new(),
+                legacy: false,
             },
         );
         baseline::save(&self.data_dir, &baseline)?;
         Ok(())
     }
 
+    fn load_baseline(&self, quarantine: bool) -> Result<Option<Baseline>> {
+        let mut current = baseline::load_if_present(&self.data_dir, quarantine)?;
+        if let Some(legacy_path) = paths::legacy_system_baseline(&self.data_dir) {
+            if let Some(parent) = legacy_path.parent() {
+                if let Ok(Some(legacy)) = baseline::load_if_present(parent, false) {
+                    let slot = current.get_or_insert_with(|| Baseline {
+                        schema_version: baseline::SCHEMA_VERSION,
+                        created: legacy.created.clone(),
+                        os: legacy.os.clone(),
+                        protected: true,
+                        tweaks: Default::default(),
+                    });
+                    for (id, entry) in legacy.tweaks {
+                        slot.tweaks.entry(id).or_insert(entry);
+                    }
+                }
+            }
+        }
+        Ok(current)
+    }
+
+    fn rollback_prefix(&mut self, tweak: &Tweak, ops: &[Op], applied: usize) {
+        let saved = self
+            .load_baseline(false)
+            .ok()
+            .flatten()
+            .and_then(|b| b.tweaks.get(&tweak.id).cloned());
+        for idx in (0..applied).rev() {
+            if let Some(snap) = saved.as_ref().and_then(|s| s.ops.get(idx)) {
+                let _ = self.backend.restore(&ops[idx], snap);
+            }
+        }
+    }
+
     fn log(&self, id: &str, op: &str, code: i32, stdout: &str, stderr: &str) -> Result<()> {
         paths::ensure_dir(&self.data_dir.join("logs"))?;
         let line = serde_json::json!({
+            "timestamp": iso_now(),
             "tweakId": id,
             "op": op,
             "exitCode": code,
@@ -370,48 +465,77 @@ fn stdout_matches(tweak: &Tweak, op: &Op, result: &CommandResult) -> bool {
     }
 }
 
-fn values_match(stdout: &str, expected: &str) -> bool {
-    let left = stdout
-        .trim()
-        .trim_matches('\'')
-        .trim_matches('"')
-        .to_lowercase();
-    let right = expected
-        .trim()
-        .trim_matches('\'')
-        .trim_matches('"')
-        .to_lowercase();
-    if left.contains(&right) || right.contains(&left) && !left.is_empty() {
+pub fn values_match(stdout: &str, expected: &str) -> bool {
+    let right = normalize_value(expected);
+    if right.is_empty() {
+        return false;
+    }
+    if normalize_value(stdout) == right {
         return true;
     }
-    if let (Some(a), Some(b)) = (parse_num(&left), parse_num(&right)) {
-        return a == b;
-    }
-    if left == "1" && (right == "true" || right == "yes") {
+    if numeric_equal(&normalize_value(stdout), &right)
+        || bool_equal(&normalize_value(stdout), &right)
+    {
         return true;
     }
-    if left == "0" && (right == "false" || right == "no") {
-        return true;
-    }
-    if right == "1" && (left == "true" || left == "yes") {
-        return true;
-    }
-    if right == "0" && (left == "false" || left == "no") {
-        return true;
-    }
-    false
+    stdout.lines().any(|line| {
+        let token = normalize_value(line);
+        token == right
+            || numeric_equal(&token, &right)
+            || bool_equal(&token, &right)
+            || line
+                .split_whitespace()
+                .map(normalize_value)
+                .any(|part| part == right || numeric_equal(&part, &right))
+    })
 }
 
-fn parse_num(value: &str) -> Option<u64> {
-    let token = value
-        .split_whitespace()
-        .find(|part| part.starts_with("0x") || part.chars().all(|c| c.is_ascii_digit()))
-        .unwrap_or(value);
+fn normalize_value(value: &str) -> String {
+    value
+        .trim()
+        .trim_matches('\'')
+        .trim_matches('"')
+        .to_lowercase()
+}
+
+fn numeric_equal(left: &str, right: &str) -> bool {
+    match (parse_whole_num(left), parse_whole_num(right)) {
+        (Some(a), Some(b)) => a == b,
+        _ => false,
+    }
+}
+
+fn bool_equal(left: &str, right: &str) -> bool {
+    matches!(
+        (left, right),
+        ("1", "true")
+            | ("true", "1")
+            | ("0", "false")
+            | ("false", "0")
+            | ("1", "yes")
+            | ("yes", "1")
+            | ("0", "no")
+            | ("no", "0")
+    )
+}
+
+fn parse_whole_num(value: &str) -> Option<u64> {
+    let token = value.trim();
     if let Some(hex) = token.strip_prefix("0x") {
         u64::from_str_radix(hex, 16).ok()
-    } else {
+    } else if !token.is_empty() && token.chars().all(|c| c.is_ascii_digit()) {
         token.parse().ok()
+    } else {
+        None
     }
+}
+
+fn iso_now() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    format!("{secs}")
 }
 
 pub fn open_native(privileged: bool) -> Result<Engine<crate::native::NativeBackend>> {
@@ -421,6 +545,7 @@ pub fn open_native(privileged: bool) -> Result<Engine<crate::native::NativeBacke
     } else {
         Trust::User
     };
+    crate::exec::set_privileged_exec(privileged);
     let catalog_dir = paths::find_catalog_dir(&os_name, trust)?;
     let data_dir = paths::data_dir(privileged);
     let profile = OsProfile::detect();

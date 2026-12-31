@@ -287,3 +287,109 @@ fn hung_command_times_out() {
     );
     assert_eq!(result.exit_code, 124);
 }
+
+#[test]
+fn values_match_is_exact() {
+    use supertweaker_core::engine::values_match;
+    assert!(!values_match("0x1", "0"));
+    assert!(!values_match("1", "1024"));
+    assert!(!values_match("20000", "0"));
+    assert!(values_match("0x00000001", "1"));
+    assert!(values_match("DisableLastAccess = 1", "1"));
+}
+
+#[test]
+fn raw_baseline_restore_commands_cover_catalog_tweaks() {
+    use supertweaker_core::ops::Snapshot;
+    use supertweaker_core::raw_restore::restore_commands;
+    let snap = Snapshot {
+        kind: "command".into(),
+        existed: true,
+        value: "DisableLastAccess = 2".into(),
+        ..Snapshot::default()
+    };
+    let cmds = restore_commands(
+        "fsutil behavior query disablelastaccess",
+        "fsutil behavior set disablelastaccess 1",
+        &snap,
+    );
+    assert!(
+        cmds.iter().any(|c| c.contains("disablelastaccess 2")),
+        "{cmds:?}"
+    );
+
+    let nvme = Snapshot {
+        value: "[mq-deadline] none kyber".into(),
+        existed: true,
+        ..Snapshot::default()
+    };
+    let cmds = restore_commands(
+        "cat /sys/block/nvme0n1/queue/scheduler",
+        "echo none > /sys/block/nvme0n1/queue/scheduler",
+        &nvme,
+    );
+    assert!(cmds.iter().any(|c| c.contains("mq-deadline")), "{cmds:?}");
+}
+
+#[test]
+fn export_has_no_eval_and_marker_is_idempotent() {
+    let catalog = Catalog::load(&catalog_dir(), "linux").unwrap();
+    let tweak = catalog
+        .tweaks
+        .values()
+        .find(|t| t.ops.iter().any(|op| matches!(op, Op::MarkerBlock { .. })))
+        .cloned()
+        .expect("linux marker tweak");
+    let bash = render(&[tweak], "linux", Shell::Bash).unwrap();
+    assert!(!bash.contains("eval "));
+    assert!(bash.contains("save_once"));
+    let win = Catalog::load(&catalog_dir(), "windows").unwrap();
+    let hosts = win.tweaks.get("win_hosts_telemetry_block").unwrap().clone();
+    let ps1 = render(&[hosts.clone()], "windows", Shell::Ps1).unwrap();
+    assert!(!ps1.contains("unsupported"));
+    let bat = render(&[hosts], "windows", Shell::Bat).unwrap();
+    let revert_at = bat.find("goto revert").unwrap();
+    let admin_at = bat.find("administrator required").unwrap();
+    assert!(admin_at < revert_at);
+}
+
+#[test]
+fn v3_baseline_without_ops_is_marked_legacy() {
+    let tmp = tempdir().unwrap();
+    let data = tmp.path().join("data");
+    fs::create_dir_all(&data).unwrap();
+    fs::write(
+        data.join("baseline.json"),
+        r#"{"created":"1","protected":true,"tweaks":{"linux_gnome_dark_mode":{"stdout":"false","check":"gsettings get org.gnome.desktop.interface color-scheme"}}}"#,
+    )
+    .unwrap();
+    let loaded = supertweaker_core::baseline::load_if_present(&data, false)
+        .unwrap()
+        .unwrap();
+    assert_eq!(loaded.schema_version, 2);
+    assert!(loaded.tweaks["linux_gnome_dark_mode"].legacy);
+}
+
+#[test]
+fn exported_bash_script_runs_dry() {
+    let catalog = Catalog::load(&catalog_dir(), "linux").unwrap();
+    let tweak = catalog
+        .tweaks
+        .get("linux_sysctl_inotify")
+        .cloned()
+        .or_else(|| catalog.tweaks.values().find(|t| !t.requires_admin).cloned());
+    let Some(tweak) = tweak else { return };
+    let bash = render(&[tweak], "linux", Shell::Bash).unwrap();
+    let tmp = tempdir().unwrap();
+    let script = tmp.path().join("export.sh");
+    fs::write(&script, bash).unwrap();
+    let output = Command::new("bash")
+        .args([script.to_str().unwrap(), "apply", "--dry-run"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}

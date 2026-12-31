@@ -17,6 +17,8 @@ pub mod native;
 pub mod ops;
 pub mod osinfo;
 pub mod paths;
+pub mod raw_restore;
+pub mod sha256;
 
 pub use catalog::{Catalog, Preset, Tweak};
 pub use engine::{CommandResult, Engine, EngineOptions};

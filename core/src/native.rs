@@ -5,7 +5,6 @@ use crate::exec::{run_argv, run_shell, windows_system32};
 use crate::ops::{Op, Snapshot};
 use crate::paths;
 use crate::{HOSTS_END, HOSTS_START};
-use regex::Regex;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -181,24 +180,29 @@ impl Backend for NativeBackend {
             Op::Sysctl { key, persist, .. } => {
                 restore_sysctl(key, persist.as_deref(), snapshot, self.privileged)?
             }
-            Op::FileWrite { path, .. } | Op::FileDelete { path } | Op::MarkerBlock { path, .. } => {
+            Op::FileWrite { path, .. } | Op::FileDelete { path } => {
                 restore_file(path, snapshot, self.privileged)?
             }
+            Op::MarkerBlock {
+                path, start, end, ..
+            } => restore_marker(path, start, end, self.privileged)?,
             Op::Service { manager, name, .. } => restore_service(manager, name, snapshot),
-            Op::ScheduledTask { name, .. } => apply_task(
-                name,
-                snapshot.value == "enabled" || snapshot.value.contains("Ready"),
-            ),
+            Op::ScheduledTask { name, .. } => apply_task(name, snapshot.value == "enabled"),
             Op::Killall { .. } => CommandResult::ok(""),
             Op::Command { undo, apply, .. } => {
                 if apply == "supertweaker-hosts-apply" || undo == "supertweaker-hosts-undo" {
-                    restore_file(
+                    restore_marker(
                         &paths::hosts_path(self.privileged).to_string_lossy(),
-                        snapshot,
+                        HOSTS_START,
+                        HOSTS_END,
                         self.privileged,
                     )?
                 } else if undo.is_empty() || undo == "supertweaker-baseline-restore" {
-                    CommandResult::fail(1, "", "raw undo missing and no generic restore", None)
+                    let check = match op {
+                        Op::Command { check, .. } => check.as_str(),
+                        _ => "",
+                    };
+                    crate::raw_restore::restore_raw(check, apply, snapshot)
                 } else if undo.starts_with("supertweaker-") {
                     CommandResult::fail(1, "", "engine-only undo cannot run as raw shell", None)
                 } else {
@@ -216,10 +220,7 @@ impl Backend for NativeBackend {
             snap.value.clone()
         });
         result.stdout = match op {
-            Op::Registry { path, name, .. } => {
-                let q = query_registry(path, name);
-                q.stdout
-            }
+            Op::Registry { .. } => snap.value.clone(),
             Op::Command { check, .. } if !check.is_empty() => run_shell(check, TIMEOUT).stdout,
             Op::MarkerBlock { path, .. } => fs::read_to_string(path).unwrap_or_default(),
             _ => result.stdout,
@@ -251,12 +252,18 @@ fn capture_registry(path: &str, name: &str) -> Result<Snapshot> {
     }
     let result = query_registry(path, name);
     if result.exit_code != 0 {
-        return Ok(Snapshot {
-            kind: "registry".into(),
-            existed: false,
-            extra: format!("{path}|{name}"),
-            ..Snapshot::default()
-        });
+        if registry_missing(&result) {
+            return Ok(Snapshot {
+                kind: "registry".into(),
+                existed: false,
+                extra: format!("{path}|{name}"),
+                ..Snapshot::default()
+            });
+        }
+        return Err(Error::msg(format!(
+            "registry query failed for {path} {name}: {}",
+            result.stderr
+        )));
     }
     let (ty, value) =
         parse_reg_query(&result.stdout, name).unwrap_or(("REG_SZ".into(), String::new()));
@@ -278,37 +285,50 @@ fn query_registry(path: &str, name: &str) -> CommandResult {
     }
 }
 
-fn parse_reg_query(stdout: &str, name: &str) -> Option<(String, String)> {
-    let needle = if name.is_empty() { "(Default)" } else { name };
+pub fn parse_reg_query(stdout: &str, name: &str) -> Option<(String, String)> {
     for line in stdout.lines() {
-        let trimmed = line.trim();
-        if !trimmed.to_lowercase().starts_with(&needle.to_lowercase()) {
+        let Some(idx) = line.find("REG_") else {
+            continue;
+        };
+        let label = line[..idx].trim();
+        if !name.is_empty() && !label.eq_ignore_ascii_case(name) {
             continue;
         }
-        let parts: Vec<&str> = trimmed.split_whitespace().collect();
-        if let Some(idx) = parts.iter().position(|p| p.starts_with("REG_")) {
-            let ty = parts[idx].to_string();
-            let value = parts.get(idx + 1..).unwrap_or(&[]).join(" ");
-            let value = if ty == "REG_DWORD" {
-                parse_dword(&value).unwrap_or(value)
-            } else {
-                value
-            };
-            return Some((ty, value));
-        }
+        // Default values are labeled "(Default)" or a localized equivalent.
+        // /ve queries only the default value, so the first REG_ line is enough.
+        let rest = line[idx..].trim();
+        let mut parts = rest.splitn(2, char::is_whitespace);
+        let ty = parts.next()?.to_string();
+        let raw = parts.next().unwrap_or("").trim();
+        let value = if ty == "REG_DWORD" || ty == "REG_QWORD" {
+            parse_hex_int(raw).unwrap_or_else(|| raw.to_string())
+        } else {
+            raw.to_string()
+        };
+        return Some((ty, value));
     }
     None
 }
 
-fn parse_dword(value: &str) -> Option<String> {
+fn registry_missing(result: &CommandResult) -> bool {
+    let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
+    result.exit_code == 1
+        && (blob.contains("unable to find")
+            || blob.contains("cannot find")
+            || blob.contains("не удается найти")
+            || blob.contains("не удаётся найти")
+            || blob.trim().is_empty())
+}
+
+fn parse_hex_int(value: &str) -> Option<String> {
     let trimmed = value.trim();
     if let Some(hex) = trimmed
         .strip_prefix("0x")
         .or_else(|| trimmed.strip_prefix("0X"))
     {
-        u32::from_str_radix(hex, 16).ok().map(|n| n.to_string())
+        u64::from_str_radix(hex, 16).ok().map(|n| n.to_string())
     } else {
-        trimmed.parse::<u32>().ok().map(|n| n.to_string())
+        trimmed.parse::<u64>().ok().map(|n| n.to_string())
     }
 }
 
@@ -337,6 +357,10 @@ fn delete_registry(path: &str, name: &str) -> CommandResult {
         return CommandResult::ok("skipped");
     }
     let reg = windows_system32("reg.exe");
+    let query = query_registry(path, name);
+    if query.exit_code != 0 && registry_missing(&query) {
+        return CommandResult::ok("registry value already absent");
+    }
     if name.is_empty() {
         run_argv(&reg, &["delete", path, "/ve", "/f"], TIMEOUT)
     } else {
@@ -359,11 +383,26 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
     } else {
         run_argv("/usr/bin/defaults", &["read", domain, key], TIMEOUT)
     };
+    let actual_type = if result.exit_code == 0 {
+        let typed = if domain == "-g" || domain == "NSGlobalDomain" {
+            run_argv("/usr/bin/defaults", &["read-type", "-g", key], TIMEOUT)
+        } else {
+            run_argv("/usr/bin/defaults", &["read-type", domain, key], TIMEOUT)
+        };
+        typed
+            .stdout
+            .split_whitespace()
+            .last()
+            .unwrap_or(value_type)
+            .to_string()
+    } else {
+        value_type.to_string()
+    };
     Ok(Snapshot {
         kind: "defaults".into(),
         existed: result.exit_code == 0,
         value: result.stdout.trim().to_string(),
-        value_type: value_type.to_string(),
+        value_type: actual_type,
         extra: format!("{domain}|{key}"),
     })
 }
@@ -425,9 +464,24 @@ fn delete_defaults(domain: &str, key: &str, killall: &[String]) -> CommandResult
 
 fn capture_gsettings(schema: &str, key: &str) -> Result<Snapshot> {
     let result = run_argv("gsettings", &["get", schema, key], TIMEOUT);
+    if result.exit_code != 0 {
+        let blob = format!("{} {}", result.stdout, result.stderr).to_lowercase();
+        if blob.contains("no such schema") || blob.contains("no such key") {
+            return Ok(Snapshot {
+                kind: "gsettings".into(),
+                existed: false,
+                extra: format!("{schema}|{key}"),
+                ..Snapshot::default()
+            });
+        }
+        return Err(Error::msg(format!(
+            "gsettings get failed for {schema} {key}: {}",
+            result.stderr
+        )));
+    }
     Ok(Snapshot {
         kind: "gsettings".into(),
-        existed: result.exit_code == 0,
+        existed: true,
         value: result.stdout.trim().to_string(),
         extra: format!("{schema}|{key}"),
         ..Snapshot::default()
@@ -499,30 +553,118 @@ fn restore_sysctl(
 }
 
 fn capture_file(path: &str) -> Result<Snapshot> {
-    match fs::read_to_string(path) {
-        Ok(contents) => Ok(Snapshot {
-            kind: "file".into(),
-            existed: true,
-            value: contents,
-            extra: path.to_string(),
-            ..Snapshot::default()
-        }),
-        Err(_) => Ok(Snapshot {
+    let target = Path::new(path);
+    match fs::symlink_metadata(target) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Snapshot {
             kind: "file".into(),
             existed: false,
             extra: path.to_string(),
             ..Snapshot::default()
         }),
+        Err(err) => Err(err.into()),
+        Ok(meta) if meta.file_type().is_symlink() => {
+            let link = fs::read_link(target)?;
+            Ok(Snapshot {
+                kind: "symlink".into(),
+                existed: true,
+                value: link.to_string_lossy().into_owned(),
+                extra: path.to_string(),
+                ..Snapshot::default()
+            })
+        }
+        Ok(meta) => {
+            let bytes = fs::read(target)?;
+            let mode = file_mode(&meta);
+            match String::from_utf8(bytes) {
+                Ok(contents) => Ok(Snapshot {
+                    kind: "file".into(),
+                    existed: true,
+                    value: contents,
+                    value_type: mode.to_string(),
+                    extra: path.to_string(),
+                }),
+                Err(err) => Ok(Snapshot {
+                    kind: "file-bytes".into(),
+                    existed: true,
+                    value: hex_encode(err.as_bytes()),
+                    value_type: mode.to_string(),
+                    extra: path.to_string(),
+                }),
+            }
+        }
     }
 }
 
+fn file_mode(meta: &fs::Metadata) -> u32 {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        meta.permissions().mode() & 0o777
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = meta;
+        0o644
+    }
+}
+
+fn hex_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push_str(&format!("{byte:02x}"));
+    }
+    out
+}
+
+fn hex_decode(text: &str) -> Result<Vec<u8>> {
+    if text.len() % 2 != 0 {
+        return Err(Error::msg("invalid hex snapshot"));
+    }
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).map_err(|e| Error::msg(e.to_string())))
+        .collect()
+}
+
 fn write_file(path: &str, contents: &str, mode: u32, privileged: bool) -> Result<CommandResult> {
-    let target = PathBuf::from(path);
+    write_bytes(path, contents.as_bytes(), mode, privileged)
+}
+
+fn write_bytes(path: &str, contents: &[u8], mode: u32, privileged: bool) -> Result<CommandResult> {
+    let requested = PathBuf::from(path);
+    let target = if requested
+        .symlink_metadata()
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+    {
+        fs::canonicalize(&requested).unwrap_or(requested.clone())
+    } else {
+        requested
+    };
     if let Some(parent) = target.parent() {
         fs::create_dir_all(parent)?;
     }
-    let tmp = target.with_extension("supertweaker-tmp");
-    fs::write(&tmp, contents)?;
+    let tmp = target.with_file_name(format!(
+        ".{}.supertweaker-{}-{}",
+        target
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("file"),
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    {
+        use std::io::Write;
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&tmp)?;
+        file.write_all(contents)?;
+        file.sync_all()?;
+    }
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -534,7 +676,6 @@ fn write_file(path: &str, contents: &str, mode: u32, privileged: bool) -> Result
             }
         }
     }
-    let _ = mode;
     let _ = privileged;
     fs::rename(&tmp, &target)?;
     Ok(CommandResult::ok(path.to_string()))
@@ -548,11 +689,40 @@ fn delete_file(path: &str, _privileged: bool) -> Result<CommandResult> {
 }
 
 fn restore_file(path: &str, snapshot: &Snapshot, privileged: bool) -> Result<CommandResult> {
-    if snapshot.existed {
-        write_file(path, &snapshot.value, 0o644, privileged)
-    } else {
-        delete_file(path, privileged)
+    if !snapshot.existed {
+        return delete_file(path, privileged);
     }
+    if snapshot.kind == "symlink" {
+        let _ = fs::remove_file(path);
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&snapshot.value, path)?;
+            return Ok(CommandResult::ok("symlink restored"));
+        }
+        #[cfg(not(unix))]
+        {
+            return write_file(path, &snapshot.value, 0o644, privileged);
+        }
+    }
+    let mode = snapshot.value_type.parse::<u32>().unwrap_or(0o644);
+    if snapshot.kind == "file-bytes" {
+        let bytes = hex_decode(&snapshot.value)?;
+        write_bytes(path, &bytes, mode, privileged)
+    } else {
+        write_file(path, &snapshot.value, mode, privileged)
+    }
+}
+
+fn restore_marker(path: &str, start: &str, end: &str, privileged: bool) -> Result<CommandResult> {
+    let current = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(CommandResult::ok("hosts file absent"));
+        }
+        Err(err) => return Err(err.into()),
+    };
+    let stripped = strip_block(&current, start, end)?;
+    write_file(path, &stripped, 0o644, privileged)
 }
 
 fn apply_marker(
@@ -622,12 +792,26 @@ fn capture_service(manager: &str, name: &str) -> Result<Snapshot> {
             ..Snapshot::default()
         });
     }
-    let enabled = run_argv("systemctl", &["is-enabled", name], TIMEOUT);
-    let active = run_argv("systemctl", &["is-active", name], TIMEOUT);
+    let shown = run_argv(
+        "systemctl",
+        &[
+            "show",
+            "-p",
+            "UnitFileState",
+            "-p",
+            "ActiveState",
+            "--value",
+            name,
+        ],
+        TIMEOUT,
+    );
+    let mut lines = shown.stdout.lines();
+    let unit = lines.next().unwrap_or("").trim();
+    let active = lines.next().unwrap_or("").trim();
     Ok(Snapshot {
         kind: "service".into(),
-        existed: true,
-        value: format!("{}|{}", enabled.stdout.trim(), active.stdout.trim()),
+        existed: shown.exit_code == 0,
+        value: format!("{unit}|{active}"),
         extra: manager.to_string(),
         ..Snapshot::default()
     })
@@ -661,25 +845,47 @@ fn apply_service(manager: &str, name: &str, action: &str) -> CommandResult {
 
 fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandResult {
     if manager == "windows" {
-        let start = if snapshot.value.to_lowercase().contains("disabled") {
-            "disabled"
-        } else if snapshot.value.to_lowercase().contains("demand") {
-            "demand"
-        } else {
-            "auto"
+        let start = windows_start_type(&snapshot.value);
+        return match start {
+            4 => apply_service(manager, name, "disable"),
+            3 => apply_service(manager, name, "demand"),
+            _ => apply_service(manager, name, "enable"),
         };
-        return apply_service(
-            manager,
-            name,
-            if start == "auto" { "enable" } else { start },
-        );
     }
-    let enabled = snapshot.value.split('|').next().unwrap_or("");
-    if enabled.contains("enabled") {
-        apply_service(manager, name, "enable-now")
+    let mut parts = snapshot.value.split('|');
+    let unit = parts.next().unwrap_or("");
+    let active = parts.next().unwrap_or("");
+    let result = match unit {
+        "enabled" | "enabled-runtime" => apply_service(manager, name, "enable"),
+        "disabled" => apply_service(manager, name, "disable"),
+        "masked" => run_argv("systemctl", &["mask", name], TIMEOUT),
+        // static, indirect, generated: do not rewrite the unit file state.
+        _ => CommandResult::ok(format!("left unit state {unit}")),
+    };
+    if result.exit_code != 0 {
+        return result;
+    }
+    if active == "active" {
+        run_argv("systemctl", &["start", name], TIMEOUT)
+    } else if active == "inactive" || active == "failed" {
+        run_argv("systemctl", &["stop", name], TIMEOUT)
     } else {
-        apply_service(manager, name, "disable-now")
+        result
     }
+}
+
+fn windows_start_type(text: &str) -> u32 {
+    for line in text.lines() {
+        let upper = line.to_ascii_uppercase();
+        if upper.contains("START_TYPE") {
+            for token in line.split_whitespace() {
+                if let Ok(n) = token.parse::<u32>() {
+                    return n;
+                }
+            }
+        }
+    }
+    2
 }
 
 fn capture_task(name: &str) -> Result<Snapshot> {
@@ -692,11 +898,17 @@ fn capture_task(name: &str) -> Result<Snapshot> {
         });
     }
     let sch = windows_system32("schtasks.exe");
-    let result = run_argv(&sch, &["/Query", "/TN", name, "/FO", "LIST"], TIMEOUT);
+    let result = run_argv(&sch, &["/Query", "/TN", name, "/XML"], TIMEOUT);
+    let enabled = result.stdout.contains("<Enabled>true</Enabled>")
+        || result.stdout.contains("<Enabled>True</Enabled>");
     Ok(Snapshot {
         kind: "scheduled_task".into(),
         existed: result.exit_code == 0,
-        value: result.stdout,
+        value: if enabled {
+            "enabled".into()
+        } else {
+            "disabled".into()
+        },
         extra: name.to_string(),
         ..Snapshot::default()
     })
@@ -717,9 +929,4 @@ fn apply_task(name: &str, enable: bool) -> CommandResult {
         ],
         TIMEOUT,
     )
-}
-
-#[allow(dead_code)]
-fn dword_re() -> Regex {
-    Regex::new(r"0x[0-9a-fA-F]+").unwrap()
 }

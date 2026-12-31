@@ -72,4 +72,19 @@ final class EngineTests: XCTestCase {
         XCTAssertFalse(result.stdout.contains("supertweaker-baseline-restore"))
         XCTAssertTrue(result.stdout.contains("defaults write com.apple.dock show-process-indicators"))
     }
+
+    func testCoreClientParsesRealStatusJson() throws {
+        let root = catalog.deletingLastPathComponent()
+        let candidates = [
+            root.appendingPathComponent("core/target/release/supertweaker"),
+            root.appendingPathComponent("core/target/debug/supertweaker"),
+        ]
+        guard candidates.contains(where: { FileManager.default.isExecutableFile(atPath: $0.path) }) else {
+            throw XCTSkip("build the shared core before the client JSON test")
+        }
+        setenv("SUPERTWEAKER_CATALOG", catalog.path, 1)
+        setenv("SUPERTWEAKER_BACKEND", "fake", 1)
+        let map = CoreClient.statusMany(ids: ["mac_finder_show_all_extensions", "mac_dock_show_process_indicators"])
+        XCTAssertNotNil(map["mac_finder_show_all_extensions"], "CoreClient did not parse core JSON")
+    }
 }

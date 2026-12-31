@@ -17783,7 +17783,7 @@
     "control": "toggle",
     "check_applied": "0x1",
     "applies_to": [
-      "win11"
+      "win11-24h2"
     ],
     "ui_category": "tools",
     "name": {

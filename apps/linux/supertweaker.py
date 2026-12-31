@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import platform
 import shutil
 import subprocess
@@ -254,6 +255,8 @@ class SuperTweakerApp(Adw.Application):
         self.quick_apply_btn: Gtk.Button | None = None
         self.make_snapshot = True
         self.rights_banner = ""
+        self.core_banner = ""
+        self.busy = False
         self.skipped_admin: list[str] = []
         self.baseline_ready = False
         self.css_provider: Gtk.CssProvider | None = None
@@ -433,8 +436,26 @@ class SuperTweakerApp(Adw.Application):
 
     def refresh_visible_status(self) -> bool:
         visible = [item["id"] for item in self.visible_items() if item.get("control_type") != "info"]
-        self.status.update(status_many(visible))
-        self.rebuild()
+
+        def work() -> None:
+            try:
+                found = status_many(visible)
+                error = ""
+            except Exception as exc:  # noqa: BLE001
+                found, error = {}, str(exc)
+
+            def done() -> bool:
+                if error:
+                    self.core_banner = "Ядро не найдено / неверный ответ"
+                else:
+                    self.core_banner = ""
+                    self.status.update(found)
+                self.rebuild()
+                return False
+
+            GLib.idle_add(done)
+
+        threading.Thread(target=work, daemon=True).start()
         return False
 
     def rebuild(self) -> None:
@@ -446,6 +467,21 @@ class SuperTweakerApp(Adw.Application):
         self.stack.set_visible_child_name("page")
 
     def build_page(self) -> Gtk.Widget:
+        if self.core_banner:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            banner.set_margin_start(12)
+            banner.set_margin_end(12)
+            banner.set_margin_top(8)
+            label = Gtk.Label(label=self.core_banner, wrap=True, xalign=0)
+            label.set_hexpand(True)
+            retry = Gtk.Button(label=t("retry"))
+            retry.connect("clicked", lambda *_: self.refresh_visible_status())
+            banner.append(label)
+            banner.append(retry)
+            box.append(banner)
+            box.append(self.page_body())
+            return box
         if self.rights_banner:
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
             banner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -736,6 +772,18 @@ class SuperTweakerApp(Adw.Application):
         self.run_batch(user, admin=admin)
 
     def run_batch(self, user: list[dict], admin: list[dict]) -> None:
+        if self.busy:
+            return
+        self.busy = True
+        total = len(user) + len(admin)
+        self.core_banner = f"0 / {total}"
+
+        def work() -> None:
+            self._run_batch_sync(user, admin)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _run_batch_sync(self, user: list[dict], admin: list[dict]) -> None:
         for item in user:
             result = apply_tweak(item["id"], "apply")
             if result.get("exitCode") != 0:
@@ -758,7 +806,10 @@ class SuperTweakerApp(Adw.Application):
                     else:
                         self.errors.pop(tweak_id, None)
                         self.status[tweak_id] = "applied"
-        self.rebuild()
+        self.busy = False
+        if self.core_banner.endswith(str(len(user) + len(admin))) or " / " in self.core_banner:
+            self.core_banner = ""
+        GLib.idle_add(self.rebuild)
 
     def retry_rights(self) -> None:
         ids = list(self.skipped_admin)

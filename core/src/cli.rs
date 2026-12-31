@@ -30,11 +30,23 @@ pub fn run(args: &[String]) -> i32 {
 
 fn run_inner(args: &[String]) -> Result<i32> {
     let mut rest: Vec<String> = args.iter().skip(1).cloned().collect();
-    if rest.first().map(|s| s.as_str()) == Some("--helper") {
-        rest.remove(0);
+    rest.retain(|arg| arg != "--cli");
+    if let Some(pos) = rest.iter().position(|arg| arg == "--helper") {
+        rest.remove(pos);
+        let mut out_path = None;
+        if let Some(idx) = rest.iter().position(|arg| arg == "--out") {
+            if idx + 1 < rest.len() {
+                out_path = Some(rest[idx + 1].clone());
+                rest.drain(idx..=idx + 1);
+            }
+        }
         let (op, ids) = parse_helper_args(&rest)?;
         let response = run_helper(&op, &ids)?;
-        println!("{}", serde_json::to_string(&response)?);
+        let text = serde_json::to_string(&response)?;
+        if let Some(path) = out_path {
+            fs::write(path, &text)?;
+        }
+        println!("{text}");
         return Ok(response.exit_code);
     }
 
@@ -58,7 +70,11 @@ fn run_inner(args: &[String]) -> Result<i32> {
                 rest.drain(i..=i + 1);
             }
             "--os" if i + 1 < rest.len() => {
-                os_name = rest[i + 1].clone();
+                let requested = rest[i + 1].clone();
+                if !matches!(requested.as_str(), "windows" | "macos" | "linux") {
+                    return Err(Error::msg(format!("unknown os {requested}")));
+                }
+                os_name = requested;
                 rest.drain(i..=i + 1);
             }
             _ => i += 1,
@@ -175,25 +191,25 @@ fn cmd_list(args: &[String], lang: &str, os_name: &str, json: bool, fake: bool) 
                 tweak.id,
                 tweak.title.text(lang),
                 tweak.ui_category,
-                tweak.risk
+                if tweak.raw_fallback {
+                    "raw"
+                } else {
+                    "declarative"
+                }
             );
         }
     }
     Ok(0)
 }
 
-fn cmd_show(args: &[String], os_name: &str, json: bool, fake: bool) -> Result<i32> {
+fn cmd_show(args: &[String], os_name: &str, _json: bool, fake: bool) -> Result<i32> {
     if args.is_empty() {
         eprintln!("show <id>");
         return Ok(2);
     }
     let catalog = load_catalog(os_name, fake)?;
     let tweak = catalog.get(&args[0])?;
-    if json {
-        println!("{}", serde_json::to_string_pretty(tweak)?);
-    } else {
-        println!("{}", serde_json::to_string_pretty(tweak)?);
-    }
+    println!("{}", serde_json::to_string_pretty(tweak)?);
     Ok(0)
 }
 

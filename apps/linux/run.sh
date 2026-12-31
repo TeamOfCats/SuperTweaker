@@ -19,6 +19,12 @@ if [[ "${1:-}" =~ ^(list|show|apply|revert|status|preset|export|version|help|--h
     echo "supertweaker core binary not found; run cargo build --release in core/" >&2
     exit 1
   fi
+  if [[ "${1:-}" == "--helper" ]]; then
+    exec "$bin" "$@"
+  fi
+  if [[ "${1:-}" == "--cli" ]]; then
+    shift
+  fi
   exec "$bin" --os linux "$@"
 fi
 exec python3 ./supertweaker.py "$@"

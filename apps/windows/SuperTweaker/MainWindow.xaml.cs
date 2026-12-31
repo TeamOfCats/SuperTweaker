@@ -419,11 +419,21 @@ public partial class MainWindow : MicaWPF.Controls.MicaWindow
             items = items.Where(t => t.UiCategory == _page);
         }
         var visible = items.Where(t => t.ControlType != "info").Select(t => t.Id).ToList();
-        foreach (var pair in CoreClient.StatusMany(visible))
+        Task.Run(() =>
         {
-            _status[pair.Key] = pair.Value;
-        }
-        Render();
+            Dictionary<string, string> found;
+            try { found = CoreClient.StatusMany(visible); }
+            catch (Exception ex)
+            {
+                Dispatcher.Invoke(() => MessageBox.Show(ex.Message, _lang == "ru" ? "Ядро не найдено / неверный ответ" : "Core missing or invalid response"));
+                return;
+            }
+            Dispatcher.Invoke(() =>
+            {
+                foreach (var pair in found) _status[pair.Key] = pair.Value;
+                Render();
+            });
+        });
     }
 
     private void UndoTweak(Tweak tweak)

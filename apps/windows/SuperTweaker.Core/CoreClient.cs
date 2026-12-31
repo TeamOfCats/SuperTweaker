@@ -1,33 +1,30 @@
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SuperTweaker.Core;
 
 public static class CoreClient
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+    };
+
     public static string FindBinary()
     {
         var names = new[] { "supertweaker.exe", "supertweaker" };
-        var roots = new List<string>
+        var roots = new List<string> { AppContext.BaseDirectory };
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
         {
-            AppContext.BaseDirectory,
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "core", "target", "release")),
-            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "core", "target", "debug")),
-        };
+            roots.Add(Path.Combine(dir.FullName, "core", "target", "release"));
+            roots.Add(Path.Combine(dir.FullName, "core", "target", "debug"));
+        }
         foreach (var root in roots)
         {
             foreach (var name in names)
             {
-                var candidate = Path.Combine(root, name);
-                if (File.Exists(candidate)) return candidate;
-            }
-        }
-        var path = Environment.GetEnvironmentVariable("PATH") ?? "";
-        foreach (var dir in path.Split(Path.PathSeparator))
-        {
-            foreach (var name in names)
-            {
-                var candidate = Path.Combine(dir, name);
+                var candidate = Path.GetFullPath(Path.Combine(root, name));
                 if (File.Exists(candidate)) return candidate;
             }
         }
@@ -71,59 +68,59 @@ public static class CoreClient
         return proc.ExitCode;
     }
 
-    public static void ElevateHelper(IEnumerable<string> ids, string op)
+    public static HelperResponse ElevateHelper(IEnumerable<string> ids, string op)
     {
+        if (op is not ("apply" or "restore" or "status"))
+        {
+            throw new InvalidOperationException("invalid helper op");
+        }
+        var outPath = Path.Combine(Path.GetTempPath(), $"supertweaker-helper-{Guid.NewGuid():N}.json");
         var psi = new ProcessStartInfo
         {
             FileName = FindBinary(),
             UseShellExecute = true,
             Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
         };
         psi.ArgumentList.Add("--helper");
         psi.ArgumentList.Add(op);
         psi.ArgumentList.Add(string.Join(",", ids));
+        psi.ArgumentList.Add("--out");
+        psi.ArgumentList.Add(outPath);
         using var proc = Process.Start(psi) ?? throw new InvalidOperationException("elevation cancelled");
         proc.WaitForExit();
+        try
+        {
+            if (File.Exists(outPath))
+            {
+                var text = File.ReadAllText(outPath);
+                var parsed = JsonSerializer.Deserialize<HelperResponse>(text, JsonOptions);
+                if (parsed != null) return parsed;
+            }
+        }
+        finally
+        {
+            try { File.Delete(outPath); } catch { /* best effort */ }
+        }
         if (proc.ExitCode != 0)
         {
             throw new InvalidOperationException($"elevated helper exited with {proc.ExitCode}");
         }
+        return new HelperResponse { ExitCode = proc.ExitCode };
     }
 
     public static string Export(IEnumerable<string> ids, string dest, string shell = "ps1")
     {
         var args = new List<string> { "--os", "windows", "export", "--shell", shell, "--out", dest };
         args.AddRange(ids);
-        var psi = new ProcessStartInfo
-        {
-            FileName = FindBinary(),
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var arg in args) psi.ArgumentList.Add(arg);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("export failed");
-        var stdout = proc.StandardOutput.ReadToEnd();
-        var stderr = proc.StandardError.ReadToEnd();
-        proc.WaitForExit();
-        if (proc.ExitCode != 0) throw new InvalidOperationException(stderr);
+        var (code, stdout, stderr) = RunProcess(args);
+        if (code != 0) throw new InvalidOperationException(stderr);
         return stdout.Trim();
     }
 
     private static JsonBatch RunJson(List<string> args)
     {
-        var psi = new ProcessStartInfo
-        {
-            FileName = FindBinary(),
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        foreach (var arg in args) psi.ArgumentList.Add(arg);
-        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("failed to start core");
-        var stdout = proc.StandardOutput.ReadToEnd();
-        var stderr = proc.StandardError.ReadToEnd();
-        proc.WaitForExit();
+        var (code, stdout, stderr) = RunProcess(args);
         if (string.IsNullOrWhiteSpace(stdout))
         {
             return new JsonBatch
@@ -131,16 +128,46 @@ public static class CoreClient
                 Ok = false,
                 Results = new List<CommandResult>
                 {
-                    new() { ExitCode = proc.ExitCode == 0 ? 1 : proc.ExitCode, Stderr = stderr },
+                    new() { ExitCode = code == 0 ? 1 : code, Stderr = string.IsNullOrWhiteSpace(stderr) ? "empty core response" : stderr },
                 },
             };
         }
-        return JsonSerializer.Deserialize<JsonBatch>(stdout) ?? new JsonBatch();
+        return JsonSerializer.Deserialize<JsonBatch>(stdout, JsonOptions) ?? new JsonBatch();
+    }
+
+    private static (int Code, string Stdout, string Stderr) RunProcess(List<string> args)
+    {
+        var psi = new ProcessStartInfo
+        {
+            FileName = FindBinary(),
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true,
+        };
+        foreach (var arg in args) psi.ArgumentList.Add(arg);
+        psi.Environment["SUPERTWEAKER_ALLOW_MANUAL"] = "1";
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("failed to start core");
+        var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+        var stderrTask = proc.StandardError.ReadToEndAsync();
+        if (!proc.WaitForExit(120_000))
+        {
+            try { proc.Kill(entireProcessTree: true); } catch { /* ignore */ }
+            throw new TimeoutException("core timed out");
+        }
+        return (proc.ExitCode, stdoutTask.GetAwaiter().GetResult(), stderrTask.GetAwaiter().GetResult());
     }
 
     private sealed class JsonBatch
     {
-        public bool Ok { get; set; }
-        public List<CommandResult> Results { get; set; } = new();
+        [JsonPropertyName("ok")] public bool Ok { get; set; }
+        [JsonPropertyName("results")] public List<CommandResult> Results { get; set; } = new();
     }
+}
+
+public sealed class HelperResponse
+{
+    [JsonPropertyName("exitCode")] public int ExitCode { get; set; }
+    [JsonPropertyName("results")] public List<CommandResult> Results { get; set; } = new();
+    [JsonPropertyName("stderr")] public string? Stderr { get; set; }
 }

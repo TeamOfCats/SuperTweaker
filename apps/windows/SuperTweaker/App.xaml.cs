@@ -14,6 +14,9 @@ public partial class App : Application
     [DllImport("kernel32.dll")]
     private static extern bool AttachConsole(int dwProcessId);
 
+    [DllImport("kernel32.dll")]
+    private static extern bool FreeConsole();
+
     protected override void OnStartup(StartupEventArgs e)
     {
         if (e.Args.Length >= 1 && e.Args[0] == "--helper")
@@ -39,7 +42,9 @@ public partial class App : Application
             var args = e.Args.Where(a => a != "--cli").ToArray();
             try
             {
-                Shutdown(CoreClient.RunCli(args));
+                var code = CoreClient.RunCli(args);
+                FreeConsole();
+                Shutdown(code);
             }
             catch (Exception ex)
             {

@@ -41,12 +41,12 @@ public sealed class Preset
 
 public sealed class CommandResult
 {
-    public string TweakId { get; set; } = "";
-    public string Op { get; set; } = "";
-    public int ExitCode { get; set; }
-    public string Stdout { get; set; } = "";
-    public string Stderr { get; set; } = "";
-    public string? ExceptionType { get; set; }
+    [JsonPropertyName("tweakId")] public string TweakId { get; set; } = "";
+    [JsonPropertyName("op")] public string Op { get; set; } = "";
+    [JsonPropertyName("exitCode")] public int ExitCode { get; set; }
+    [JsonPropertyName("stdout")] public string Stdout { get; set; } = "";
+    [JsonPropertyName("stderr")] public string Stderr { get; set; } = "";
+    [JsonPropertyName("exceptionType")] public string? ExceptionType { get; set; }
     public string Timestamp { get; set; } = DateTimeOffset.Now.ToString("o");
     [JsonPropertyName("status")] public string? Status { get; set; }
     [JsonPropertyName("dryRun")] public bool DryRun { get; set; }

@@ -436,8 +436,33 @@ struct ContentView: View {
             }
             Button(lang == "ru" ? "Восстановить" : "Restore") {
                 let ids = applied.filter { engine?.tweaks[$0]?.reversible == true }
-                for id in ids { _ = CoreClient.apply(id: id, op: "restore") }
-                refreshVisibleStatus()
+                let adminIds = ids.filter { engine?.tweaks[$0]?.requires_admin == true }
+                let userIds = ids.filter { engine?.tweaks[$0]?.requires_admin != true }
+                if !adminIds.isEmpty {
+                    let alert = NSAlert()
+                    alert.messageText = lang == "ru" ? "Нужны права администратора" : "Administrator rights required"
+                    alert.informativeText = lang == "ru"
+                        ? "Откат системных твиков запросит пароль администратора."
+                        : "Restoring system tweaks will ask for an administrator password."
+                    alert.addButton(withTitle: lang == "ru" ? "Запросить права" : "Request rights")
+                    alert.addButton(withTitle: lang == "ru" ? "Отмена" : "Cancel")
+                    if alert.runModal() != .alertFirstButtonReturn { return }
+                }
+                Task.detached {
+                    for id in userIds {
+                        let result = CoreClient.apply(id: id, op: "restore")
+                        if result.exitCode != 0 {
+                            await MainActor.run { errorText = result.stderr }
+                        }
+                    }
+                    if !adminIds.isEmpty {
+                        let result = CoreClient.elevate(ids: Array(adminIds), op: "restore")
+                        if result.exitCode != 0 {
+                            await MainActor.run { errorText = result.stderr.isEmpty ? "restore failed" : result.stderr }
+                        }
+                    }
+                    await MainActor.run { refreshVisibleStatus() }
+                }
             }
             Button(lang == "ru" ? "Удалить" : "Delete") {
                 let url = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/SuperTweaker/baseline.json")
@@ -599,12 +624,16 @@ struct ContentView: View {
     private func refreshVisibleStatus() {
         guard let engine else { return }
         let ids = filteredTweaks().map(\.id)
-        let statuses = CoreClient.statusMany(ids: ids)
-        for id in ids {
-            if statuses[id] == "applied" {
-                applied.insert(id)
-            } else {
-                applied.remove(id)
+        Task.detached {
+            let statuses = CoreClient.statusMany(ids: ids)
+            await MainActor.run {
+                for id in ids {
+                    if statuses[id] == "applied" {
+                        applied.insert(id)
+                    } else {
+                        applied.remove(id)
+                    }
+                }
             }
         }
     }

@@ -12,11 +12,6 @@ public enum CoreClient {
         candidates.append(argv0.appendingPathComponent("../../../core/target/release/supertweaker"))
         candidates.append(argv0.appendingPathComponent("../../../core/target/debug/supertweaker"))
         candidates.append(argv0.appendingPathComponent("../../../../core/target/debug/supertweaker"))
-        if let path = ProcessInfo.processInfo.environment["PATH"] {
-            for dir in path.split(separator: ":") {
-                candidates.append(URL(fileURLWithPath: String(dir)).appendingPathComponent("supertweaker"))
-            }
-        }
         return candidates.first { fm.isExecutableFile(atPath: $0.path) }
     }
 
@@ -27,18 +22,21 @@ public enum CoreClient {
         let proc = Process()
         proc.executableURL = bin
         proc.arguments = args
+        var env = ProcessInfo.processInfo.environment
+        env["SUPERTWEAKER_ALLOW_MANUAL"] = "1"
+        proc.environment = env
         let out = Pipe()
         let err = Pipe()
         proc.standardOutput = out
         proc.standardError = err
         do {
             try proc.run()
-            proc.waitUntilExit()
         } catch {
             return (1, "", error.localizedDescription)
         }
         let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         let stderr = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        proc.waitUntilExit()
         return (proc.terminationStatus, stdout, stderr)
     }
 
@@ -84,8 +82,11 @@ public enum CoreClient {
         guard let bin = binaryURL() else {
             return CommandResult(tweakId: ids.first ?? "", op: op, exitCode: 1, stdout: "", stderr: "core binary missing", exceptionType: nil, timestamp: "")
         }
+        guard ["apply", "restore", "status"].contains(op) else {
+            return CommandResult(tweakId: ids.first ?? "", op: op, exitCode: 2, stdout: "", stderr: "invalid helper op", exceptionType: nil, timestamp: "")
+        }
         let joined = ids.joined(separator: ",")
-        let command = "\(shellQuote(bin.path)) --helper \(op) \(shellQuote(joined))"
+        let command = "\(shellQuote(bin.path)) --helper \(shellQuote(op)) \(shellQuote(joined))"
         let script = "do shell script \(appleQuote(command)) with administrator privileges"
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
@@ -94,11 +95,12 @@ public enum CoreClient {
         let err = Pipe()
         proc.standardOutput = out
         proc.standardError = err
-        do { try proc.run(); proc.waitUntilExit() } catch {
+        do { try proc.run() } catch {
             return CommandResult(tweakId: ids.first ?? "", op: op, exitCode: 1, stdout: "", stderr: error.localizedDescription, exceptionType: nil, timestamp: "")
         }
         let stdout = String(data: out.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
         let stderr = String(data: err.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+        proc.waitUntilExit()
         return CommandResult(tweakId: ids.joined(separator: ","), op: op, exitCode: proc.terminationStatus, stdout: stdout, stderr: stderr, exceptionType: nil, timestamp: "")
     }
 
@@ -107,6 +109,12 @@ public enum CoreClient {
     }
 
     private static func appleQuote(_ value: String) -> String {
-        "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
+        let escaped = value
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+            .replacingOccurrences(of: "\n", with: "\\n")
+            .replacingOccurrences(of: "\r", with: "\\r")
+            .replacingOccurrences(of: "\t", with: "\\t")
+        return "\"" + escaped + "\""
     }
 }

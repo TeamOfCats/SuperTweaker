@@ -25,13 +25,15 @@ pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
             return Err(Error::Helper(format!("rejected id {id}")));
         }
     }
+    if !paths::is_privileged() {
+        return Err(Error::NeedsAdmin("helper".into()));
+    }
     let os_name = current_os_name();
-    // Helper loads the catalog only from the install location.
+    // Helper loads the catalog only from the install location and verifies its hash.
     let catalog_dir = paths::find_catalog_dir(os_name, Trust::Privileged)?;
     let mut engine = open_native(true)?;
-    if engine.catalog.dir != catalog_dir && paths::Trust::Privileged == Trust::Privileged {
-        // open_native already uses privileged catalog lookup.
-        let _ = catalog_dir;
+    if engine.catalog.dir != catalog_dir {
+        return Err(Error::Helper("helper catalog path mismatch".into()));
     }
     let mut results = Vec::new();
     let mut failed = 0;
@@ -54,6 +56,22 @@ pub fn run_helper(op: &str, ids: &[String]) -> Result<HelperResponse> {
             });
             failed += 1;
             continue;
+        }
+        if let Some(tweak) = engine.catalog.tweaks.get(&id) {
+            if !tweak.requires_admin {
+                results.push(CommandResult {
+                    tweak_id: id,
+                    op: op.to_string(),
+                    exit_code: 4,
+                    stdout: String::new(),
+                    stderr: "helper refuses user-level tweaks".into(),
+                    exception_type: None,
+                    dry_run: false,
+                    status: None,
+                });
+                failed += 1;
+                continue;
+            }
         }
         let result = engine.apply_one(&id, op, false);
         if result.exit_code != 0 {

@@ -17,24 +17,23 @@ def find_binary() -> Path:
         HERE / "supertweaker",
         ROOT / "core" / "target" / "release" / "supertweaker",
         ROOT / "core" / "target" / "debug" / "supertweaker",
-        Path("/usr/bin/supertweaker"),
-        Path("/usr/local/bin/supertweaker"),
     ]
-    which = shutil.which("supertweaker")
-    if which:
-        candidates.append(Path(which))
     for path in candidates:
-        if path.is_file() and os.access(path, os.X_OK):
-            return path
+        resolved = path.resolve()
+        if resolved.is_file() and os.access(resolved, os.X_OK):
+            return resolved
     raise FileNotFoundError("supertweaker core binary not found; build core/ with cargo build --release")
 
 
 def run_cli(args: list[str], check: bool = False) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    env["SUPERTWEAKER_ALLOW_MANUAL"] = "1"
     proc = subprocess.run(
         [str(find_binary()), *args],
         text=True,
         capture_output=True,
         check=False,
+        env=env,
     )
     if check and proc.returncode != 0:
         raise RuntimeError(proc.stderr or proc.stdout or f"core exited {proc.returncode}")
@@ -46,10 +45,16 @@ def mutate(ids: list[str], op: str, dry_run: bool = False) -> list[dict]:
     if dry_run:
         args.append("--dry-run")
     args.extend(ids)
-    proc = run_cli(args)
+    try:
+        proc = run_cli(args)
+    except FileNotFoundError as exc:
+        return [{"tweakId": tid, "exitCode": 1, "stderr": str(exc), "stdout": ""} for tid in ids]
     if not (proc.stdout or "").strip():
         return [{"tweakId": tid, "exitCode": proc.returncode or 1, "stderr": proc.stderr, "stdout": ""} for tid in ids]
-    payload = json.loads(proc.stdout)
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        return [{"tweakId": tid, "exitCode": 1, "stderr": f"invalid core JSON: {exc}", "stdout": proc.stdout} for tid in ids]
     return list(payload.get("results") or [])
 
 

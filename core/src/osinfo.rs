@@ -24,6 +24,9 @@ impl OsProfile {
         if applies_to.is_empty() {
             return true;
         }
+        if self.os_name == "macos" && applies_to.iter().any(|tag| tag.starts_with("macos")) {
+            return macos_range_matches(self, applies_to);
+        }
         if applies_to
             .iter()
             .any(|tag| self.tags.iter().any(|have| have == tag))
@@ -50,14 +53,17 @@ fn detect_windows() -> OsProfile {
         {
             label = String::from_utf8_lossy(&output.stdout).trim().to_string();
         }
-        let build = windows_build();
-        if build >= 22000 {
-            tags.push("win11".into());
-        } else {
-            tags.push("win10".into());
-        }
-        if build >= 26100 {
-            tags.push("win11-24h2".into());
+        match windows_build() {
+            Some(build) if build >= 22000 => {
+                tags.push("win11".into());
+                if build >= 26100 {
+                    tags.push("win11-24h2".into());
+                }
+            }
+            Some(_) => tags.push("win10".into()),
+            None => {
+                // Unknown build: do not guess win10 or win11.
+            }
         }
     }
     #[cfg(not(windows))]
@@ -73,19 +79,59 @@ fn detect_windows() -> OsProfile {
 }
 
 #[cfg(windows)]
-fn windows_build() -> u32 {
-    let output = Command::new(windows_cmd("cmd.exe"))
-        .args(["/C", "echo %CURRENT_BUILD%"])
-        .output();
-    if let Ok(out) = output {
-        let text = String::from_utf8_lossy(&out.stdout);
-        if let Ok(n) = text.trim().parse::<u32>() {
-            if n > 0 {
-                return n;
+fn windows_build() -> Option<u32> {
+    let output = Command::new(windows_cmd("reg.exe"))
+        .args([
+            "query",
+            r"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
+            "/v",
+            "CurrentBuildNumber",
+        ])
+        .output()
+        .ok()?;
+    let text = String::from_utf8_lossy(&output.stdout);
+    for line in text.lines() {
+        if !line.to_ascii_lowercase().contains("currentbuildnumber") {
+            continue;
+        }
+        if let Some(token) = line.split_whitespace().last() {
+            if let Ok(n) = token.parse::<u32>() {
+                if n > 0 {
+                    return Some(n);
+                }
             }
         }
     }
-    22000
+    None
+}
+
+fn macos_range_matches(profile: &OsProfile, applies_to: &[String]) -> bool {
+    let listed: Vec<u32> = applies_to
+        .iter()
+        .filter_map(|tag| tag.strip_prefix("macos")?.parse().ok())
+        .collect();
+    if listed.is_empty() {
+        return applies_to.iter().any(|tag| tag == "macos");
+    }
+    let Some(current) = profile
+        .tags
+        .iter()
+        .find_map(|tag| tag.strip_prefix("macos")?.parse::<u32>().ok())
+    else {
+        return false;
+    };
+    let min = *listed.iter().min().unwrap();
+    let max = *listed.iter().max().unwrap();
+    if current < min {
+        return false;
+    }
+    // Catalog tags macos13–15 / macos16 were written before Apple's jump to
+    // macOS 26. A listed maximum of 15 or 16 means "supported from min onward",
+    // not "must not run on a newer release".
+    if max >= 15 {
+        return true;
+    }
+    current <= max
 }
 
 #[cfg(windows)]

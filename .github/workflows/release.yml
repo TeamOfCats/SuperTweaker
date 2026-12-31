@@ -99,6 +99,18 @@ jobs:
       - name: Validate catalogs
         run: python3 tests/validate_catalogs.py
 
+      - name: Format and lint shared core
+        run: |
+          rustup component add rustfmt clippy
+          cargo fmt --manifest-path core/Cargo.toml --check
+          cargo clippy --manifest-path core/Cargo.toml --all-targets --locked -- -D warnings
+
+      - name: Audit shared core dependencies
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal
+          cargo +1.88.0 install cargo-audit --locked --version 0.23.0
+          cargo audit --file core/Cargo.lock
+
       - name: Test shared Rust core
         run: cargo test --manifest-path core/Cargo.toml --locked
 
@@ -289,6 +301,9 @@ jobs:
       - name: Test shared Rust core
         run: cargo test --manifest-path core/Cargo.toml --locked
 
+      - name: Build shared core for client tests
+        run: cargo build --manifest-path core/Cargo.toml --locked
+
       - name: Run macOS engine unit tests
         working-directory: apps/macos
         run: swift test
@@ -334,6 +349,7 @@ jobs:
           "$bin" --os macos --lang en
           "$bin" version
           "$bin" --os macos --fake apply --dry-run mac_finder_show_all_extensions
+          (cd apps/macos && swift test)
 
       - name: Package .app bundle
         env:
@@ -576,6 +592,8 @@ jobs:
           PY
           "dist/${pkg}/apps/linux/supertweaker" --os linux version
           "dist/${pkg}/apps/linux/run.sh" version
+          "dist/${pkg}/apps/linux/run.sh" --cli version
+          python3 tests/test_cli.py
           tar -C dist -czf "dist/${pkg}.tar.gz" "$pkg"
           tar -tzf "dist/${pkg}.tar.gz"
           ls -lh "dist/${pkg}.tar.gz"
