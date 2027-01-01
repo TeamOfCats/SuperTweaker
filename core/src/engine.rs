@@ -137,9 +137,10 @@ impl<B: Backend> Engine<B> {
         }
         if op == "apply" && !dry_run {
             for other in &tweak.conflicts_with {
-                if self.catalog.tweaks.contains_key(other) {
+                if let Ok(other_tweak) = self.catalog.get(other) {
+                    let other_tweak = other_tweak.clone();
                     let status = self.apply_one(other, "status", false);
-                    if status.status.as_deref() == Some("applied") {
+                    if conflict_is_applied(&other_tweak, &status) {
                         return Err(Error::msg(format!(
                             "{} conflicts with applied tweak {other}",
                             tweak.id
@@ -446,6 +447,40 @@ impl<B: Backend> Engine<B> {
     }
 }
 
+fn conflict_is_applied(tweak: &Tweak, status: &CommandResult) -> bool {
+    let command_op = tweak
+        .effective_ops()
+        .map(|ops| ops.iter().any(|op| matches!(op, Op::Command { .. })))
+        .unwrap_or(false);
+    if command_op {
+        if let Some(expected) = tweak.check_applied.as_deref() {
+            if !expected.is_empty() {
+                return command_expected_matches(&status.stdout, expected);
+            }
+        }
+    }
+    status.status.as_deref() == Some("applied")
+}
+
+pub fn command_expected_matches(stdout: &str, expected: &str) -> bool {
+    if values_match(stdout, expected) {
+        return true;
+    }
+    if expected.split_whitespace().count() < 2 {
+        return false;
+    }
+    let needle = collapse_ws(expected);
+    !needle.is_empty() && collapse_ws(stdout).contains(&needle)
+}
+
+fn collapse_ws(value: &str) -> String {
+    value
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
+}
+
 fn stdout_matches(tweak: &Tweak, op: &Op, result: &CommandResult) -> bool {
     if let Some(expected) = tweak.check_applied.as_deref() {
         if !expected.is_empty() && values_match(&result.stdout, expected) {
@@ -456,12 +491,37 @@ fn stdout_matches(tweak: &Tweak, op: &Op, result: &CommandResult) -> bool {
         }
     }
     match op {
+        Op::Registry { value, .. } if value.is_empty() => {
+            result.stdout.to_ascii_uppercase().contains("REG_SZ")
+        }
         Op::Registry { value, .. } => values_match(&result.stdout, value),
         Op::Defaults { value, .. } => values_match(&result.stdout, value),
         Op::Gsettings { value, .. } => values_match(&result.stdout, value),
         Op::Sysctl { value, .. } => values_match(&result.stdout, value),
         Op::MarkerBlock { start, .. } => result.stdout.contains(start),
+        Op::Service {
+            manager, action, ..
+        } => service_matches(manager, action, &result.stdout),
         _ => result.exit_code == 0,
+    }
+}
+
+fn service_matches(manager: &str, action: &str, stdout: &str) -> bool {
+    let upper = stdout.to_ascii_uppercase();
+    if manager == "windows" {
+        let disabled =
+            upper.contains("START_TYPE") && upper.split_whitespace().any(|tok| tok == "4");
+        return if action == "disable" {
+            disabled
+        } else {
+            !disabled
+        };
+    }
+    let unit = stdout.split('|').next().unwrap_or("").trim();
+    if action.starts_with("disable") {
+        unit == "disabled"
+    } else {
+        unit == "enabled" || unit == "enabled-runtime"
     }
 }
 

@@ -13901,10 +13901,18 @@
     "ops": [
       {
         "kind": "defaults",
-        "domain": "\"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\"",
+        "domain": "$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd",
         "key": "ActivityAdvertisingAllowed",
         "type": "bool",
-        "value": "false; defaults write \"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\" ActivityReceivingAllowed -bool false",
+        "value": "false",
+        "killall": []
+      },
+      {
+        "kind": "defaults",
+        "domain": "$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd",
+        "key": "ActivityReceivingAllowed",
+        "type": "bool",
+        "value": "false",
         "killall": []
       }
     ],
@@ -13916,7 +13924,8 @@
     "ci_status": "pending",
     "description_status": "ru-en",
     "options": [],
-    "manual_only": false
+    "manual_only": false,
+    "check_applied": "0"
   },
   {
     "id": "mac_network_disable_ipv6_wifi",
@@ -17421,136 +17430,6 @@
     "manual_only": false
   },
   {
-    "id": "mac_volume_menu_extra",
-    "category": "ui",
-    "title": {
-      "ru": "Иконка громкости в строке меню",
-      "en": "Volume icon in the menu bar"
-    },
-    "description": {
-      "ru": "Громкость доступна из строки меню.",
-      "en": "Volume is available from the menu bar."
-    },
-    "risk": "safe",
-    "reversible": true,
-    "requires_restart": "session",
-    "requires_admin": false,
-    "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
-    "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
-    "undo": "supertweaker-baseline-restore",
-    "tags": [
-      "ui",
-      "defaults",
-      "com.apple.systemuiserver"
-    ],
-    "control": "toggle",
-    "check_applied": "true",
-    "ui_category": "ui-explorer",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Иконка громкости в строке меню",
-      "en": "Volume icon in the menu bar",
-      "be": "Volume icon in the menu bar",
-      "uk": "Volume icon in the menu bar",
-      "ka": "Volume icon in the menu bar",
-      "kk": "Volume icon in the menu bar",
-      "lt": "Volume icon in the menu bar",
-      "et": "Volume icon in the menu bar",
-      "pl": "Volume icon in the menu bar",
-      "mn": "Volume icon in the menu bar",
-      "zh-Hans": "Volume icon in the menu bar"
-    },
-    "restore": "supertweaker-baseline-restore",
-    "status": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
-    "status_expected": "true",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "command",
-        "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume -bool true && killall Dock",
-        "undo": "supertweaker-baseline-restore",
-        "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.volume",
-        "raw": true
-      }
-    ],
-    "raw_fallback": true,
-    "source_url": "https://support.apple.com/guide/terminal/edit-property-lists-apda49a1bb2-577e-4721-8f25-ffc0836f6997/mac",
-    "verified_on": "",
-    "min_os": "12",
-    "max_os": "15",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
-    "id": "mac_time_machine_menu_extra",
-    "category": "ui",
-    "title": {
-      "ru": "Иконка Time Machine в строке меню",
-      "en": "Time Machine icon in the menu bar"
-    },
-    "description": {
-      "ru": "Статус резервного копирования виден в меню.",
-      "en": "Backup status is visible in the menu bar."
-    },
-    "risk": "safe",
-    "reversible": true,
-    "requires_restart": "session",
-    "requires_admin": false,
-    "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine",
-    "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool true && killall Dock",
-    "undo": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool false && killall Dock",
-    "tags": [
-      "ui",
-      "defaults",
-      "com.apple.systemuiserver"
-    ],
-    "control": "toggle",
-    "check_applied": "true",
-    "ui_category": "ui-explorer",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Иконка Time Machine в строке меню",
-      "en": "Time Machine icon in the menu bar",
-      "be": "Time Machine icon in the menu bar",
-      "uk": "Time Machine icon in the menu bar",
-      "ka": "Time Machine icon in the menu bar",
-      "kk": "Time Machine icon in the menu bar",
-      "lt": "Time Machine icon in the menu bar",
-      "et": "Time Machine icon in the menu bar",
-      "pl": "Time Machine icon in the menu bar",
-      "mn": "Time Machine icon in the menu bar",
-      "zh-Hans": "Time Machine icon in the menu bar"
-    },
-    "restore": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool false && killall Dock",
-    "status": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine",
-    "status_expected": "true",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "command",
-        "apply": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool true && killall Dock",
-        "undo": "defaults write com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine -bool false && killall Dock",
-        "check": "defaults read com.apple.systemuiserver NSStatusItem Visible com.apple.menuextra.TimeMachine",
-        "raw": true
-      }
-    ],
-    "raw_fallback": true,
-    "source_url": "https://support.apple.com/guide/terminal/edit-property-lists-apda49a1bb2-577e-4721-8f25-ffc0836f6997/mac",
-    "verified_on": "",
-    "min_os": "12",
-    "max_os": "15",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
     "id": "mac_airplay_menu_extra",
     "category": "ui",
     "title": {
@@ -19243,7 +19122,7 @@
     "requires_restart": "none",
     "requires_admin": false,
     "check": "defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
-    "apply": "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" ~/Library/Preferences/com.apple.Terminal.plist && /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" ~/Library/Preferences/com.apple.Terminal.plist",
+    "apply": "plist=\"$HOME/Library/Preferences/com.apple.Terminal.plist\"; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic\" \"$plist\" >/dev/null 2>&1 || /usr/libexec/PlistBuddy -c \"Add :'Window Settings' dict\" \"$plist\" >/dev/null 2>&1; /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic dict\" \"$plist\" >/dev/null 2>&1 || true; /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" \"$plist\" || /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic:ScrollbackLines integer 0\" \"$plist\"; /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" \"$plist\" || /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic:LimitScrollback bool false\" \"$plist\"",
     "undo": "supertweaker-baseline-restore",
     "tags": [
       "developer",
@@ -19280,7 +19159,7 @@
     "ops": [
       {
         "kind": "command",
-        "apply": "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" ~/Library/Preferences/com.apple.Terminal.plist && /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" ~/Library/Preferences/com.apple.Terminal.plist",
+        "apply": "plist=\"$HOME/Library/Preferences/com.apple.Terminal.plist\"; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic\" \"$plist\" >/dev/null 2>&1 || /usr/libexec/PlistBuddy -c \"Add :'Window Settings' dict\" \"$plist\" >/dev/null 2>&1; /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic dict\" \"$plist\" >/dev/null 2>&1 || true; /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines 0\" \"$plist\" || /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic:ScrollbackLines integer 0\" \"$plist\"; /usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:LimitScrollback false\" \"$plist\" || /usr/libexec/PlistBuddy -c \"Add :'Window Settings':Basic:LimitScrollback bool false\" \"$plist\"",
         "undo": "supertweaker-baseline-restore",
         "check": "defaults read com.apple.Terminal 'Window Settings' | grep -A2 'Default Window Settings' >/dev/null; /usr/libexec/PlistBuddy -c \"Print :'Window Settings':Basic:ScrollbackLines\" ~/Library/Preferences/com.apple.Terminal.plist",
         "raw": true

@@ -142,7 +142,7 @@ impl Backend for NativeBackend {
                 } else if apply.starts_with("supertweaker-") {
                     CommandResult::fail(1, "", "engine-only command cannot run as raw shell", None)
                 } else {
-                    run_shell(apply, TIMEOUT)
+                    run_windows_command(apply)
                 }
             }
         })
@@ -210,7 +210,7 @@ impl Backend for NativeBackend {
                 } else if undo.starts_with("supertweaker-") {
                     CommandResult::fail(1, "", "engine-only undo cannot run as raw shell", None)
                 } else {
-                    run_shell(undo, TIMEOUT)
+                    run_windows_command(undo)
                 }
             }
         })
@@ -224,8 +224,11 @@ impl Backend for NativeBackend {
             snap.value.clone()
         });
         result.stdout = match op {
+            Op::Registry { .. } if snap.existed && snap.value.is_empty() => {
+                format!("{} present", snap.value_type)
+            }
             Op::Registry { .. } => snap.value.clone(),
-            Op::Command { check, .. } if !check.is_empty() => run_shell(check, TIMEOUT).stdout,
+            Op::Command { check, .. } if !check.is_empty() => run_windows_command(check).stdout,
             Op::MarkerBlock { path, .. } => fs::read_to_string(path).unwrap_or_default(),
             _ => result.stdout,
         };
@@ -363,6 +366,18 @@ fn apply_registry(path: &str, name: &str, reg_type: &str, value: &str) -> Comman
         return CommandResult::fail(1, "", "registry ops require Windows", None);
     }
     let reg = windows_system32("reg.exe");
+    // `reg add /d` rejects an empty payload. An empty REG_SZ is created by omitting /d.
+    if value.is_empty() && reg_type.eq_ignore_ascii_case("REG_SZ") {
+        return if name.is_empty() {
+            run_argv(&reg, &["add", path, "/ve", "/t", reg_type, "/f"], TIMEOUT)
+        } else {
+            run_argv(
+                &reg,
+                &["add", path, "/v", name, "/t", reg_type, "/f"],
+                TIMEOUT,
+            )
+        };
+    }
     if name.is_empty() {
         run_argv(
             &reg,
@@ -404,6 +419,8 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
             ..Snapshot::default()
         });
     }
+    let domain_owned = expand_defaults_domain(domain);
+    let domain = domain_owned.as_str();
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv("/usr/bin/defaults", &["read", "-g", key], TIMEOUT)
     } else {
@@ -517,16 +534,18 @@ fn apply_defaults(
         "dictionary" | "dict" => "-dict",
         _ => "-string",
     };
+    let normalized = normalize_defaults_value(value_type, value);
+    let domain = expand_defaults_domain(domain);
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv(
             "/usr/bin/defaults",
-            &["write", "-g", key, flag, value],
+            &["write", "-g", key, flag, &normalized],
             TIMEOUT,
         )
     } else {
         run_argv(
             "/usr/bin/defaults",
-            &["write", domain, key, flag, value],
+            &["write", &domain, key, flag, &normalized],
             TIMEOUT,
         )
     };
@@ -536,14 +555,36 @@ fn apply_defaults(
     result
 }
 
+fn expand_defaults_domain(domain: &str) -> String {
+    let home = std::env::var("HOME").unwrap_or_default();
+    domain
+        .replace("$HOME", &home)
+        .replace("~/", &format!("{home}/"))
+        .trim_matches('"')
+        .to_string()
+}
+
+fn normalize_defaults_value(value_type: &str, value: &str) -> String {
+    if matches!(value_type, "bool" | "boolean") {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "1" | "true" | "yes" => "true".into(),
+            "0" | "false" | "no" => "false".into(),
+            other => other.to_string(),
+        }
+    } else {
+        value.to_string()
+    }
+}
+
 fn delete_defaults(domain: &str, key: &str, killall: &[String]) -> CommandResult {
     if !cfg!(target_os = "macos") {
         return CommandResult::ok("skipped");
     }
+    let domain = expand_defaults_domain(domain);
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv("/usr/bin/defaults", &["delete", "-g", key], TIMEOUT)
     } else {
-        run_argv("/usr/bin/defaults", &["delete", domain, key], TIMEOUT)
+        run_argv("/usr/bin/defaults", &["delete", &domain, key], TIMEOUT)
     };
     for name in killall {
         let _ = run_argv("/usr/bin/killall", &[name], TIMEOUT);
@@ -931,12 +972,12 @@ fn apply_service(manager: &str, name: &str, action: &str) -> CommandResult {
         let sc = windows_system32("sc.exe");
         return match action {
             "disable" => {
-                let cfg = run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT);
+                let cfg = configure_windows_service(name, 4, false);
                 let _ = run_argv(&sc, &["stop", name], TIMEOUT);
                 cfg
             }
-            "enable" | "auto" => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
-            "demand" => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+            "enable" | "auto" => configure_windows_service(name, 2, false),
+            "demand" => configure_windows_service(name, 3, false),
             other => CommandResult::fail(1, "", &format!("unknown service action {other}"), None),
         };
     }
@@ -954,12 +995,11 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
         let start = windows_start_type(&snapshot.value);
         let delayed = snapshot.value.to_ascii_uppercase().contains("DELAYED");
         let configured = if cfg!(windows) {
-            let sc = windows_system32("sc.exe");
             match start {
-                4 => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
-                3 => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
-                2 if delayed => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
-                _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+                4 => configure_windows_service(name, 4, false),
+                3 => configure_windows_service(name, 3, false),
+                2 if delayed => configure_windows_service(name, 2, true),
+                _ => configure_windows_service(name, 2, false),
             }
         } else {
             CommandResult::fail(1, "", "windows service ops require Windows", None)
@@ -970,10 +1010,25 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
         if cfg!(windows) {
             let upper = snapshot.value.to_ascii_uppercase();
             if upper.contains("STATE RUNNING") {
-                return run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+                let started = run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+                if started.exit_code != 0
+                    && !started.stdout.to_ascii_uppercase().contains("RUNNING")
+                {
+                    let query = run_argv(&windows_system32("sc.exe"), &["query", name], TIMEOUT);
+                    if !query.stdout.to_ascii_uppercase().contains("RUNNING") {
+                        return started;
+                    }
+                }
             }
             if upper.contains("STATE STOPPED") {
-                return run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+                let stopped = run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+                if stopped.exit_code != 0 {
+                    let query = run_argv(&windows_system32("sc.exe"), &["query", name], TIMEOUT);
+                    let text = query.stdout.to_ascii_uppercase();
+                    if text.contains("RUNNING") || text.contains("START_PENDING") {
+                        return stopped;
+                    }
+                }
             }
         }
         return configured;
@@ -998,6 +1053,75 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
     } else {
         result
     }
+}
+
+fn run_windows_command(command: &str) -> CommandResult {
+    let timeout = if command.to_ascii_lowercase().contains("dism") {
+        Duration::from_secs(300)
+    } else {
+        TIMEOUT
+    };
+    let mut result = run_shell(command, timeout);
+    if command.to_ascii_lowercase().contains("dism") && matches!(result.exit_code, 3010 | 1641) {
+        result.exit_code = 0;
+    }
+    result
+}
+
+fn configure_windows_service(name: &str, start: u32, delayed: bool) -> CommandResult {
+    let sc = windows_system32("sc.exe");
+    let configured = match (start, delayed) {
+        (4, _) => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
+        (3, _) => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+        (2, true) => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
+        _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+    };
+    if configured.exit_code == 0 || !cfg!(windows) {
+        return configured;
+    }
+    let blob = format!("{} {}", configured.stdout, configured.stderr).to_ascii_lowercase();
+    if !blob.contains("access is denied") && !blob.contains("failed 5") {
+        return configured;
+    }
+    let reg = windows_system32("reg.exe");
+    let path = format!(r"HKLM\SYSTEM\CurrentControlSet\Services\{name}");
+    let start_text = start.to_string();
+    let written = run_argv(
+        &reg,
+        &[
+            "add",
+            &path,
+            "/v",
+            "Start",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            &start_text,
+            "/f",
+        ],
+        TIMEOUT,
+    );
+    if written.exit_code != 0 {
+        return written;
+    }
+    if delayed {
+        let _ = run_argv(
+            &reg,
+            &[
+                "add",
+                &path,
+                "/v",
+                "DelayedAutostart",
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "1",
+                "/f",
+            ],
+            TIMEOUT,
+        );
+    }
+    written
 }
 
 fn windows_start_type(text: &str) -> u32 {

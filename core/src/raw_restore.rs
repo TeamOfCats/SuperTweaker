@@ -69,12 +69,57 @@ pub fn restore_commands(check: &str, apply: &str, snapshot: &Snapshot) -> Vec<St
             "defaults write com.apple.systemuiserver 'NSStatusItem Visible com.apple.menuextra.volume' -bool {flag}"
         )];
     }
-    if apply.contains("ScrollbackLines") {
+    if apply.contains("ScrollbackLines") || check.contains("ScrollbackLines") {
+        let plist = "~/Library/Preferences/com.apple.Terminal.plist";
         if let Some(n) = first_int(saved) {
             return vec![format!(
-                "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines {n}\" ~/Library/Preferences/com.apple.Terminal.plist"
+                "/usr/libexec/PlistBuddy -c \"Set :'Window Settings':Basic:ScrollbackLines {n}\" {plist}"
             )];
         }
+        return vec![
+            format!(
+                "/usr/libexec/PlistBuddy -c \"Delete :'Window Settings':Basic:ScrollbackLines\" {plist} || true"
+            ),
+            format!(
+                "/usr/libexec/PlistBuddy -c \"Delete :'Window Settings':Basic:LimitScrollback\" {plist} || true"
+            ),
+        ];
+    }
+    if check.contains("Get-FeatureInfo")
+        || apply.contains("Get-FeatureInfo")
+        || apply.contains("/FeatureName:")
+    {
+        if let Some(feature) = feature_name(check).or_else(|| feature_name(apply)) {
+            let state = saved.to_ascii_lowercase();
+            if state.contains("state : enabled") || state.contains("state: enabled") {
+                return vec![format!(
+                    "dism /online /Enable-Feature /FeatureName:{feature} /All /NoRestart"
+                )];
+            }
+            if state.contains("state : disabled") || state.contains("state: disabled") {
+                return vec![format!(
+                    "dism /online /Disable-Feature /FeatureName:{feature} /NoRestart"
+                )];
+            }
+        }
+    }
+    if check.contains("EnableSMB1Protocol") || apply.contains("EnableSMB1Protocol") {
+        let flag = if saved.to_ascii_lowercase().contains("true") {
+            "$true"
+        } else {
+            "$false"
+        };
+        return vec![format!(
+            "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol {flag} -Force\""
+        )];
+    }
+    if check.contains("HibernateEnabled") || apply.contains("/hibernate") {
+        let enabled = saved.contains("0x1") || saved.to_ascii_lowercase().contains("0x00000001");
+        return vec![if enabled {
+            "powercfg /hibernate on".into()
+        } else {
+            "powercfg /hibernate off".into()
+        }];
     }
     if check.contains("kern.ipc.maxsockbuf") || apply.contains("maxsockbuf") {
         if let Some(n) = first_int(saved) {
@@ -116,7 +161,16 @@ pub fn restore_raw(check: &str, apply: &str, snapshot: &Snapshot) -> CommandResu
                 None,
             );
         }
-        let result = run_shell(&command, TIMEOUT);
+        let timeout = if command.to_ascii_lowercase().contains("dism") {
+            Duration::from_secs(300)
+        } else {
+            TIMEOUT
+        };
+        let mut result = run_shell(&command, timeout);
+        if command.to_ascii_lowercase().contains("dism") && matches!(result.exit_code, 3010 | 1641)
+        {
+            result.exit_code = 0;
+        }
         stdout.push_str(&result.stdout);
         if result.exit_code != 0 {
             return result;
@@ -239,6 +293,20 @@ fn bracket_token(text: &str) -> Option<String> {
         None
     } else {
         Some(token.to_string())
+    }
+}
+
+fn feature_name(text: &str) -> Option<String> {
+    let marker = "/FeatureName:";
+    let start = text.find(marker)? + marker.len();
+    let name: String = text[start..]
+        .chars()
+        .take_while(|ch| ch.is_ascii_alphanumeric() || *ch == '-' || *ch == '_')
+        .collect();
+    if name.is_empty() {
+        None
+    } else {
+        Some(name)
     }
 }
 

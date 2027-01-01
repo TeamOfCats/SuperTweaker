@@ -80,13 +80,116 @@ def missing_target(item: dict) -> str | None:
                 for name in ("kwriteconfig6", "kwriteconfig5", "balooctl6", "balooctl")
             ):
                 return "KDE tools are not installed on this runner"
+            if "pw-metadata" in apply and subprocess.call(["which", "pw-metadata"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                return "pw-metadata is not installed on this runner"
+            if "wireplumber" in apply and subprocess.call(["which", "wireplumber"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                return "wireplumber is not installed on this runner"
             if "wireplumber" in apply or "pipewire" in apply or "pw-metadata" in apply:
                 user = subprocess.run(["systemctl", "--user", "is-system-running"], text=True, capture_output=True)
                 if user.returncode != 0:
                     return "user systemd/pipewire session is not available on this runner"
+        if op.get("kind") == "service" and current == "windows" and op.get("manager") == "windows":
+            query = subprocess.run(["sc", "query", op.get("name", "")], text=True, capture_output=True)
+            blob = (query.stdout + query.stderr).lower()
+            if query.returncode != 0 and ("does not exist" in blob or "1060" in blob):
+                return f"Windows service is not installed on this runner: {op.get('name')}"
     if item.get("id") == "linux_intel_iommu_igfx_off_note":
         return "note-only tweak has no reversible effect"
     return None
+
+
+def os_gate(item: dict) -> str | None:
+    applies = item.get("applies_to") or []
+    if not applies or os_name() != "windows":
+        return None
+    build = windows_build()
+    tags = {"windows"}
+    if build >= 22000:
+        tags.add("win11")
+        if build >= 26100:
+            tags.add("win11-24h2")
+    elif build:
+        tags.add("win10")
+    if any(tag in tags for tag in applies):
+        return None
+    return "tweak does not apply to this OS profile: " + ",".join(sorted(tags))
+
+
+def windows_build() -> int:
+    if os_name() != "windows":
+        return 0
+    try:
+        import winreg
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+        value, _ = winreg.QueryValueEx(key, "CurrentBuildNumber")
+        return int(value)
+    except OSError:
+        return 0
+
+
+def windows_runner_limit(item: dict) -> str | None:
+    if os_name() != "windows":
+        return None
+    tid = item.get("id") or ""
+    if tid == "win_power_disable_hibernation":
+        probe = subprocess.run(["powercfg", "/a"], text=True, capture_output=True)
+        blob = (probe.stdout + probe.stderr).lower()
+        if "does not support hibernation" in blob or "hibernate" not in blob:
+            return "this runner firmware does not support hibernation"
+    if tid == "win_mm_disable_memory_compression":
+        probe = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "try { $null = Get-MMAgent; 'ok' } catch { 'missing' }"],
+            text=True,
+            capture_output=True,
+        )
+        if "ok" not in (probe.stdout or ""):
+            return "Get-MMAgent is unavailable on this runner"
+        sysmain = subprocess.run(["sc", "qc", "SysMain"], text=True, capture_output=True)
+        blob = (sysmain.stdout + sysmain.stderr).upper()
+        if sysmain.returncode != 0 or ("START_TYPE" in blob and "DISABLED" in blob):
+            return "SysMain is disabled on this runner, so Disable-MMAgent returns error 1058"
+    if tid == "win_net_disable_smb1":
+        probe = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -ErrorAction SilentlyContinue).State",
+            ],
+            text=True,
+            capture_output=True,
+        )
+        state = (probe.stdout or "").strip()
+        if probe.returncode != 0 or not state or "PayloadRemoved" in state or state == "DisabledWithPayloadRemoved":
+            return "SMB1 payload is not installed on this runner"
+    return None
+
+
+def missing_windows_task(item: dict) -> str | None:
+    if os_name() != "windows":
+        return None
+    for op in item.get("ops") or []:
+        if op.get("kind") != "scheduled_task":
+            continue
+        name = op.get("name") or ""
+        query = subprocess.run(["schtasks", "/Query", "/TN", name], text=True, capture_output=True)
+        blob = (query.stdout + query.stderr).lower()
+        if query.returncode != 0 and ("does not exist" in blob or "cannot find" in blob):
+            return f"scheduled task is not installed on this runner: {name}"
+    return None
+
+
+def core_error(proc: subprocess.CompletedProcess[str]) -> str:
+    try:
+        payload = json.loads(proc.stdout or "{}")
+        results = payload.get("results") or []
+        if results:
+            return (results[0].get("stderr") or results[0].get("stdout") or "")[-400:]
+        if payload.get("error"):
+            return str(payload.get("error"))[-400:]
+    except json.JSONDecodeError:
+        pass
+    return (proc.stderr or proc.stdout or "")[-400:]
 
 
 def parse_status(proc: subprocess.CompletedProcess[str]) -> str:
@@ -122,6 +225,18 @@ def main() -> int:
         if missing:
             skipped.append({"id": tid, "reason": missing})
             continue
+        gate = os_gate(item)
+        if gate:
+            skipped.append({"id": tid, "reason": gate})
+            continue
+        missing_task = missing_windows_task(item)
+        if missing_task:
+            skipped.append({"id": tid, "reason": missing_task})
+            continue
+        runner_limit = windows_runner_limit(item)
+        if runner_limit:
+            skipped.append({"id": tid, "reason": runner_limit})
+            continue
         if not item.get("reversible", True):
             skipped.append({"id": tid, "reason": "irreversible; apply/revert loop does not apply"})
             continue
@@ -146,7 +261,7 @@ def main() -> int:
                     "revert": reverted.returncode,
                     "after": after,
                     "restored": restored,
-                    "stderr": (applied.stderr or reverted.stderr)[-400:],
+                    "stderr": core_error(reverted) if reverted.returncode else core_error(applied),
                 }
             )
     report = {
@@ -156,7 +271,7 @@ def main() -> int:
         "failed": len(failed),
         "skipped": len(skipped),
         "coverage_pct": round(100.0 * len(verified) / max(1, len(below_high)), 1),
-        "failures": failed[:50],
+        "failures": failed,
         "skipped_sample": skipped[:20],
     }
     out = ROOT / "docs" / f"ci-coverage-{current}.json"

@@ -4900,8 +4900,8 @@
     "reversible": true,
     "requires_restart": "none",
     "requires_admin": true,
-    "check": "powercfg /list",
-    "apply": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+    "check": "powercfg /getactivescheme",
+    "apply": "powershell -NoProfile -Command \"$line = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 | Out-String; if ($line -match '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})') { powercfg /setactive $Matches[1] } else { exit 1 }\"",
     "undo": "powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
     "tags": [
       "power",
@@ -4940,9 +4940,9 @@
     "ops": [
       {
         "kind": "command",
-        "apply": "powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61",
+        "apply": "powershell -NoProfile -Command \"$line = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 | Out-String; if ($line -match '([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})') { powercfg /setactive $Matches[1] } else { exit 1 }\"",
         "undo": "powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e",
-        "check": "powercfg /list",
+        "check": "powercfg /getactivescheme",
         "raw": true
       }
     ],
@@ -4973,7 +4973,7 @@
     "requires_admin": true,
     "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v HibernateEnabled",
     "apply": "powercfg /hibernate off",
-    "undo": "powercfg /hibernate on",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "power",
       "power"
@@ -4999,7 +4999,7 @@
       "mn": "Унтраах hibernation and free hiberfil.sys",
       "zh-Hans": "禁用 hibernation and free hiberfil.sys"
     },
-    "restore": "powercfg /hibernate on",
+    "restore": "supertweaker-baseline-restore",
     "status": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v HibernateEnabled",
     "status_expected": "0x0",
     "control_type": "toggle",
@@ -5010,7 +5010,7 @@
       {
         "kind": "command",
         "apply": "powercfg /hibernate off",
-        "undo": "powercfg /hibernate on",
+        "undo": "supertweaker-baseline-restore",
         "check": "reg query \"HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\" /v HibernateEnabled",
         "raw": true
       }
@@ -5743,7 +5743,7 @@
     "requires_admin": true,
     "check": "powershell -NoProfile -Command \"(Get-SmbServerConfiguration).EnableSMB1Protocol\"",
     "apply": "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force\"",
-    "undo": "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force\"",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "network",
       "network"
@@ -5769,7 +5769,7 @@
       "mn": "Унтраах legacy SMBv1 protocol",
       "zh-Hans": "禁用 legacy SMBv1 protocol"
     },
-    "restore": "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force\"",
+    "restore": "supertweaker-baseline-restore",
     "status": "powershell -NoProfile -Command \"(Get-SmbServerConfiguration).EnableSMB1Protocol\"",
     "status_expected": "False",
     "control_type": "toggle",
@@ -5778,7 +5778,7 @@
       {
         "kind": "command",
         "apply": "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force\"",
-        "undo": "powershell -NoProfile -Command \"Set-SmbServerConfiguration -EnableSMB1Protocol $true -Force\"",
+        "undo": "supertweaker-baseline-restore",
         "check": "powershell -NoProfile -Command \"(Get-SmbServerConfiguration).EnableSMB1Protocol\"",
         "raw": true
       }
@@ -9404,7 +9404,7 @@
     "requires_admin": true,
     "check": "dism /online /Get-FeatureInfo /FeatureName:NetFx3",
     "apply": "dism /online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart",
-    "undo": "dism /online /Disable-Feature /FeatureName:NetFx3 /NoRestart",
+    "undo": "supertweaker-baseline-restore",
     "tags": [
       "components",
       "dotnet"
@@ -9426,7 +9426,7 @@
       "mn": "Install .NET Framework 3.5",
       "zh-Hans": "Install .NET Framework 3.5"
     },
-    "restore": "dism /online /Disable-Feature /FeatureName:NetFx3 /NoRestart",
+    "restore": "supertweaker-baseline-restore",
     "status": "dism /online /Get-FeatureInfo /FeatureName:NetFx3",
     "status_expected": null,
     "control_type": "toggle",
@@ -9436,7 +9436,7 @@
       {
         "kind": "command",
         "apply": "dism /online /Enable-Feature /FeatureName:NetFx3 /All /NoRestart",
-        "undo": "dism /online /Disable-Feature /FeatureName:NetFx3 /NoRestart",
+        "undo": "supertweaker-baseline-restore",
         "check": "dism /online /Get-FeatureInfo /FeatureName:NetFx3",
         "raw": true
       }
@@ -16476,254 +16476,6 @@
     ],
     "raw_fallback": false,
     "source_url": "https://learn.microsoft.com/windows/deployment/update/waas-wu-settings",
-    "verified_on": "",
-    "min_os": "10.0.19041",
-    "max_os": "10.0.26100",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
-    "id": "win_task_update_orchestrator_scan",
-    "category": "scheduled_tasks",
-    "title": {
-      "ru": "Отключить UpdateOrchestrator Schedule Scan",
-      "en": "Disable UpdateOrchestrator Schedule Scan"
-    },
-    "description": {
-      "ru": "Отключает задачу планировщика \\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan.",
-      "en": "Disables the scheduled task \\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan."
-    },
-    "risk": "moderate",
-    "reversible": true,
-    "requires_restart": "none",
-    "requires_admin": true,
-    "check": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\" /FO LIST /V",
-    "apply": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\" /Disable",
-    "undo": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\" /Enable",
-    "tags": [
-      "scheduled_tasks",
-      "telemetry"
-    ],
-    "control": "toggle",
-    "check_applied": "Disabled",
-    "ui_category": "services",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Отключить UpdateOrchestrator Schedule Scan",
-      "en": "Disable UpdateOrchestrator Schedule Scan",
-      "be": "Адключыць UpdateOrchestrator Schedule Scan",
-      "uk": "Вимкнути UpdateOrchestrator Schedule Scan",
-      "ka": "გამორთვა UpdateOrchestrator Schedule Scan",
-      "kk": "Өшіру UpdateOrchestrator Schedule Scan",
-      "lt": "Išjungti UpdateOrchestrator Schedule Scan",
-      "et": "Keela UpdateOrchestrator Schedule Scan",
-      "pl": "Wyłącz UpdateOrchestrator Schedule Scan",
-      "mn": "Унтраах UpdateOrchestrator Schedule Scan",
-      "zh-Hans": "禁用 UpdateOrchestrator Schedule Scan"
-    },
-    "restore": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\" /Enable",
-    "status": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan\" /FO LIST /V",
-    "status_expected": "Disabled",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "scheduled_task",
-        "name": "\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan",
-        "enable": false
-      }
-    ],
-    "raw_fallback": false,
-    "source_url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-explorer",
-    "verified_on": "",
-    "min_os": "10.0.19041",
-    "max_os": "10.0.26100",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
-    "id": "win_task_update_orchestrator_reboot",
-    "category": "scheduled_tasks",
-    "title": {
-      "ru": "Отключить UpdateOrchestrator Reboot",
-      "en": "Disable UpdateOrchestrator Reboot"
-    },
-    "description": {
-      "ru": "Отключает задачу планировщика \\Microsoft\\Windows\\UpdateOrchestrator\\Reboot.",
-      "en": "Disables the scheduled task \\Microsoft\\Windows\\UpdateOrchestrator\\Reboot."
-    },
-    "risk": "moderate",
-    "reversible": true,
-    "requires_restart": "none",
-    "requires_admin": true,
-    "check": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot\" /FO LIST /V",
-    "apply": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot\" /Disable",
-    "undo": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot\" /Enable",
-    "tags": [
-      "scheduled_tasks",
-      "telemetry"
-    ],
-    "control": "toggle",
-    "check_applied": "Disabled",
-    "ui_category": "services",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Отключить UpdateOrchestrator Reboot",
-      "en": "Disable UpdateOrchestrator Reboot",
-      "be": "Адключыць UpdateOrchestrator Reboot",
-      "uk": "Вимкнути UpdateOrchestrator Reboot",
-      "ka": "გამორთვა UpdateOrchestrator Reboot",
-      "kk": "Өшіру UpdateOrchestrator Reboot",
-      "lt": "Išjungti UpdateOrchestrator Reboot",
-      "et": "Keela UpdateOrchestrator Reboot",
-      "pl": "Wyłącz UpdateOrchestrator Reboot",
-      "mn": "Унтраах UpdateOrchestrator Reboot",
-      "zh-Hans": "禁用 UpdateOrchestrator Reboot"
-    },
-    "restore": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot\" /Enable",
-    "status": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot\" /FO LIST /V",
-    "status_expected": "Disabled",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "scheduled_task",
-        "name": "\\Microsoft\\Windows\\UpdateOrchestrator\\Reboot",
-        "enable": false
-      }
-    ],
-    "raw_fallback": false,
-    "source_url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-explorer",
-    "verified_on": "",
-    "min_os": "10.0.19041",
-    "max_os": "10.0.26100",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
-    "id": "win_task_update_orchestrator_ac",
-    "category": "scheduled_tasks",
-    "title": {
-      "ru": "Отключить UpdateOrchestrator Static Scan",
-      "en": "Disable UpdateOrchestrator Static Scan"
-    },
-    "description": {
-      "ru": "Отключает задачу планировщика \\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task.",
-      "en": "Disables the scheduled task \\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task."
-    },
-    "risk": "moderate",
-    "reversible": true,
-    "requires_restart": "none",
-    "requires_admin": true,
-    "check": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task\" /FO LIST /V",
-    "apply": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task\" /Disable",
-    "undo": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task\" /Enable",
-    "tags": [
-      "scheduled_tasks",
-      "telemetry"
-    ],
-    "control": "toggle",
-    "check_applied": "Disabled",
-    "ui_category": "services",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Отключить UpdateOrchestrator Static Scan",
-      "en": "Disable UpdateOrchestrator Static Scan",
-      "be": "Адключыць UpdateOrchestrator Static Scan",
-      "uk": "Вимкнути UpdateOrchestrator Static Scan",
-      "ka": "გამორთვა UpdateOrchestrator Static Scan",
-      "kk": "Өшіру UpdateOrchestrator Static Scan",
-      "lt": "Išjungti UpdateOrchestrator Static Scan",
-      "et": "Keela UpdateOrchestrator Static Scan",
-      "pl": "Wyłącz UpdateOrchestrator Static Scan",
-      "mn": "Унтраах UpdateOrchestrator Static Scan",
-      "zh-Hans": "禁用 UpdateOrchestrator Static Scan"
-    },
-    "restore": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task\" /Enable",
-    "status": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task\" /FO LIST /V",
-    "status_expected": "Disabled",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "scheduled_task",
-        "name": "\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan Static Task",
-        "enable": false
-      }
-    ],
-    "raw_fallback": false,
-    "source_url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-explorer",
-    "verified_on": "",
-    "min_os": "10.0.19041",
-    "max_os": "10.0.26100",
-    "ci_status": "pending",
-    "description_status": "ru-en",
-    "options": [],
-    "manual_only": false
-  },
-  {
-    "id": "win_task_update_wake",
-    "category": "scheduled_tasks",
-    "title": {
-      "ru": "Отключить USO_UxBroker",
-      "en": "Disable USO_UxBroker"
-    },
-    "description": {
-      "ru": "Отключает задачу планировщика \\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker.",
-      "en": "Disables the scheduled task \\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker."
-    },
-    "risk": "moderate",
-    "reversible": true,
-    "requires_restart": "none",
-    "requires_admin": true,
-    "check": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker\" /FO LIST /V",
-    "apply": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker\" /Disable",
-    "undo": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker\" /Enable",
-    "tags": [
-      "scheduled_tasks",
-      "telemetry"
-    ],
-    "control": "toggle",
-    "check_applied": "Disabled",
-    "ui_category": "services",
-    "conflicts_with": [],
-    "name": {
-      "ru": "Отключить USO_UxBroker",
-      "en": "Disable USO_UxBroker",
-      "be": "Адключыць USO_UxBroker",
-      "uk": "Вимкнути USO_UxBroker",
-      "ka": "გამორთვა USO_UxBroker",
-      "kk": "Өшіру USO_UxBroker",
-      "lt": "Išjungti USO_UxBroker",
-      "et": "Keela USO_UxBroker",
-      "pl": "Wyłącz USO_UxBroker",
-      "mn": "Унтраах USO_UxBroker",
-      "zh-Hans": "禁用 USO_UxBroker"
-    },
-    "restore": "schtasks /Change /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker\" /Enable",
-    "status": "schtasks /Query /TN \"\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker\" /FO LIST /V",
-    "status_expected": "Disabled",
-    "control_type": "toggle",
-    "presets": [],
-    "applies_to": [],
-    "ops": [
-      {
-        "kind": "scheduled_task",
-        "name": "\\Microsoft\\Windows\\UpdateOrchestrator\\USO_UxBroker",
-        "enable": false
-      }
-    ],
-    "raw_fallback": false,
-    "source_url": "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-explorer",
     "verified_on": "",
     "min_os": "10.0.19041",
     "max_os": "10.0.26100",

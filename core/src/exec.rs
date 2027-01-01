@@ -116,7 +116,10 @@ fn sanitize_privileged_env(cmd: &mut Command) {
             "ProgramData",
             std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".into()),
         );
-        cmd.env("PATH", format!("{root}\\System32;{root}"));
+        cmd.env(
+            "PATH",
+            format!("{root}\\System32;{root}\\System32\\WindowsPowerShell\\v1.0;{root}"),
+        );
         cmd.env(
             "PATHEXT",
             std::env::var("PATHEXT").unwrap_or_else(|_| ".COM;.EXE;.BAT;.CMD".into()),
@@ -172,10 +175,91 @@ fn libc_kill(pid: i32, sig: i32) -> i32 {
     unsafe { kill(pid, sig) }
 }
 
+#[cfg(windows)]
+fn run_cmd_c(program: &str, command: &str, timeout: Duration) -> CommandResult {
+    use std::os::windows::process::CommandExt;
+    // cmd.exe does not understand the `\"` escaping that Command::args applies.
+    // raw_arg keeps the catalog command's own quotes intact.
+    let mut cmd = Command::new(program);
+    cmd.raw_arg(format!("/D /S /C \"{command}\""));
+    run_prepared(cmd, timeout)
+}
+
+#[cfg(not(windows))]
+fn run_cmd_c(_program: &str, _command: &str, _timeout: Duration) -> CommandResult {
+    CommandResult::fail(1, "", "cmd.exe is only available on Windows", None)
+}
+
+#[cfg(windows)]
+fn run_prepared(mut cmd: Command, timeout: Duration) -> CommandResult {
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if PRIVILEGED_EXEC.load(Ordering::SeqCst) {
+        sanitize_privileged_env(&mut cmd);
+    }
+    configure_process_group(&mut cmd);
+    let mut child = match cmd.spawn() {
+        Ok(child) => child,
+        Err(err) => {
+            return CommandResult::fail(1, "", &err.to_string(), Some(err.kind().to_string()));
+        }
+    };
+    let mut stdout = child.stdout.take();
+    let mut stderr = child.stderr.take();
+    let out_thread = thread::spawn(move || read_limited(&mut stdout));
+    let err_thread = thread::spawn(move || read_limited(&mut stderr));
+    let start = Instant::now();
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                let stdout =
+                    String::from_utf8_lossy(&out_thread.join().unwrap_or_default()).into_owned();
+                let stderr =
+                    String::from_utf8_lossy(&err_thread.join().unwrap_or_default()).into_owned();
+                return CommandResult {
+                    tweak_id: String::new(),
+                    op: String::new(),
+                    exit_code: status.code().unwrap_or(1),
+                    stdout,
+                    stderr,
+                    exception_type: None,
+                    dry_run: false,
+                    status: None,
+                };
+            }
+            Ok(None) => {
+                if start.elapsed() >= timeout {
+                    kill_tree(&mut child);
+                    let _ = child.wait();
+                    let stdout = String::from_utf8_lossy(&out_thread.join().unwrap_or_default())
+                        .into_owned();
+                    let stderr = String::from_utf8_lossy(&err_thread.join().unwrap_or_default())
+                        .into_owned();
+                    return CommandResult {
+                        tweak_id: String::new(),
+                        op: String::new(),
+                        exit_code: 124,
+                        stdout,
+                        stderr,
+                        exception_type: Some("timeout".into()),
+                        dry_run: false,
+                        status: None,
+                    };
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+            Err(err) => {
+                return CommandResult::fail(1, "", &err.to_string(), Some(err.kind().to_string()));
+            }
+        }
+    }
+}
+
 pub fn run_shell(command: &str, timeout: Duration) -> CommandResult {
     if cfg!(windows) {
         let cmd = windows_system32("cmd.exe");
-        run_argv(&cmd, &["/C", command], timeout)
+        run_cmd_c(&cmd, command, timeout)
     } else {
         run_argv("/bin/bash", &["-c", command], timeout)
     }
