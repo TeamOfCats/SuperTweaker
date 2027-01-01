@@ -13901,10 +13901,18 @@
     "ops": [
       {
         "kind": "defaults",
-        "domain": "\"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\"",
+        "domain": "$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd",
         "key": "ActivityAdvertisingAllowed",
         "type": "bool",
-        "value": "false; defaults write \"$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd\" ActivityReceivingAllowed -bool false",
+        "value": "false",
+        "killall": []
+      },
+      {
+        "kind": "defaults",
+        "domain": "$HOME/Library/Preferences/ByHost/com.apple.coreservices.useractivityd",
+        "key": "ActivityReceivingAllowed",
+        "type": "bool",
+        "value": "false",
         "killall": []
       }
     ],
@@ -13916,7 +13924,8 @@
     "ci_status": "pending",
     "description_status": "ru-en",
     "options": [],
-    "manual_only": false
+    "manual_only": false,
+    "check_applied": "0"
   },
   {
     "id": "mac_network_disable_ipv6_wifi",

@@ -363,6 +363,18 @@ fn apply_registry(path: &str, name: &str, reg_type: &str, value: &str) -> Comman
         return CommandResult::fail(1, "", "registry ops require Windows", None);
     }
     let reg = windows_system32("reg.exe");
+    // `reg add /d` rejects an empty payload. An empty REG_SZ is created by omitting /d.
+    if value.is_empty() && reg_type.eq_ignore_ascii_case("REG_SZ") {
+        return if name.is_empty() {
+            run_argv(&reg, &["add", path, "/ve", "/t", reg_type, "/f"], TIMEOUT)
+        } else {
+            run_argv(
+                &reg,
+                &["add", path, "/v", name, "/t", reg_type, "/f"],
+                TIMEOUT,
+            )
+        };
+    }
     if name.is_empty() {
         run_argv(
             &reg,
@@ -404,6 +416,8 @@ fn capture_defaults(domain: &str, key: &str, value_type: &str) -> Result<Snapsho
             ..Snapshot::default()
         });
     }
+    let domain_owned = expand_defaults_domain(domain);
+    let domain = domain_owned.as_str();
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv("/usr/bin/defaults", &["read", "-g", key], TIMEOUT)
     } else {
@@ -517,16 +531,18 @@ fn apply_defaults(
         "dictionary" | "dict" => "-dict",
         _ => "-string",
     };
+    let normalized = normalize_defaults_value(value_type, value);
+    let domain = expand_defaults_domain(domain);
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv(
             "/usr/bin/defaults",
-            &["write", "-g", key, flag, value],
+            &["write", "-g", key, flag, &normalized],
             TIMEOUT,
         )
     } else {
         run_argv(
             "/usr/bin/defaults",
-            &["write", domain, key, flag, value],
+            &["write", &domain, key, flag, &normalized],
             TIMEOUT,
         )
     };
@@ -536,14 +552,36 @@ fn apply_defaults(
     result
 }
 
+fn expand_defaults_domain(domain: &str) -> String {
+    let home = std::env::var("HOME").unwrap_or_default();
+    domain
+        .replace("$HOME", &home)
+        .replace("~/", &format!("{home}/"))
+        .trim_matches('"')
+        .to_string()
+}
+
+fn normalize_defaults_value(value_type: &str, value: &str) -> String {
+    if matches!(value_type, "bool" | "boolean") {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "1" | "true" | "yes" => "true".into(),
+            "0" | "false" | "no" => "false".into(),
+            other => other.to_string(),
+        }
+    } else {
+        value.to_string()
+    }
+}
+
 fn delete_defaults(domain: &str, key: &str, killall: &[String]) -> CommandResult {
     if !cfg!(target_os = "macos") {
         return CommandResult::ok("skipped");
     }
+    let domain = expand_defaults_domain(domain);
     let result = if domain == "-g" || domain == "NSGlobalDomain" {
         run_argv("/usr/bin/defaults", &["delete", "-g", key], TIMEOUT)
     } else {
-        run_argv("/usr/bin/defaults", &["delete", domain, key], TIMEOUT)
+        run_argv("/usr/bin/defaults", &["delete", &domain, key], TIMEOUT)
     };
     for name in killall {
         let _ = run_argv("/usr/bin/killall", &[name], TIMEOUT);
@@ -970,10 +1008,25 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
         if cfg!(windows) {
             let upper = snapshot.value.to_ascii_uppercase();
             if upper.contains("STATE RUNNING") {
-                return run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+                let started = run_argv(&windows_system32("sc.exe"), &["start", name], TIMEOUT);
+                if started.exit_code != 0
+                    && !started.stdout.to_ascii_uppercase().contains("RUNNING")
+                {
+                    let query = run_argv(&windows_system32("sc.exe"), &["query", name], TIMEOUT);
+                    if !query.stdout.to_ascii_uppercase().contains("RUNNING") {
+                        return started;
+                    }
+                }
             }
             if upper.contains("STATE STOPPED") {
-                return run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+                let stopped = run_argv(&windows_system32("sc.exe"), &["stop", name], TIMEOUT);
+                if stopped.exit_code != 0 {
+                    let query = run_argv(&windows_system32("sc.exe"), &["query", name], TIMEOUT);
+                    let text = query.stdout.to_ascii_uppercase();
+                    if text.contains("RUNNING") || text.contains("START_PENDING") {
+                        return stopped;
+                    }
+                }
             }
         }
         return configured;

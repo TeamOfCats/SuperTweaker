@@ -461,7 +461,29 @@ fn stdout_matches(tweak: &Tweak, op: &Op, result: &CommandResult) -> bool {
         Op::Gsettings { value, .. } => values_match(&result.stdout, value),
         Op::Sysctl { value, .. } => values_match(&result.stdout, value),
         Op::MarkerBlock { start, .. } => result.stdout.contains(start),
+        Op::Service {
+            manager, action, ..
+        } => service_matches(manager, action, &result.stdout),
         _ => result.exit_code == 0,
+    }
+}
+
+fn service_matches(manager: &str, action: &str, stdout: &str) -> bool {
+    let upper = stdout.to_ascii_uppercase();
+    if manager == "windows" {
+        let disabled =
+            upper.contains("START_TYPE") && upper.split_whitespace().any(|tok| tok == "4");
+        return if action == "disable" {
+            disabled
+        } else {
+            !disabled
+        };
+    }
+    let unit = stdout.split('|').next().unwrap_or("").trim();
+    if action.starts_with("disable") {
+        unit == "disabled"
+    } else {
+        unit == "enabled" || unit == "enabled-runtime"
     }
 }
 
