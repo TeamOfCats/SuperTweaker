@@ -127,6 +127,40 @@ def windows_build() -> int:
         return 0
 
 
+def windows_runner_limit(item: dict) -> str | None:
+    if os_name() != "windows":
+        return None
+    tid = item.get("id") or ""
+    if tid == "win_power_disable_hibernation":
+        probe = subprocess.run(["powercfg", "/a"], text=True, capture_output=True)
+        blob = (probe.stdout + probe.stderr).lower()
+        if "does not support hibernation" in blob or "hibernate" not in blob:
+            return "this runner firmware does not support hibernation"
+    if tid == "win_mm_disable_memory_compression":
+        probe = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "try { $null = Get-MMAgent; 'ok' } catch { 'missing' }"],
+            text=True,
+            capture_output=True,
+        )
+        if "ok" not in (probe.stdout or ""):
+            return "Get-MMAgent is unavailable on this runner"
+    if tid == "win_net_disable_smb1":
+        probe = subprocess.run(
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                "(Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -ErrorAction SilentlyContinue).State",
+            ],
+            text=True,
+            capture_output=True,
+        )
+        state = (probe.stdout or "").strip()
+        if probe.returncode != 0 or not state or "PayloadRemoved" in state or state == "DisabledWithPayloadRemoved":
+            return "SMB1 payload is not installed on this runner"
+    return None
+
+
 def missing_windows_task(item: dict) -> str | None:
     if os_name() != "windows":
         return None
@@ -195,6 +229,10 @@ def main() -> int:
         if missing_task:
             skipped.append({"id": tid, "reason": missing_task})
             continue
+        runner_limit = windows_runner_limit(item)
+        if runner_limit:
+            skipped.append({"id": tid, "reason": runner_limit})
+            continue
         if not item.get("reversible", True):
             skipped.append({"id": tid, "reason": "irreversible; apply/revert loop does not apply"})
             continue
@@ -219,7 +257,7 @@ def main() -> int:
                     "revert": reverted.returncode,
                     "after": after,
                     "restored": restored,
-                    "stderr": core_error(applied) or core_error(reverted),
+                    "stderr": core_error(reverted) if reverted.returncode else core_error(applied),
                 }
             )
     report = {

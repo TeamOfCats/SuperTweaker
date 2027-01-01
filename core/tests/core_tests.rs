@@ -319,6 +319,19 @@ fn values_match_is_exact() {
 }
 
 #[test]
+fn command_expected_matches_power_scheme_name() {
+    use supertweaker_core::engine::command_expected_matches;
+    let active = "Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)";
+    assert!(!command_expected_matches(active, "Ultimate Performance"));
+    assert!(!command_expected_matches(
+        active,
+        "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
+    ));
+    let ultimate = "Power Scheme GUID: e9a42b02-d5df-448d-aa00-03f14749eb61  (Ultimate Performance)";
+    assert!(command_expected_matches(ultimate, "Ultimate Performance"));
+}
+
+#[test]
 fn raw_baseline_restore_commands_cover_catalog_tweaks() {
     use supertweaker_core::ops::Snapshot;
     use supertweaker_core::raw_restore::restore_commands;
@@ -335,6 +348,22 @@ fn raw_baseline_restore_commands_cover_catalog_tweaks() {
     );
     assert!(
         cmds.iter().any(|c| c.contains("disablelastaccess 2")),
+        "{cmds:?}"
+    );
+
+    let missing_scrollback = Snapshot {
+        kind: "command".into(),
+        existed: false,
+        value: String::new(),
+        ..Snapshot::default()
+    };
+    let cmds = restore_commands(
+        "PlistBuddy Print ScrollbackLines",
+        "PlistBuddy Add ScrollbackLines integer 0",
+        &missing_scrollback,
+    );
+    assert!(
+        cmds.iter().any(|c| c.contains("Delete") && c.contains("ScrollbackLines")),
         "{cmds:?}"
     );
 

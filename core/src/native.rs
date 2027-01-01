@@ -142,7 +142,7 @@ impl Backend for NativeBackend {
                 } else if apply.starts_with("supertweaker-") {
                     CommandResult::fail(1, "", "engine-only command cannot run as raw shell", None)
                 } else {
-                    run_shell(apply, TIMEOUT)
+                    run_windows_command(apply)
                 }
             }
         })
@@ -210,7 +210,7 @@ impl Backend for NativeBackend {
                 } else if undo.starts_with("supertweaker-") {
                     CommandResult::fail(1, "", "engine-only undo cannot run as raw shell", None)
                 } else {
-                    run_shell(undo, TIMEOUT)
+                    run_windows_command(undo)
                 }
             }
         })
@@ -228,7 +228,7 @@ impl Backend for NativeBackend {
                 format!("{} present", snap.value_type)
             }
             Op::Registry { .. } => snap.value.clone(),
-            Op::Command { check, .. } if !check.is_empty() => run_shell(check, TIMEOUT).stdout,
+            Op::Command { check, .. } if !check.is_empty() => run_windows_command(check).stdout,
             Op::MarkerBlock { path, .. } => fs::read_to_string(path).unwrap_or_default(),
             _ => result.stdout,
         };
@@ -972,12 +972,12 @@ fn apply_service(manager: &str, name: &str, action: &str) -> CommandResult {
         let sc = windows_system32("sc.exe");
         return match action {
             "disable" => {
-                let cfg = run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT);
+                let cfg = configure_windows_service(name, 4, false);
                 let _ = run_argv(&sc, &["stop", name], TIMEOUT);
                 cfg
             }
-            "enable" | "auto" => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
-            "demand" => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+            "enable" | "auto" => configure_windows_service(name, 2, false),
+            "demand" => configure_windows_service(name, 3, false),
             other => CommandResult::fail(1, "", &format!("unknown service action {other}"), None),
         };
     }
@@ -995,12 +995,11 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
         let start = windows_start_type(&snapshot.value);
         let delayed = snapshot.value.to_ascii_uppercase().contains("DELAYED");
         let configured = if cfg!(windows) {
-            let sc = windows_system32("sc.exe");
             match start {
-                4 => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
-                3 => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
-                2 if delayed => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
-                _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+                4 => configure_windows_service(name, 4, false),
+                3 => configure_windows_service(name, 3, false),
+                2 if delayed => configure_windows_service(name, 2, true),
+                _ => configure_windows_service(name, 2, false),
             }
         } else {
             CommandResult::fail(1, "", "windows service ops require Windows", None)
@@ -1054,6 +1053,75 @@ fn restore_service(manager: &str, name: &str, snapshot: &Snapshot) -> CommandRes
     } else {
         result
     }
+}
+
+fn run_windows_command(command: &str) -> CommandResult {
+    let timeout = if command.to_ascii_lowercase().contains("dism") {
+        Duration::from_secs(300)
+    } else {
+        TIMEOUT
+    };
+    let mut result = run_shell(command, timeout);
+    if command.to_ascii_lowercase().contains("dism") && matches!(result.exit_code, 3010 | 1641) {
+        result.exit_code = 0;
+    }
+    result
+}
+
+fn configure_windows_service(name: &str, start: u32, delayed: bool) -> CommandResult {
+    let sc = windows_system32("sc.exe");
+    let configured = match (start, delayed) {
+        (4, _) => run_argv(&sc, &["config", name, "start=", "disabled"], TIMEOUT),
+        (3, _) => run_argv(&sc, &["config", name, "start=", "demand"], TIMEOUT),
+        (2, true) => run_argv(&sc, &["config", name, "start=", "delayed-auto"], TIMEOUT),
+        _ => run_argv(&sc, &["config", name, "start=", "auto"], TIMEOUT),
+    };
+    if configured.exit_code == 0 || !cfg!(windows) {
+        return configured;
+    }
+    let blob = format!("{} {}", configured.stdout, configured.stderr).to_ascii_lowercase();
+    if !blob.contains("access is denied") && !blob.contains("failed 5") {
+        return configured;
+    }
+    let reg = windows_system32("reg.exe");
+    let path = format!(r"HKLM\SYSTEM\CurrentControlSet\Services\{name}");
+    let start_text = start.to_string();
+    let written = run_argv(
+        &reg,
+        &[
+            "add",
+            &path,
+            "/v",
+            "Start",
+            "/t",
+            "REG_DWORD",
+            "/d",
+            &start_text,
+            "/f",
+        ],
+        TIMEOUT,
+    );
+    if written.exit_code != 0 {
+        return written;
+    }
+    if delayed {
+        let _ = run_argv(
+            &reg,
+            &[
+                "add",
+                &path,
+                "/v",
+                "DelayedAutostart",
+                "/t",
+                "REG_DWORD",
+                "/d",
+                "1",
+                "/f",
+            ],
+            TIMEOUT,
+        );
+    }
+    written
 }
 
 fn windows_start_type(text: &str) -> u32 {
