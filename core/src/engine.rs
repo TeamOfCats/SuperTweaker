@@ -456,6 +456,9 @@ fn stdout_matches(tweak: &Tweak, op: &Op, result: &CommandResult) -> bool {
         }
     }
     match op {
+        Op::Registry { value, .. } if value.is_empty() => {
+            result.stdout.to_ascii_uppercase().contains("REG_SZ")
+        }
         Op::Registry { value, .. } => values_match(&result.stdout, value),
         Op::Defaults { value, .. } => values_match(&result.stdout, value),
         Op::Gsettings { value, .. } => values_match(&result.stdout, value),

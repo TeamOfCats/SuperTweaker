@@ -224,6 +224,9 @@ impl Backend for NativeBackend {
             snap.value.clone()
         });
         result.stdout = match op {
+            Op::Registry { .. } if snap.existed && snap.value.is_empty() => {
+                format!("{} present", snap.value_type)
+            }
             Op::Registry { .. } => snap.value.clone(),
             Op::Command { check, .. } if !check.is_empty() => run_shell(check, TIMEOUT).stdout,
             Op::MarkerBlock { path, .. } => fs::read_to_string(path).unwrap_or_default(),

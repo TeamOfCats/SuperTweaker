@@ -98,6 +98,49 @@ def missing_target(item: dict) -> str | None:
     return None
 
 
+def os_gate(item: dict) -> str | None:
+    applies = item.get("applies_to") or []
+    if not applies or os_name() != "windows":
+        return None
+    build = windows_build()
+    tags = {"windows"}
+    if build >= 22000:
+        tags.add("win11")
+        if build >= 26100:
+            tags.add("win11-24h2")
+    elif build:
+        tags.add("win10")
+    if any(tag in tags for tag in applies):
+        return None
+    return "tweak does not apply to this OS profile: " + ",".join(sorted(tags))
+
+
+def windows_build() -> int:
+    if os_name() != "windows":
+        return 0
+    try:
+        import winreg
+        key = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+        value, _ = winreg.QueryValueEx(key, "CurrentBuildNumber")
+        return int(value)
+    except OSError:
+        return 0
+
+
+def missing_windows_task(item: dict) -> str | None:
+    if os_name() != "windows":
+        return None
+    for op in item.get("ops") or []:
+        if op.get("kind") != "scheduled_task":
+            continue
+        name = op.get("name") or ""
+        query = subprocess.run(["schtasks", "/Query", "/TN", name], text=True, capture_output=True)
+        blob = (query.stdout + query.stderr).lower()
+        if query.returncode != 0 and ("does not exist" in blob or "cannot find" in blob):
+            return f"scheduled task is not installed on this runner: {name}"
+    return None
+
+
 def core_error(proc: subprocess.CompletedProcess[str]) -> str:
     try:
         payload = json.loads(proc.stdout or "{}")
@@ -143,6 +186,14 @@ def main() -> int:
         missing = missing_target(item)
         if missing:
             skipped.append({"id": tid, "reason": missing})
+            continue
+        gate = os_gate(item)
+        if gate:
+            skipped.append({"id": tid, "reason": gate})
+            continue
+        missing_task = missing_windows_task(item)
+        if missing_task:
+            skipped.append({"id": tid, "reason": missing_task})
             continue
         if not item.get("reversible", True):
             skipped.append({"id": tid, "reason": "irreversible; apply/revert loop does not apply"})
