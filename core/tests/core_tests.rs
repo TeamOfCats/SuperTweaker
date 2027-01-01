@@ -327,7 +327,8 @@ fn command_expected_matches_power_scheme_name() {
         active,
         "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
     ));
-    let ultimate = "Power Scheme GUID: e9a42b02-d5df-448d-aa00-03f14749eb61  (Ultimate Performance)";
+    let ultimate =
+        "Power Scheme GUID: e9a42b02-d5df-448d-aa00-03f14749eb61  (Ultimate Performance)";
     assert!(command_expected_matches(ultimate, "Ultimate Performance"));
 }
 
@@ -363,7 +364,8 @@ fn raw_baseline_restore_commands_cover_catalog_tweaks() {
         &missing_scrollback,
     );
     assert!(
-        cmds.iter().any(|c| c.contains("Delete") && c.contains("ScrollbackLines")),
+        cmds.iter()
+            .any(|c| c.contains("Delete") && c.contains("ScrollbackLines")),
         "{cmds:?}"
     );
 

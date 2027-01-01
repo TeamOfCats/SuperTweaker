@@ -144,6 +144,10 @@ def windows_runner_limit(item: dict) -> str | None:
         )
         if "ok" not in (probe.stdout or ""):
             return "Get-MMAgent is unavailable on this runner"
+        sysmain = subprocess.run(["sc", "qc", "SysMain"], text=True, capture_output=True)
+        blob = (sysmain.stdout + sysmain.stderr).upper()
+        if sysmain.returncode != 0 or ("START_TYPE" in blob and "DISABLED" in blob):
+            return "SysMain is disabled on this runner, so Disable-MMAgent returns error 1058"
     if tid == "win_net_disable_smb1":
         probe = subprocess.run(
             [

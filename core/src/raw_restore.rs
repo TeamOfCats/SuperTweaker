@@ -85,7 +85,10 @@ pub fn restore_commands(check: &str, apply: &str, snapshot: &Snapshot) -> Vec<St
             ),
         ];
     }
-    if check.contains("Get-FeatureInfo") || apply.contains("Get-FeatureInfo") || apply.contains("/FeatureName:") {
+    if check.contains("Get-FeatureInfo")
+        || apply.contains("Get-FeatureInfo")
+        || apply.contains("/FeatureName:")
+    {
         if let Some(feature) = feature_name(check).or_else(|| feature_name(apply)) {
             let state = saved.to_ascii_lowercase();
             if state.contains("state : enabled") || state.contains("state: enabled") {
@@ -164,7 +167,8 @@ pub fn restore_raw(check: &str, apply: &str, snapshot: &Snapshot) -> CommandResu
             TIMEOUT
         };
         let mut result = run_shell(&command, timeout);
-        if command.to_ascii_lowercase().contains("dism") && matches!(result.exit_code, 3010 | 1641) {
+        if command.to_ascii_lowercase().contains("dism") && matches!(result.exit_code, 3010 | 1641)
+        {
             result.exit_code = 0;
         }
         stdout.push_str(&result.stdout);
